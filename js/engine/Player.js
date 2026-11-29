@@ -133,6 +133,7 @@ export function euclid(k, n, rot = 0) {
 }
 
 export class Player {
+  static onMode = null;   // (i, mode) after a mode change: the UI hangs on it (the mixer strips show the player's mode)
   constructor(conductor, part, index) {
     this.c = conductor; this.part = part; this.i = index;
     this.cfg = { ...PLAYER_DEF };
@@ -161,6 +162,7 @@ export class Player {
     this.cfg.mode = mode;
     if (MODE_OCT[mode] !== undefined) this.cfg.oct = MODE_OCT[mode];
     this.busy = 0; this.melIdx = -1; this.lastKey = null;
+    if (Player.onMode) Player.onMode(this.i, mode);
   }
   // Drift: when the parameter changes, the previous one is put back at its base value
   setDrift(key) {

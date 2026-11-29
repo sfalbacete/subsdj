@@ -1318,16 +1318,23 @@ body:not(.parts) #partAdd,body.parts #partsHint{display:none;}
 #mixer .strip .row.tight .ctl{flex:none;min-width:0;width:100%;gap:2px;overflow:hidden;}
 #mixer .strip .ctl .lab,#mixer .strip .ctl .val{white-space:nowrap;}
 #mixer .strip .sbtn{flex:none;display:flex;gap:3px;justify-content:center;}
+/* a part's strip as a grid: the vertical name beside the knobs, and K · M · S · O on their own row under both,
+   centred on the whole width (.scol dissolves: its knob column and its buttons become grid cells) */
+#mixer .strip:not(.room){display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:4px;row-gap:6px;}
+#mixer .strip:not(.room) .scol{display:contents;}
+#mixer .strip:not(.room) .pname{grid-column:1;grid-row:1;}
+#mixer .strip:not(.room) .row.tight{grid-column:2;grid-row:1;}
+#mixer .strip:not(.room) .sbtn{grid-column:1 / -1;grid-row:2;flex-wrap:wrap;}
 #mixer .strip .mute{padding:2px 6px;}
 #mixer .strip.room{flex:0 0 104px;max-width:none;margin-left:auto;}
 #mixer .keysel{flex:none;width:100%;flex-direction:column;gap:3px;margin-top:0;}
 #mixer .keysel .seg{flex:none;width:100%;flex-direction:column;}
 #mixer .mix.dense{gap:3px;}
-#mixer .mix.dense .strip:not(.room){gap:1px;padding:5px 2px 5px 1px;}
+#mixer .mix.dense .strip:not(.room){column-gap:1px;row-gap:4px;padding:5px 2px 5px 1px;grid-template-columns:15px minmax(0,1fr);}
 #mixer .mix.dense .strip:not(.room) .pname{width:15px;font-size:10px;line-height:13px;}
 #mixer .mix.dense .strip:not(.room) .knob{width:28px;height:28px;}
 #mixer .mix.dense .strip:not(.room) .ctl .lab,#mixer .mix.dense .strip:not(.room) .ctl .val{font-size:8px;letter-spacing:0;}
-#mixer .mix.dense .strip:not(.room) .sbtn{flex-direction:column;gap:2px;}
+#mixer .mix.dense .strip:not(.room) .sbtn{gap:2px;}
 #mixer .mix.dense .strip:not(.room) .mute{padding:1px 4px;font-size:8px;}
 /* the header at 1492 px (the visualization took 400): tighter air between its groups */
 #presetPick::after{content:none;}

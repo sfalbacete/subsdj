@@ -35,6 +35,11 @@ import { currentPreset, markPreset, markPresetByName, initItem, initData } from 
 import { sceneEdited, soloPreset } from './session.js';
 import { saveSceneToLibrary } from './playerControls.js';
 import { askConfirm } from './confirm.js';
+import { Player } from '../engine/Player.js';
+
+// The strip's label: «N · name (Player mode)» — no brackets while the player is off
+const MODE_NAME = { pulse: 'Pulse', chord: 'Chord', melody: 'Melody', root: 'Root', pattern: 'Pattern' };
+const stripName = (sc, i, p) => { const m = MODE_NAME[sc.conductor.players[i]?.cfg.mode]; return (i + 1) + ' · ' + partLabel(p) + (m ? ' (' + m + ')' : ''); };
 
 const DENSE_FROM = 16;   // more parts than this: dense strips, and handles with the number alone
 const $ = id => document.getElementById(id);
@@ -196,8 +201,9 @@ function refreshNames() {
     const st = strips[i]; if (!st) return;   // strips being rebuilt
     const b = st.div.querySelector('button.pname'), name = (i + 1) + ' · ' + partLabel(p), h = document.querySelector('#partSel button[data-p="' + i + '"]');
     if (h) { h.querySelector('.hn').textContent = partLabel(p); h.title = name + ' — click: the rack edits this part'; }
-    b.textContent = name;   // (a compact strip cuts it short: the whole name is in the tooltip)
-    b.title = name + ' — click: edit in the rack · double click: rename';
+    const full = stripName(sc, i, p);
+    b.textContent = full;   // (a compact strip cuts it short: the whole name is in the tooltip)
+    b.title = full + ' — click: edit in the rack · double click: rename';
     st.div.classList.toggle('cur', i === sc.sel);
   });
   document.querySelectorAll('#partSel button').forEach(b => b.classList.toggle('active', +b.dataset.p === sc.sel));
@@ -357,6 +363,7 @@ async function newScene() {
 export function initPartsControls() {
   const btn = $('partsBtn'); if (!btn) return;
   btn.addEventListener('click', () => toggle(btn));
+  Player.onMode = () => { if (sceneOn()) refreshNames(); };   // the strips' labels carry the player's mode
   $('sceneNew')?.addEventListener('click', e => { e.currentTarget.blur(); newScene(); });
   // Panic: the conductor stops and cancels what is pending, and all parts release everything
   const pb = $('panicBtn');
