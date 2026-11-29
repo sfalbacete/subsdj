@@ -1,0 +1,619 @@
+{
+  "format": "subsdj-presets-v2",
+  "bank": "SubSDJ · improvement demos — v46 (in English since 1.4.0; + Amp release in the matrix: each note decides its tail at the note-off — per step, by accent, at random, from the wheel, from an LFO (REL); + Recycler: grains of what was just played, as sparks, as a bed, in tempo, held and colored (REC); + Dist · Flanger: drive types, crush, Lows, the flanger in tempo, tuned and in the matrix (DST, FLG); + FM4 operator shape: attack and release (FM4E), key scaling (FM4K), detune and fixed Hz (FM4T); + Blown pipe: the String's exciter, breath (BREATH); + Bowed string (BOW); + Amount modulation: a slot feeds the amount of another slot (AMT); + Notes by degree; Global swing; Sequencer articulations: accent, tie, slide, repeats; Runaway delay: feedback up to 110 % and loop saturation; String: Karplus-Strong with brightness, position and stiffness; Hard sync: A's pitch as timbre; Macros: one preset knob, several matrix destinations; Steps; Mod env; LFO in tempo, 2026-10)",
+  "note": "Evidence bank: every engine improvement comes in here as an A/B pair — IDENTICAL presets except for the new parameter, so you can hear exactly what it adds. The numbered prefixes keep each pair next to each other. This bank GROWS with every new block of improvements. Load it with File ▾ → Import (it goes into «Imported»). The Seq presets need you to HOLD a key (it is the root that transposes the phrase). The WS presets shine with a held CHORD (each voice offsets its phrase). Trig: play LEGATO (the second key before releasing the first) — in Legato the note slides, in Retrig it retriggers. MIX: 1/2 = the ring no longer eats A; 3/4 = with Drive, raising the mixer saturates harder (the Minimoog trick). FMV: with a MIDI keyboard, soft and hard; at velocity 1 they sound the same (the probe renders them at 0.4, see «velocity»).",
+  "velocity": { "FMV": 0.4 },
+  "presets": {
+    "REL 1 · Seq, fixed release (R 80 ms): every step dies the same": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.35, "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "cutoff": 1500, "reso": 3, "filterEnvAmt": 2200, "a": 0.002, "d": 0.22, "s": 0.45, "r": 0.08, "width": 0.3, "reverbMix": 0.2, "master": 0.9, "bpm": 120, "seqOn": "on", "seqPat": "0 0 12 0 7 0 12 3 0 0 12 0 10 0 7 12", "seqDiv": "1/16", "seqGate": 0.35, "seqLatch": "off", "seqRetrig": "on" },
+    "REL 2 · same, Steps 1 · note → Amp release: each step its own tail — short short LONG short…": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.35, "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "cutoff": 1500, "reso": 3, "filterEnvAmt": 2200, "a": 0.002, "d": 0.22, "s": 0.45, "r": 0.08, "width": 0.3, "reverbMix": 0.2, "master": 0.9, "bpm": 120, "seqOn": "on", "seqPat": "0 0 12 0 7 0 12 3 0 0 12 0 10 0 7 12", "seqDiv": "1/16", "seqGate": 0.35, "seqLatch": "off", "seqRetrig": "on", "mx1src": "st1n", "mx1dst": "rel", "mx1amt": 1, "st1Pat": "-0.3 -0.3 0.7 -0.3 0.3 -0.3 1 -0.3", "st1Div": "1/16" },
+    "REL 3 · Seq with accents «!», fixed release": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.35, "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "cutoff": 1500, "reso": 3, "filterEnvAmt": 2200, "a": 0.002, "d": 0.22, "s": 0.45, "r": 0.06, "width": 0.3, "reverbMix": 0.2, "master": 0.9, "bpm": 120, "seqOn": "on", "seqPat": "0! 0 12 0 7! 0 12 3 0! 0 12 0 10! 0 7 12", "seqDiv": "1/16", "seqGate": 0.35, "seqLatch": "off", "seqRetrig": "on" },
+    "REL 4 · same, Accent → Amp release: the accented steps ring on (×8), the rest stay staccato": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.35, "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "cutoff": 1500, "reso": 3, "filterEnvAmt": 2200, "a": 0.002, "d": 0.22, "s": 0.45, "r": 0.06, "width": 0.3, "reverbMix": 0.2, "master": 0.9, "bpm": 120, "seqOn": "on", "seqPat": "0! 0 12 0 7! 0 12 3 0! 0 12 0 10! 0 7 12", "seqDiv": "1/16", "seqGate": 0.35, "seqLatch": "off", "seqRetrig": "on", "mx1src": "acc", "mx1dst": "rel", "mx1amt": 1 },
+    "REL 5 · Arp (hold a chord), fixed release": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.3, "octB": 1, "levelA": 0.6, "levelB": 0.3, "cutoff": 2600, "reso": 2, "filterEnvAmt": 1500, "a": 0.002, "d": 0.18, "s": 0.5, "r": 0.05, "width": 0.4, "reverbMix": 0.25, "master": 0.8, "bpm": 124, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.3 },
+    "REL 6 · same, S&H per note → Amp release: random tails, the phrase breathes without repeating": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.3, "octB": 1, "levelA": 0.6, "levelB": 0.3, "cutoff": 2600, "reso": 2, "filterEnvAmt": 1500, "a": 0.002, "d": 0.18, "s": 0.5, "r": 0.05, "width": 0.4, "reverbMix": 0.25, "master": 0.8, "bpm": 124, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.3, "mx1src": "rnd", "mx1dst": "rel", "mx1amt": 0.8 },
+    "REL 7 · Arp, wheel → Amp release (wheel down = REL 5)": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.3, "octB": 1, "levelA": 0.6, "levelB": 0.3, "cutoff": 2600, "reso": 2, "filterEnvAmt": 1500, "a": 0.002, "d": 0.18, "s": 0.5, "r": 0.05, "width": 0.4, "reverbMix": 0.25, "master": 0.8, "bpm": 124, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.3, "mx1src": "wheel", "mx1dst": "rel", "mx1amt": 1 },
+    "REL 8 · same with Velocity → Amp release: hit harder, longer tails (play it from a MIDI keyboard)": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.3, "octB": 1, "levelA": 0.6, "levelB": 0.3, "cutoff": 2600, "reso": 2, "filterEnvAmt": 1500, "a": 0.002, "d": 0.18, "s": 0.5, "r": 0.05, "width": 0.4, "reverbMix": 0.25, "master": 0.8, "bpm": 124, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.3, "mx1src": "vel", "mx1dst": "rel", "mx1amt": 0.6 },
+    "REL 9 · REL 5 with an LFO → Amp release (triangle, 2 bars): the tails swell and shrink in a wave, the arp breathes": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.3, "octB": 1, "levelA": 0.6, "levelB": 0.3, "cutoff": 2600, "reso": 2, "filterEnvAmt": 1500, "a": 0.002, "d": 0.18, "s": 0.5, "r": 0.05, "width": 0.4, "reverbMix": 0.25, "master": 0.8, "bpm": 124, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.3, "cutLfoShape": "triangle", "cutLfoSync": "2 bars", "mx1src": "lfoCut", "mx1dst": "rel", "mx1amt": 0.8 },
+    "REL 10 · REL 1 with an LFO → Amp release (sine, 1 bar): the tails ring longest on beat 2 and are driest on beat 4": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.35, "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "cutoff": 1500, "reso": 3, "filterEnvAmt": 2200, "a": 0.002, "d": 0.22, "s": 0.45, "r": 0.08, "width": 0.3, "reverbMix": 0.2, "master": 0.9, "bpm": 120, "seqOn": "on", "seqPat": "0 0 12 0 7 0 12 3 0 0 12 0 10 0 7 12", "seqDiv": "1/16", "seqGate": 0.35, "seqLatch": "off", "seqRetrig": "on", "cutLfoShape": "sine", "cutLfoSync": "1 bar", "mx1src": "lfoCut", "mx1dst": "rel", "mx1amt": 0.9 },
+    "REC 1 · pluck, no Recycler: the note dies and that is all": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 1800, "reso": 2, "filterEnvAmt": 2400, "a": 0.002, "d": 0.3, "s": 0, "r": 0.25, "fd": 0.25, "fs": 0, "fenvMode": "own", "reverbMix": 0.2, "reverbSize": 2.5, "master": 0.8, "recAmt": 0 },
+    "REC 2 · same, Recycler «sparks»: few short grains an octave and more above, glitter after the note": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 1800, "reso": 2, "filterEnvAmt": 2400, "a": 0.002, "d": 0.3, "s": 0, "r": 0.25, "fd": 0.25, "fs": 0, "fenvMode": "own", "reverbMix": 0.2, "reverbSize": 2.5, "master": 0.8, "recAmt": 0.8, "recDens": 9, "recSize": 0.09, "recMem": 2.5, "recRev": 0.2, "recPitch": "high" },
+    "REC 3 · pad, no Recycler": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4, "cutoff": 1400, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 1.5, "width": 0.5, "reverbMix": 0.25, "reverbSize": 3, "master": 0.6, "recAmt": 0 },
+    "REC 4 · same, Recycler «bed»: many long grains at pitch and an octave below, half reversed — a blurred carpet": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4, "cutoff": 1400, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 1.5, "width": 0.5, "reverbMix": 0.25, "reverbSize": 3, "master": 0.6, "recAmt": 0.7, "recDens": 14, "recSize": 0.4, "recMem": 3, "recRev": 0.5, "recPitch": "sub" },
+    "REC 5 · pluck, Recycler free: the grains fall at random moments": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 1800, "reso": 2, "filterEnvAmt": 2400, "a": 0.002, "d": 0.3, "s": 0, "r": 0.25, "fd": 0.25, "fs": 0, "fenvMode": "own", "reverbMix": 0.2, "reverbSize": 2.5, "master": 0.8, "recAmt": 0.8, "recDens": 9, "recSize": 0.09, "recMem": 2, "recRev": 0.15, "recPitch": "fifth", "recSync": "free" },
+    "REC 6 · same in tempo (1/16): one slice per step by chance — a stepped counter-line": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 1800, "reso": 2, "filterEnvAmt": 2400, "a": 0.002, "d": 0.3, "s": 0, "r": 0.25, "fd": 0.25, "fs": 0, "fenvMode": "own", "reverbMix": 0.2, "reverbSize": 2.5, "master": 0.8, "recAmt": 0.8, "recDens": 9, "recSize": 0.09, "recMem": 2, "recRev": 0.15, "recPitch": "fifth", "recSync": "1/16" },
+    "REC 7 · pluck, Recycler with a short Memory: the grains are gone half a second after the note": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 1800, "reso": 2, "filterEnvAmt": 2400, "a": 0.002, "d": 0.3, "s": 0, "r": 0.25, "fd": 0.25, "fs": 0, "fenvMode": "own", "reverbMix": 0.2, "reverbSize": 2.5, "master": 0.8, "recAmt": 0.8, "recDens": 9, "recSize": 0.12, "recMem": 0.5, "recRev": 0.2, "recPitch": "fifth", "recHold": "off" },
+    "REC 8 · same with Hold: the memory waits for sound — the grains stay as long as you like (Escape empties it)": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 1800, "reso": 2, "filterEnvAmt": 2400, "a": 0.002, "d": 0.3, "s": 0, "r": 0.25, "fd": 0.25, "fs": 0, "fenvMode": "own", "reverbMix": 0.2, "reverbSize": 2.5, "master": 0.8, "recAmt": 0.8, "recDens": 9, "recSize": 0.12, "recMem": 0.5, "recRev": 0.2, "recPitch": "fifth", "recHold": "on" },
+    "REC 9 · pad, Recycler without Color: every grain is a copy of the whole sound": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4, "cutoff": 2400, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 1.5, "width": 0.5, "reverbMix": 0.25, "reverbSize": 3, "master": 0.6, "recAmt": 0.8, "recDens": 10, "recSize": 0.15, "recMem": 2, "recRev": 0.15, "recPitch": "fifth", "recColor": 0 },
+    "REC 10 · same with Color: each grain shows a different band of the pad — changing pigments": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4, "cutoff": 2400, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 1.5, "width": 0.5, "reverbMix": 0.25, "reverbSize": 3, "master": 0.6, "recAmt": 0.8, "recDens": 10, "recSize": 0.15, "recMem": 2, "recRev": 0.15, "recPitch": "fifth", "recColor": 1 },
+    "DST 1 · pluck, Dist Soft 0.5 (the old Dist, now without its comb)": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "dist": 0.5 },
+    "DST 2 · same, Hard: clipped flat, harsher": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "dist": 0.5, "distType": "hard" },
+    "DST 3 · same pluck, Dist Soft 0.5": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "dist": 0.5 },
+    "DST 4 · same, Fuzz: the tail of every note chokes and sputters": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "dist": 0.5, "distType": "fuzz" },
+    "DST 5 · bass under a chord, Hard 0.8: the bass gets clipped with the rest": { "waveA": "sawtooth", "waveB": "sawtooth", "octB": -1, "detuneB": 5, "levelA": 0.55, "levelB": 0.45, "cutoff": 3000, "reso": 1.5, "a": 0.005, "d": 0.4, "s": 0.8, "r": 0.3, "master": 0.9, "dist": 0.8, "distType": "hard" },
+    "DST 6 · same, Lows 150 Hz: the bass stays whole": { "waveA": "sawtooth", "waveB": "sawtooth", "octB": -1, "detuneB": 5, "levelA": 0.55, "levelB": 0.45, "cutoff": 3000, "reso": 1.5, "a": 0.005, "d": 0.4, "s": 0.8, "r": 0.3, "master": 0.9, "dist": 0.8, "distType": "hard", "distKeep": 150 },
+    "DST 7 · pad, clean": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85 },
+    "DST 8 · same, Rect 0.6: the octave above (and the intervals clash)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85, "dist": 0.6, "distType": "rect" },
+    "DST 9 · pluck, clean": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9 },
+    "DST 10 · same, Bits 0.73 (5 bits): the tails break up": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "crushBits": 0.73 },
+    "DST 11 · pluck, clean": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9 },
+    "DST 12 · same, Rate 0.5 (2.6 kHz): inharmonic, 8-bit": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "crushRate": 0.5 },
+    "DST 13 · sequence (hold a key), Dist at 0": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "bpm": 124, "seqOn": "on", "seqPat": "0 3 7 12 7 3 10 7", "seqDiv": "1/16", "seqGate": 0.5, "distType": "hard", "st1Pat": "0 0 0 1", "mx1src": "st1", "mx1dst": "dist", "mx1amt": 0 },
+    "DST 14 · same, Steps 1 → Dist: one note in four destroyed": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "bpm": 124, "seqOn": "on", "seqPat": "0 3 7 12 7 3 10 7", "seqDiv": "1/16", "seqGate": 0.5, "distType": "hard", "st1Pat": "0 0 0 1", "mx1src": "st1", "mx1dst": "dist", "mx1amt": 0.85 },
+    "FLG 1 · pad, the flanger as it was (free LFO at 0.3 Hz)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85, "flAmt": 0.7 },
+    "FLG 2 · same, its LFO in tempo (triangle, 1 bar) and feedback 70 %": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85, "flAmt": 0.7, "flShape": "triangle", "flSync": "1 bar", "flFb": 0.7, "bpm": 110 },
+    "FLG 3 · pad, flanger with feedback +35 %": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85, "flAmt": 0.7 },
+    "FLG 4 · same, feedback −70 %: the hollow comb": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85, "flAmt": 0.7, "flFb": -0.7 },
+    "FLG 5 · pad, flanger sweeping (Manual 3 ms, Depth 1)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85, "flAmt": 0.8, "flFb": 0.5 },
+    "FLG 6 · same, still and tuned (Depth 0, Manual 4.5 ms, feedback 90 %): it rings at 222 Hz": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 2400, "reso": 1.5, "a": 0.3, "d": 0.6, "s": 0.85, "r": 1, "width": 0.4, "reverbMix": 0.2, "master": 0.85, "flAmt": 0.8, "flDepth": 0, "flDelay": 0.0045, "flFb": 0.9 },
+    "FLG 7 · sequence (hold a key), a still comb (Depth 0)": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "bpm": 124, "seqOn": "on", "seqPat": "0 3 7 12 7 3 10 7", "seqDiv": "1/16", "seqGate": 0.5, "flAmt": 0.8, "flDepth": 0, "flDelay": 0.0045, "flFb": 0.8, "st1Pat": "0 0.4 -0.3 0.7 0.15 -0.6 0.5 -0.15", "mx1src": "st1", "mx1dst": "flanger", "mx1amt": 0 },
+    "FLG 8 · same, Steps 1 → Flanger: every note through a different comb": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "detuneB": 6, "levelA": 0.6, "levelB": 0.4, "cutoff": 2600, "reso": 3, "filterEnvAmt": 1800, "a": 0.002, "d": 0.25, "s": 0.4, "r": 0.15, "master": 0.9, "bpm": 124, "seqOn": "on", "seqPat": "0 3 7 12 7 3 10 7", "seqDiv": "1/16", "seqGate": 0.5, "flAmt": 0.8, "flDepth": 0, "flDelay": 0.0045, "flFb": 0.8, "st1Pat": "0 0.4 -0.3 0.7 0.15 -0.6 0.5 -0.15", "mx1src": "st1", "mx1dst": "flanger", "mx1amt": 0.2 },
+
+    "FM4E 1 · FM brass, the modulators open at once": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "0", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 1, "fm4L2": 0.5, "fm4D2": 4, "fm4R3": 1, "fm4L3": 0.25, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.1, "fm4D4": 4, "fm4Fb": 0.25, "cutoff": 9000, "reso": 0.7, "a": 0.03, "d": 0.3, "s": 0.85, "r": 0.25, "chAmt": 0.2, "reverbMix": 0.2, "master": 0.8 },
+    "FM4E 2 · same, the modulators swell in (Attack 150 / 100 ms on ops 2-3)": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "0", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 1, "fm4L2": 0.5, "fm4D2": 4, "fm4R3": 1, "fm4L3": 0.25, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.1, "fm4D4": 4, "fm4Fb": 0.25, "cutoff": 9000, "reso": 0.7, "a": 0.03, "d": 0.3, "s": 0.85, "r": 0.25, "chAmt": 0.2, "reverbMix": 0.2, "master": 0.8, "fm4A2": 0.15, "fm4A3": 0.1 },
+    "FM4E 3 · FM pluck, the operators carry on after the key (Release ∞)": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 1.5, "fm4S1": 0.25, "fm4R2": 3, "fm4L2": 0.45, "fm4D2": 1.2, "fm4S2": 0.4, "fm4R3": 1, "fm4L3": 0.6, "fm4D3": 1.5, "fm4S3": 0.25, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.8, "fm4S4": 0.3, "cutoff": 12000, "reso": 0.7, "a": 0.002, "d": 2, "s": 1, "r": 1.2, "reverbMix": 0.25, "master": 0.75 },
+    "FM4E 4 · same, the modulators let go with the key (Release 60 ms on ops 2 and 4)": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 1.5, "fm4S1": 0.25, "fm4R2": 3, "fm4L2": 0.45, "fm4D2": 1.2, "fm4S2": 0.4, "fm4R3": 1, "fm4L3": 0.6, "fm4D3": 1.5, "fm4S3": 0.25, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.8, "fm4S4": 0.3, "cutoff": 12000, "reso": 0.7, "a": 0.002, "d": 2, "s": 1, "r": 1.2, "reverbMix": 0.25, "master": 0.75, "fm4Rel2": 0.06, "fm4Rel4": 0.06 },
+    "FM4K 1 · DX e-piano, the same envelopes on every key": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 12, "fm4L2": 0.12, "fm4D2": 0.1, "fm4R3": 1, "fm4L3": 0.7, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.6, "fm4V2": 0.8, "fm4V4": 0.7, "cutoff": 9000, "a": 0.002, "d": 1, "s": 0.2, "r": 0.4, "chAmt": 0.25, "chSpd": 0.5, "width": 0.35, "reverbMix": 0.22, "master": 0.75 },
+    "FM4K 2 · same, key scaling (Key time 0.6 · the tine −0.5 up the keyboard)": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 12, "fm4L2": 0.12, "fm4D2": 0.1, "fm4R3": 1, "fm4L3": 0.7, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.6, "fm4V2": 0.8, "fm4V4": 0.7, "cutoff": 9000, "a": 0.002, "d": 1, "s": 0.2, "r": 0.4, "chAmt": 0.25, "chSpd": 0.5, "width": 0.35, "reverbMix": 0.22, "master": 0.75, "fm4Kt": 0.6, "fm4K2": -0.5 },
+    "FM4T 1 · DX e-piano, the two pairs in tune": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 12, "fm4L2": 0.12, "fm4D2": 0.1, "fm4R3": 1, "fm4L3": 0.7, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.6, "fm4V2": 0.8, "fm4V4": 0.7, "cutoff": 9000, "a": 0.002, "d": 1, "s": 0.2, "r": 0.4, "chAmt": 0.25, "chSpd": 0.5, "width": 0.35, "reverbMix": 0.22, "master": 0.75 },
+    "FM4T 2 · same, the second pair +5 cents (the DX chorus)": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 12, "fm4L2": 0.12, "fm4D2": 0.1, "fm4R3": 1, "fm4L3": 0.7, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.6, "fm4V2": 0.8, "fm4V4": 0.7, "cutoff": 9000, "a": 0.002, "d": 1, "s": 0.2, "r": 0.4, "chAmt": 0.25, "chSpd": 0.5, "width": 0.35, "reverbMix": 0.22, "master": 0.75, "fm4Det3": 5, "fm4Det4": 5 },
+    "FM4T 3 · bell, every partial follows the key": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "2", "fm4R1": 1, "fm4L1": 1, "fm4D1": 3.5, "fm4R2": 3.5, "fm4L2": 0.3, "fm4D2": 1.6, "fm4R3": 7.1, "fm4L3": 0.15, "fm4D3": 0.6, "fm4R4": 1, "fm4L4": 0.25, "fm4D4": 0.25, "cutoff": 14000, "reso": 0.7, "a": 0.002, "d": 3, "s": 0, "r": 2, "reverbMix": 0.35, "master": 0.8 },
+    "FM4T 4 · same, op 4 at a fixed 1870 Hz (a metal ring on every key)": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "2", "fm4R1": 1, "fm4L1": 1, "fm4D1": 3.5, "fm4R2": 3.5, "fm4L2": 0.3, "fm4D2": 1.6, "fm4R3": 7.1, "fm4L3": 0.15, "fm4D3": 0.6, "fm4R4": 1, "fm4L4": 0.25, "fm4D4": 0.25, "cutoff": 14000, "reso": 0.7, "a": 0.002, "d": 3, "s": 0, "r": 2, "reverbMix": 0.35, "master": 0.8, "fm4Fix4": "on", "fm4Hz4": 1870 },
+
+    "STEPS 1 · still pad": { "waveA": "sawtooth", "waveB": "square", "detuneB": 8, "levelA": 0.5, "levelB": 0.4, "cutoff": 1400, "reso": 5, "a": 0.2, "d": 0.6, "s": 0.85, "r": 1, "bpm": 118, "reverbMix": 0.25, "dlyAmt": 0.15, "dlySync": "1/8.", "master": 1 },
+    "STEPS 2 · same, three lanes (16 · 12 · 5)": { "waveA": "sawtooth", "waveB": "square", "detuneB": 8, "levelA": 0.5, "levelB": 0.4, "cutoff": 1400, "reso": 5, "a": 0.2, "d": 0.6, "s": 0.85, "r": 1, "bpm": 118, "reverbMix": 0.25, "dlyAmt": 0.15, "dlySync": "1/8.", "master": 1, "mx1src": "st1", "mx1dst": "cutoff", "mx1amt": 0.4, "mx2src": "st2", "mx2dst": "pan", "mx2amt": 0.7, "mx3src": "st3", "mx3dst": "lvlB", "mx3amt": 0.35, "st3Drift": "2 bars" },
+    "STEPS 3 · pad without gate": { "waveA": "sawtooth", "waveB": "square", "detuneB": 8, "levelA": 0.5, "levelB": 0.4, "cutoff": 1400, "reso": 5, "a": 0.2, "d": 0.6, "s": 0.85, "r": 1, "bpm": 118, "reverbMix": 0.25, "dlyAmt": 0.15, "dlySync": "1/8.", "master": 1 },
+    "STEPS 4 · same, trance gate (lane 4 → Amplitude)": { "waveA": "sawtooth", "waveB": "square", "detuneB": 8, "levelA": 0.5, "levelB": 0.4, "cutoff": 1400, "reso": 5, "a": 0.2, "d": 0.6, "s": 0.85, "r": 1, "bpm": 118, "reverbMix": 0.25, "dlyAmt": 0.15, "dlySync": "1/8.", "master": 1, "mx1src": "st4", "mx1dst": "amp", "mx1amt": 1, "st4Pat": "0 -1 0 -1 0 0 -1 0 0 -1 0 -1 0 -1 0 0", "st4Smooth": 0.08 },
+    "STEPS 5 · arpeggio, Steps 1 continuous to the filter": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 800, "reso": 7, "a": 0.002, "d": 0.18, "s": 0.25, "r": 0.12, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.6, "bpm": 122, "dlyAmt": 0.2, "dlySync": "1/8.", "master": 1.2, "mx1amt": 0.6, "mx1dst": "cutoff", "mx1src": "st1" },
+    "STEPS 6 · same, «Steps 1 · note»": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 800, "reso": 7, "a": 0.002, "d": 0.18, "s": 0.25, "r": 0.12, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.6, "bpm": 122, "dlyAmt": 0.2, "dlySync": "1/8.", "master": 1.2, "mx1amt": 0.6, "mx1dst": "cutoff", "mx1src": "st1n" },
+
+    "ENVM 1 · wavetable pad, still morph": { "waveA": "wavetable", "wtSet": "analog", "wtPos": 0.3, "levelA": 0.8, "levelB": 0, "cutoff": 6000, "reso": 1, "a": 0.1, "d": 0.5, "s": 0.9, "r": 0.9, "reverbMix": 0.25, "dlyAmt": 0.15, "master": 1 },
+    "ENVM 2 · same, Mod env in loop to the morph (4 Hz)": { "waveA": "wavetable", "wtSet": "analog", "wtPos": 0.3, "levelA": 0.8, "levelB": 0, "cutoff": 6000, "reso": 1, "a": 0.1, "d": 0.5, "s": 0.9, "r": 0.9, "reverbMix": 0.25, "dlyAmt": 0.15, "master": 1, "mx1src": "envm", "mx1dst": "wt", "mx1amt": 0.6, "envmMode": "loop", "envmA": 0.02, "envmD": 0.23 },
+    "ENVM 3 · keys, normal Mod env to the filter": { "waveA": "sawtooth", "waveB": "square", "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 500, "reso": 6, "a": 0.003, "d": 0.4, "s": 0.8, "r": 0.4, "mx1src": "envm", "mx1dst": "cutoff", "mx1amt": 0.55, "envmA": 0.004, "envmD": 0.25, "envmS": 0.15, "envmR": 0.5, "envmCurve": 0.6, "master": 1.1 },
+    "ENVM 4 · same, Mod env in trigger": { "waveA": "sawtooth", "waveB": "square", "detuneB": 6, "levelA": 0.5, "levelB": 0.5, "cutoff": 500, "reso": 6, "a": 0.003, "d": 0.4, "s": 0.8, "r": 0.4, "mx1src": "envm", "mx1dst": "cutoff", "mx1amt": 0.55, "envmA": 0.004, "envmD": 0.25, "envmS": 0.15, "envmR": 0.5, "envmCurve": 0.6, "master": 1.1, "envmMode": "trigger" },
+
+    "LFOT 1 · pad, free LFO at 3.3 Hz to the filter": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 9, "levelA": 0.5, "levelB": 0.5, "cutoff": 1100, "reso": 5, "cutLfoLvl": 1600, "cutLfoSpd": 3.3, "a": 0.15, "d": 0.5, "s": 0.85, "r": 0.8, "bpm": 120, "reverbMix": 0.2, "master": 1 },
+    "LFOT 2 · same, LFO at 1/8 (4 Hz at 120)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 9, "levelA": 0.5, "levelB": 0.5, "cutoff": 1100, "reso": 5, "cutLfoLvl": 1600, "cutLfoSpd": 3.3, "a": 0.15, "d": 0.5, "s": 0.85, "r": 0.8, "bpm": 120, "reverbMix": 0.2, "master": 1, "cutLfoSync": "1/8" },
+    "LFOT 3 · same pad, free LFO": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 9, "levelA": 0.5, "levelB": 0.5, "cutoff": 1100, "reso": 5, "cutLfoLvl": 1600, "cutLfoSpd": 3.3, "a": 0.15, "d": 0.5, "s": 0.85, "r": 0.8, "bpm": 120, "reverbMix": 0.2, "master": 1 },
+    "LFOT 4 · same, LFO at 1/4T (triplet)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 9, "levelA": 0.5, "levelB": 0.5, "cutoff": 1100, "reso": 5, "cutLfoLvl": 1600, "cutLfoSpd": 3.3, "a": 0.15, "d": 0.5, "s": 0.85, "r": 0.8, "bpm": 120, "reverbMix": 0.2, "master": 1, "cutLfoSync": "1/4T" },
+    "LFOT 5 · 1/16 arpeggio, free square LFO": { "waveA": "square", "levelA": 0.7, "levelB": 0, "cutoff": 900, "reso": 6, "cutLfoLvl": 2500, "cutLfoSpd": 1.7, "cutLfoShape": "square", "a": 0.002, "d": 0.15, "s": 0.2, "r": 0.1, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.5, "bpm": 120, "dlyAmt": 0.2, "dlySync": "1/8.", "master": 1.2 },
+    "LFOT 6 · same, LFO at 1/4 on the grid": { "waveA": "square", "levelA": 0.7, "levelB": 0, "cutoff": 900, "reso": 6, "cutLfoLvl": 2500, "cutLfoSpd": 1.7, "cutLfoShape": "square", "a": 0.002, "d": 0.15, "s": 0.2, "r": 0.1, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.5, "bpm": 120, "dlyAmt": 0.2, "dlySync": "1/8.", "master": 1.2, "cutLfoSync": "1/4" },
+    "PHASE 3 · pluck, global LFO to the filter": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 700, "reso": 4, "cutLfoLvl": 2400, "cutLfoSpd": 1.5, "cutLfoShape": "sawtooth", "a": 0.002, "d": 0.5, "s": 0.3, "r": 0.3, "reverbMix": 0.15, "master": 1.2 },
+    "PHASE 4 · same, retrig (every note the same)": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 700, "reso": 4, "cutLfoLvl": 2400, "cutLfoSpd": 1.5, "cutLfoShape": "sawtooth", "a": 0.002, "d": 0.5, "s": 0.3, "r": 0.3, "reverbMix": 0.15, "master": 1.2, "lfoPhase": "retrig" },
+    "PHASE 5 · keys, global triangle LFO": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 700, "reso": 4, "cutLfoLvl": 2400, "cutLfoSpd": 0.8, "cutLfoShape": "triangle", "a": 0.002, "d": 1.2, "s": 0.6, "r": 0.6, "reverbMix": 0.15, "master": 1.2 },
+    "PHASE 6 · same, once (envelope LFO)": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 700, "reso": 4, "cutLfoLvl": 2400, "cutLfoSpd": 0.8, "cutLfoShape": "triangle", "a": 0.002, "d": 1.2, "s": 0.6, "r": 0.6, "reverbMix": 0.15, "master": 1.2, "lfoPhase": "once" },
+
+    "DRV 1 · bass, soft drive": { "waveA": "sawtooth", "waveB": "square", "octB": -1, "detuneB": 5, "levelA": 0.5, "levelB": 0.5, "filterDrive": 0.6, "cutoff": 900, "reso": 4, "filterEnvAmt": 1500, "a": 0.003, "d": 0.3, "s": 0.6, "r": 0.2, "master": 1.4 },
+    "DRV 2 · same, Asym 0.8 (even harmonics)": { "waveA": "sawtooth", "waveB": "square", "octB": -1, "detuneB": 5, "levelA": 0.5, "levelB": 0.5, "filterDrive": 0.6, "cutoff": 900, "reso": 4, "filterEnvAmt": 1500, "a": 0.003, "d": 0.3, "s": 0.6, "r": 0.2, "master": 1.4, "driveAsym": 0.8 },
+    "DRV 3 · sine, soft drive at full": { "waveA": "sine", "levelA": 0.8, "levelB": 0, "filterDrive": 1, "cutoff": 9000, "reso": 0, "a": 0.01, "d": 0.4, "s": 0.8, "r": 0.3, "freqLfoLvl": 8, "reverbMix": 0.15, "master": 1 },
+    "DRV 4 · same, fold (West Coast)": { "waveA": "sine", "levelA": 0.8, "levelB": 0, "filterDrive": 1, "cutoff": 9000, "reso": 0, "a": 0.01, "d": 0.4, "s": 0.8, "r": 0.3, "freqLfoLvl": 8, "reverbMix": 0.15, "master": 1, "driveChar": "fold" },
+    "DRV 5 · folded triangle, still": { "waveA": "triangle", "levelA": 0.7, "levelB": 0, "filterDrive": 1, "driveChar": "fold", "cutoff": 9000, "reso": 0, "a": 0.02, "d": 0.5, "s": 0.9, "r": 0.6, "cutLfoSpd": 0.2, "reverbMix": 0.25, "dlyAmt": 0.2, "master": 1 },
+    "DRV 6 · same, slow LFO to Drive": { "waveA": "triangle", "levelA": 0.7, "levelB": 0, "filterDrive": 1, "driveChar": "fold", "cutoff": 9000, "reso": 0, "a": 0.02, "d": 0.5, "s": 0.9, "r": 0.6, "cutLfoSpd": 0.2, "reverbMix": 0.25, "dlyAmt": 0.2, "master": 1, "mx1src": "lfoCut", "mx1dst": "drive", "mx1amt": 0.5 },
+    "DRV 7 · fold with LFO, symmetric": { "waveA": "triangle", "levelA": 0.7, "levelB": 0, "filterDrive": 1, "driveChar": "fold", "cutoff": 9000, "reso": 0, "a": 0.02, "d": 0.5, "s": 0.9, "r": 0.6, "cutLfoSpd": 0.2, "reverbMix": 0.25, "dlyAmt": 0.2, "master": 1, "mx1src": "lfoCut", "mx1dst": "drive", "mx1amt": 0.5 },
+    "DRV 8 · same, full asymmetry (octave)": { "waveA": "triangle", "levelA": 0.7, "levelB": 0, "filterDrive": 1, "driveChar": "fold", "cutoff": 9000, "reso": 0, "a": 0.02, "d": 0.5, "s": 0.9, "r": 0.6, "cutLfoSpd": 0.2, "reverbMix": 0.25, "dlyAmt": 0.2, "master": 1, "mx1src": "lfoCut", "mx1dst": "drive", "mx1amt": 0.5, "driveAsym": 1 },
+    "VEC 1 · saw and sine +1 oct, fixed": { "waveA": "sawtooth", "waveB": "sine", "octB": 1, "detuneB": 7, "levelA": 0.5, "levelB": 0.5, "cutoff": 4000, "reso": 1, "a": 0.3, "d": 1, "s": 0.8, "r": 1.2, "cutLfoSpd": 0.25, "reverbMix": 0.3, "master": 1 },
+    "VEC 2 · same, slow LFO from A to B": { "waveA": "sawtooth", "waveB": "sine", "octB": 1, "detuneB": 7, "levelA": 0.5, "levelB": 0.5, "cutoff": 4000, "reso": 1, "a": 0.3, "d": 1, "s": 0.8, "r": 1.2, "cutLfoSpd": 0.25, "reverbMix": 0.3, "master": 1, "mx1src": "lfoCut", "mx1dst": "lvlA", "mx1amt": -0.5, "mx2src": "lfoCut", "mx2dst": "lvlB", "mx2amt": 0.5 },
+    "MAC 1 · pad, Macro 1 at 0 (three slots wait for it)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.5, "levelB": 0.5, "cutoff": 500, "reso": 2, "filterDrive": 0.3, "a": 0.2, "d": 1, "s": 0.8, "r": 1, "reverbMix": 0.25, "master": 1, "mx1src": "mac1", "mx1dst": "cutoff", "mx1amt": 0.5, "mx2src": "mac1", "mx2dst": "drive", "mx2amt": 0.6, "mx3src": "mac1", "mx3dst": "reso", "mx3amt": 0.4, "macro1": 0 },
+    "MAC 2 · same, Macro 1 at full: filter, drive and resonance at once": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.5, "levelB": 0.5, "cutoff": 500, "reso": 2, "filterDrive": 0.3, "a": 0.2, "d": 1, "s": 0.8, "r": 1, "reverbMix": 0.25, "master": 1, "mx1src": "mac1", "mx1dst": "cutoff", "mx1amt": 0.5, "mx2src": "mac1", "mx2dst": "drive", "mx2amt": 0.6, "mx3src": "mac1", "mx3dst": "reso", "mx3amt": 0.4, "macro1": 1 },
+    "AMT 1 · lead with a fixed vibrato (LFO → Pitch 0.02)": { "waveA": "sawtooth", "levelA": 1, "levelB": 0, "cutoff": 2500, "reso": 1, "freqLfoSpd": 5.5, "a": 0.01, "d": 0.3, "s": 0.6, "r": 0.2, "width": 0.2, "reverbMix": 0.15, "master": 1, "mx1src": "lfoFreq", "mx1dst": "pitch", "mx1amt": 0.02 },
+    "AMT 2 · same, Env → Amount 1: wide vibrato on the attack, a hair in the sustain": { "waveA": "sawtooth", "levelA": 1, "levelB": 0, "cutoff": 2500, "reso": 1, "freqLfoSpd": 5.5, "a": 0.01, "d": 0.3, "s": 0.6, "r": 0.2, "width": 0.2, "reverbMix": 0.15, "master": 1, "mx1src": "lfoFreq", "mx1dst": "pitch", "mx1amt": 0.005, "mx2src": "env", "mx2dst": "amt1", "mx2amt": 0.03 },
+    "SYNC 1 · lead, the env sweeps A's pitch (no sync: glissando)": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.8, "levelB": 0, "detuneB": 0, "cutoff": 7000, "reso": 1, "a": 0.005, "d": 0.9, "s": 0.25, "r": 0.3, "fenvMode": "own", "fa": 0.005, "fd": 1.2, "fs": 0.1, "fr": 0.3, "reverbMix": 0.2, "dlyAmt": 0.2, "master": 1, "mx1src": "env", "mx1dst": "pitchA", "mx1amt": 1, "syncA": "off" },
+    "SYNC 2 · same, with sync: the sweep is timbre, the note stays": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.8, "levelB": 0, "detuneB": 0, "cutoff": 7000, "reso": 1, "a": 0.005, "d": 0.9, "s": 0.25, "r": 0.3, "fenvMode": "own", "fa": 0.005, "fd": 1.2, "fs": 0.1, "fr": 0.3, "reverbMix": 0.2, "dlyAmt": 0.2, "master": 1, "mx1src": "env", "mx1dst": "pitchA", "mx1amt": 1, "syncA": "on" },
+    "SYNC 3 · square, slow LFO to A's pitch (no sync: wide vibrato)": { "waveA": "square", "waveB": "sawtooth", "levelA": 0.8, "levelB": 0, "detuneB": 0, "octB": -1, "cutoff": 5000, "reso": 1, "a": 0.05, "d": 1, "s": 0.9, "r": 0.6, "cutLfoSpd": 0.35, "reverbMix": 0.3, "master": 1, "mx1src": "lfoCut", "mx1dst": "pitchA", "mx1amt": 0.6, "syncA": "off" },
+    "SYNC 4 · same, synced to B an octave down: the LFO opens and closes harmonics": { "waveA": "square", "waveB": "sawtooth", "levelA": 0.8, "levelB": 0, "detuneB": 0, "octB": -1, "cutoff": 5000, "reso": 1, "a": 0.05, "d": 1, "s": 0.9, "r": 0.6, "cutLfoSpd": 0.35, "reverbMix": 0.3, "master": 1, "mx1src": "lfoCut", "mx1dst": "pitchA", "mx1amt": 0.6, "syncA": "on" },
+    "STRING 1 · string, Bright 0.15: muted like nylon": { "waveA": "string", "levelA": 0.8, "levelB": 0, "strDecay": 3, "cutoff": 12000, "reso": 0.7, "a": 0, "d": 0.05, "s": 1, "r": 0.5, "reverbMix": 0.2, "master": 1.4, "strPos": 0.15, "strBright": 0.15 },
+    "STRING 2 · same, Bright 0.85: metallic, the treble lasts": { "waveA": "string", "levelA": 0.8, "levelB": 0, "strDecay": 3, "cutoff": 12000, "reso": 0.7, "a": 0, "d": 0.05, "s": 1, "r": 0.5, "reverbMix": 0.2, "master": 1.4, "strPos": 0.15, "strBright": 0.85 },
+    "STRING 3 · plucked in the middle (50 %): round, hollow": { "waveA": "string", "levelA": 0.8, "levelB": 0, "strDecay": 3, "cutoff": 12000, "reso": 0.7, "a": 0, "d": 0.05, "s": 1, "r": 0.5, "reverbMix": 0.2, "master": 1.4, "strBright": 0.6, "strPos": 0.5 },
+    "STRING 4 · same, near the bridge (4 %): thin, metallic": { "waveA": "string", "levelA": 0.8, "levelB": 0, "strDecay": 3, "cutoff": 12000, "reso": 0.7, "a": 0, "d": 0.05, "s": 1, "r": 0.5, "reverbMix": 0.2, "master": 1.4, "strBright": 0.6, "strPos": 0.04 },
+    "STRING 5 · string without stiffness: exact harmonics": { "waveA": "string", "levelA": 0.8, "levelB": 0, "cutoff": 12000, "reso": 0.7, "a": 0, "d": 0.05, "s": 1, "r": 0.5, "reverbMix": 0.2, "master": 1.4, "strBright": 0.7, "strPos": 0.15, "strDecay": 6, "strStiff": 0 },
+    "STRING 6 · same, Stiffness 0.8: stretched harmonics (piano, harpsichord)": { "waveA": "string", "levelA": 0.8, "levelB": 0, "cutoff": 12000, "reso": 0.7, "a": 0, "d": 0.05, "s": 1, "r": 0.5, "reverbMix": 0.2, "master": 1.4, "strBright": 0.7, "strPos": 0.15, "strDecay": 6, "strStiff": 0.8 },
+    "DUB 1 · stab with tape echo (feedback 55 %): it dies away": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 1800, "reso": 4, "filterEnvAmt": 2500, "a": 0.003, "d": 0.2, "s": 0, "r": 4, "dlyAmt": 0.6, "dlyTime": 0.375, "dlyDamp": 0.45, "dlyWow": 0.3, "reverbMix": 0.15, "master": 1, "dlyFb": 0.55 },
+    "DUB 2 · same, feedback 105 %: the echo runs away and keeps ringing": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 1800, "reso": 4, "filterEnvAmt": 2500, "a": 0.003, "d": 0.2, "s": 0, "r": 4, "dlyAmt": 0.6, "dlyTime": 0.375, "dlyDamp": 0.45, "dlyWow": 0.3, "reverbMix": 0.15, "master": 1, "dlyFb": 1.05 },
+    "DUB 3 · same echo (70 %), clean": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 1800, "reso": 4, "filterEnvAmt": 2500, "a": 0.003, "d": 0.2, "s": 0, "r": 4, "dlyAmt": 0.6, "dlyTime": 0.375, "dlyDamp": 0.45, "dlyWow": 0.3, "reverbMix": 0.15, "master": 1, "dlyFb": 0.7, "dlySat": 0 },
+    "DUB 4 · same, loop saturation 0.8: each repeat dirtier": { "waveA": "square", "pulseWidth": 0.3, "levelA": 0.7, "levelB": 0, "cutoff": 1800, "reso": 4, "filterEnvAmt": 2500, "a": 0.003, "d": 0.2, "s": 0, "r": 4, "dlyAmt": 0.6, "dlyTime": 0.375, "dlyDamp": 0.45, "dlyWow": 0.3, "reverbMix": 0.15, "master": 1, "dlyFb": 0.7, "dlySat": 0.8 },
+    "ART 1 · flat acid line (hold a key)": { "mode": "mono", "monoTrig": "legato", "glide": 0, "waveA": "sawtooth", "levelA": 0.9, "levelB": 0, "cutoff": 450, "reso": 9, "filterEnvAmt": 1800, "a": 0.002, "d": 0.2, "s": 0.25, "r": 0.08, "filterDrive": 0.3, "seqOn": "on", "seqDiv": "1/16", "seqGate": 0.5, "bpm": 128, "dlyAmt": 0.25, "dlyTime": 0.35, "mx1src": "acc", "mx1dst": "cutoff", "mx1amt": 0.45, "master": 1.3, "seqPat": "0 0 12 0 3 0 10 7" },
+    "ART 2 · same line with accents and slides (Accent → Cutoff)": { "mode": "mono", "monoTrig": "legato", "glide": 0, "waveA": "sawtooth", "levelA": 0.9, "levelB": 0, "cutoff": 450, "reso": 9, "filterEnvAmt": 1800, "a": 0.002, "d": 0.2, "s": 0.25, "r": 0.08, "filterDrive": 0.3, "seqOn": "on", "seqDiv": "1/16", "seqGate": 0.5, "bpm": 128, "dlyAmt": 0.25, "dlyTime": 0.35, "mx1src": "acc", "mx1dst": "cutoff", "mx1amt": 0.45, "master": 1.3, "seqPat": "0! 0 12/ 0 3 0! 10/ 7" },
+    "SWG 1 · sixteenth-note arpeggio, straight (hold a chord)": { "waveA": "square", "pulseWidth": 0.35, "levelA": 0.7, "levelB": 0, "cutoff": 2200, "reso": 3, "filterEnvAmt": 1500, "a": 0.002, "d": 0.18, "s": 0.2, "r": 0.15, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.5, "bpm": 100, "dlyAmt": 0.2, "dlyTime": 0.3, "reverbMix": 0.2, "master": 1.2, "swing": 0.5 },
+    "SWG 2 · same, swing 62 %: the second of each pair arrives late": { "waveA": "square", "pulseWidth": 0.35, "levelA": 0.7, "levelB": 0, "cutoff": 2200, "reso": 3, "filterEnvAmt": 1500, "a": 0.002, "d": 0.18, "s": 0.2, "r": 0.15, "arpMode": "up", "arpDiv": "1/16", "arpOct": "2", "arpGate": 0.5, "bpm": 100, "dlyAmt": 0.2, "dlyTime": 0.3, "reverbMix": 0.2, "master": 1.2, "swing": 0.62 },
+    "DEG 1 · phrase by degrees in major (hold a key)": { "waveA": "triangle", "waveB": "sawtooth", "octB": -1, "levelA": 0.6, "levelB": 0.25, "cutoff": 2600, "reso": 2, "filterEnvAmt": 1200, "a": 0.003, "d": 0.25, "s": 0.3, "r": 0.2, "seqOn": "on", "seqDiv": "1/16", "seqGate": 0.6, "seqPat": "0 2 4 7 4 2 0 -3", "bpm": 112, "dlyAmt": 0.25, "dlyTime": 0.32, "reverbMix": 0.2, "master": 1.2, "seqNotes": "major" },
+    "DEG 2 · the SAME phrase in dorian: another light without rewriting it": { "waveA": "triangle", "waveB": "sawtooth", "octB": -1, "levelA": 0.6, "levelB": 0.25, "cutoff": 2600, "reso": 2, "filterEnvAmt": 1200, "a": 0.003, "d": 0.25, "s": 0.3, "r": 0.2, "seqOn": "on", "seqDiv": "1/16", "seqGate": 0.6, "seqPat": "0 2 4 7 4 2 0 -3", "bpm": 112, "dlyAmt": 0.25, "dlyTime": 0.32, "reverbMix": 0.2, "master": 1.2, "seqNotes": "dorian" },
+
+    "MIX 1 · saw with ring in crossfade (before)": { "waveA": "sawtooth", "waveB": "sine", "octB": 1, "detuneB": 30, "levelA": 0.4, "levelB": 0, "ring": 0.6,
+      "cutoff": 2400, "reso": 2, "a": 0.005, "d": 0.6, "s": 0.5, "r": 0.4, "width": 0.3, "reverbMix": 0.2, "master": 1 },
+    "MIX 2 · same, ring added to the whole A": { "waveA": "sawtooth", "waveB": "sine", "octB": 1, "detuneB": 30, "levelA": 1, "levelB": 0, "ring": 0.6,
+      "cutoff": 2400, "reso": 2, "a": 0.005, "d": 0.6, "s": 0.5, "r": 0.4, "width": 0.3, "reverbMix": 0.2, "master": 1 },
+    "MIX 3 · bass with drive, mixer halfway": { "waveA": "sawtooth", "waveB": "square", "octB": -1, "detuneB": 5, "levelA": 0.5, "levelB": 0.5,
+      "filterDrive": 0.6, "cutoff": 700, "reso": 6, "filterEnvAmt": 1800, "a": 0.003, "d": 0.3, "s": 0.6, "r": 0.2, "master": 1.4 },
+    "MIX 4 · same, mixer at full (saturates)": { "waveA": "sawtooth", "waveB": "square", "octB": -1, "detuneB": 5, "levelA": 1, "levelB": 1,
+      "filterDrive": 0.6, "cutoff": 700, "reso": 6, "filterEnvAmt": 1800, "a": 0.003, "d": 0.3, "s": 0.6, "r": 0.2, "master": 1.4 },
+
+    "Trig 1 · mono lead, legato": { "mode": "mono", "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.7, "levelB": 0.3, "cutoff": 900, "reso": 6, "filterEnvAmt": 3200,
+      "a": 0.004, "d": 0.35, "s": 0.3, "r": 0.25, "glide": 0.07, "width": 0.2, "dlyAmt": 0.15, "reverbMix": 0.15, "master": 0.7, "monoTrig": "legato" },
+    "Trig 2 · same, retrig": { "mode": "mono", "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.7, "levelB": 0.3, "cutoff": 900, "reso": 6, "filterEnvAmt": 3200,
+      "a": 0.004, "d": 0.35, "s": 0.3, "r": 0.25, "glide": 0.07, "width": 0.2, "dlyAmt": 0.15, "reverbMix": 0.15, "master": 0.7, "monoTrig": "retrig" },
+
+    "FMV 1 · FM4 e-piano, flat vel": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 12, "fm4L2": 0.12, "fm4D2": 0.1,
+      "fm4R3": 1, "fm4L3": 0.7, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.6, "cutoff": 9000, "a": 0.002, "d": 1.0, "s": 0.2, "r": 0.4,
+      "chAmt": 0.25, "chSpd": 0.5, "width": 0.35, "reverbMix": 0.22 },
+    "FMV 2 · same, vel on modulators": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1", "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 12, "fm4L2": 0.12, "fm4D2": 0.1,
+      "fm4R3": 1, "fm4L3": 0.7, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.35, "fm4D4": 0.6, "cutoff": 9000, "a": 0.002, "d": 1.0, "s": 0.2, "r": 0.4,
+      "chAmt": 0.25, "chSpd": 0.5, "width": 0.35, "reverbMix": 0.22,
+      "fm4V2": 0.8, "fm4V4": 0.7 },
+
+    "BOW 1 · plucked string (the pick)": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "pluck", "strBright": 0.5, "strDecay": 3, "strPos": 0.12, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.4, "reverbMix": 0.15, "master": 1.2 },
+    "BOW 2 · the same string, bowed (Pressure 0.5 · Speed 0.5): it sustains while the key is held": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "bow", "excPress": 0.5, "excSpeed": 0.5, "excNoise": 0.1, "strBright": 0.5, "strDecay": 3, "strPos": 0.12, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.4, "reverbMix": 0.15, "master": 0.9 },
+    "BOW 3 · bowed, light pressure (0.1): thin, the upper partials": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "bow", "excPress": 0.1, "excSpeed": 0.5, "excNoise": 0.1, "strBright": 0.5, "strDecay": 3, "strPos": 0.12, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.4, "reverbMix": 0.15, "master": 0.9 },
+    "BOW 4 · same, heavy pressure (1): dark, fat, digging in": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "bow", "excPress": 1, "excSpeed": 0.5, "excNoise": 0.1, "strBright": 0.5, "strDecay": 3, "strPos": 0.12, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.4, "reverbMix": 0.15, "master": 0.9 },
+    "BOW 5 · bowed sul tasto (Position 40 %): soft, few upper partials": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "bow", "excPress": 0.5, "excSpeed": 0.5, "excNoise": 0.1, "strBright": 0.5, "strDecay": 3, "strPos": 0.4, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.4, "reverbMix": 0.15, "master": 0.9 },
+    "BOW 6 · same, sul ponticello (4 %): nasal, glassy": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "bow", "excPress": 0.5, "excSpeed": 0.5, "excNoise": 0.1, "strBright": 0.5, "strDecay": 3, "strPos": 0.04, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.4, "reverbMix": 0.15, "master": 0.9 },
+    "BREATH 1 · blown pipe at the reference breath (0.5): the fundamental, in tune": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "breath", "excPress": 0.5, "excSpeed": 0.5, "excNoise": 0.2, "strBright": 0.6, "strDecay": 0.3, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.3, "reverbMix": 0.15, "master": 1.2 },
+    "BREATH 2 · same, breath 0.9: the jet shortens and the pipe overblows to the octave": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "breath", "excPress": 0.9, "excSpeed": 0.5, "excNoise": 0.2, "strBright": 0.6, "strDecay": 0.3, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.3, "reverbMix": 0.15, "master": 1.2 },
+    "BREATH 3 · breath 0.1: only air through the pipe": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "breath", "excPress": 0.1, "excSpeed": 0.5, "excNoise": 0.8, "strBright": 0.6, "strDecay": 0.3, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.3, "reverbMix": 0.15, "master": 3 },
+    "BREATH 4 · breath 0.4 with the same air: the note speaks": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "breath", "excPress": 0.4, "excSpeed": 0.5, "excNoise": 0.8, "strBright": 0.6, "strDecay": 0.3, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.3, "reverbMix": 0.15, "master": 1.2 },
+    "BREATH 5 · the jet centred on the edge (Jet 0): odd harmonics, hollow": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "breath", "excPress": 0.5, "excSpeed": 0, "excNoise": 0.2, "strBright": 0.6, "strDecay": 0.3, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.3, "reverbMix": 0.15, "master": 1.2 },
+    "BREATH 6 · same, the jet offset (Jet 1): all the harmonics, fuller": { "waveA": "string", "levelA": 0.8, "levelB": 0, "excMode": "breath", "excPress": 0.5, "excSpeed": 1, "excNoise": 0.2, "strBright": 0.6, "strDecay": 0.3, "cutoff": 20000, "reso": 0.7, "a": 0.05, "d": 0.05, "s": 1, "r": 0.3, "reverbMix": 0.15, "master": 1.2 },
+    "RES 1 · noise with a sine, no resonator": { "waveA": "sine", "levelA": 1, "levelB": 0, "noise": 1, "noiseColor": 0.2, "cutoff": 9000, "reso": 0.7, "resAmt": 0,
+      "a": 0.3, "d": 1, "s": 1, "r": 3, "width": 0.3, "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "master": 0.6 },
+
+    "RES 2 · same, bowl resonator at full (Material 1 · Decay 0.8)": { "waveA": "sine", "levelA": 1, "levelB": 0, "noise": 1, "noiseColor": 0.2, "cutoff": 9000, "reso": 0.7,
+      "resAmt": 1, "resMat": 1, "resDecay": 0.8, "resBright": 0.45,
+      "a": 0.3, "d": 1, "s": 1, "r": 3, "width": 0.3, "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "master": 0.6 },
+
+    "RES 3 · saw without resonator": { "waveA": "sawtooth", "levelA": 1, "levelB": 0, "cutoff": 3000, "reso": 1, "filterSlope": "24", "resAmt": 0,
+      "a": 0.3, "d": 1, "s": 0.9, "r": 2, "width": 0.3, "reverbType": "plate", "reverbMix": 0.35, "reverbSize": 5, "master": 0.6 },
+
+    "RES 4 · same saw, string resonator (Material 0 · Decay 0.6) at 70 %": { "waveA": "sawtooth", "levelA": 1, "levelB": 0, "cutoff": 3000, "reso": 1, "filterSlope": "24",
+      "resAmt": 0.7, "resMat": 0, "resDecay": 0.6, "resBright": 0.6,
+      "a": 0.3, "d": 1, "s": 0.9, "r": 2, "width": 0.3, "reverbType": "plate", "reverbMix": 0.35, "reverbSize": 5, "master": 0.6 },
+
+    "TAPE 1 · clean pad (no tape)": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 900, "reso": 1, "filterSlope": "24", "a": 0.4, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "reverbDamp": 0.3, "tapeSat": 0, "tapeWow": 0, "master": 0.6 },
+
+    "TAPE 2 · same pad through tape (saturation 0.7 · wow 0.5)": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 900, "reso": 1, "filterSlope": "24", "a": 0.4, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "reverbDamp": 0.3, "tapeSat": 0.7, "tapeWow": 0.5, "master": 0.6 },
+
+    "TAPE 3 · same clean pad": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 900, "reso": 1, "filterSlope": "24", "a": 0.4, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "reverbDamp": 0.3, "tapeSat": 0, "tapeWow": 0, "master": 0.6 },
+
+    "TAPE 4 · same pad, only wow at full (the pitch wanders)": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 900, "reso": 1, "filterSlope": "24", "a": 0.4, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "reverbDamp": 0.3, "tapeSat": 0, "tapeWow": 1, "master": 0.6 },
+
+    "SHIM 1 · pad on the plate, no shimmer": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 1200, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.55, "reverbSize": 6, "reverbDamp": 0.3, "shimAmt": 0, "master": 0.55 },
+
+    "SHIM 2 · same pad, shimmer +12 at 0.7 (the tail rises on its own)": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 1200, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.55, "reverbSize": 6, "reverbDamp": 0.3, "shimAmt": 0.7, "shimInt": "+12", "master": 0.55 },
+
+    "SHIM 3 · same pad, shimmer +12 (octave)": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 1200, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.55, "reverbSize": 6, "reverbDamp": 0.3, "shimAmt": 0.7, "shimInt": "+12", "master": 0.55 },
+
+    "SHIM 4 · same pad, shimmer +7 (fifth: dense choir)": { "waveA": "sawtooth", "waveB": "triangle", "detuneA": -5, "detuneB": 7, "octB": -1, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 1200, "reso": 1, "filterSlope": "24", "a": 0.3, "d": 1, "s": 0.9, "r": 2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.55, "reverbSize": 6, "reverbDamp": 0.3, "shimAmt": 0.7, "shimInt": "+7", "master": 0.55 },
+
+    "PHASE 1 · pad, cutoff LFO in global phase (the chord breathes as a block)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "octB": -1, "levelA": 0.55, "levelB": 0.45,
+      "cutoff": 600, "reso": 2, "filterSlope": "24", "cutLfoShape": "sine", "cutLfoLvl": 450, "cutLfoSpd": 0.3, "lfoPhase": "global",
+      "a": 1, "d": 1, "s": 1, "r": 3, "width": 0.5, "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "master": 0.6 },
+
+    "PHASE 2 · same pad, per-voice LFO (each note breathes at its own pace)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "octB": -1, "levelA": 0.55, "levelB": 0.45,
+      "cutoff": 600, "reso": 2, "filterSlope": "24", "cutLfoShape": "sine", "cutLfoLvl": 450, "cutLfoSpd": 0.3, "lfoPhase": "voice",
+      "a": 1, "d": 1, "s": 1, "r": 3, "width": 0.5, "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "master": 0.6 },
+
+    "VDRIFT 1 · still pad (no per-voice drift)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "octB": -1, "levelA": 0.55, "levelB": 0.45,
+      "cutoff": 800, "reso": 1.5, "filterSlope": "24",
+      "a": 1, "d": 1, "s": 1, "r": 3, "width": 0.5, "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "master": 0.6 },
+
+    "VDRIFT 2 · same pad, Drift (voice) → cutoff and → pan at 0.3 Hz": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "octB": -1, "levelA": 0.55, "levelB": 0.45,
+      "cutoff": 800, "reso": 1.5, "filterSlope": "24",
+      "mx1src": "drift", "mx1dst": "cutoff", "mx1amt": 0.35, "mx2src": "drift", "mx2dst": "pan", "mx2amt": 0.7, "mxDriftSpd": 0.3,
+      "a": 1, "d": 1, "s": 1, "r": 3, "width": 0.5, "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 6, "master": 0.6 },
+
+    "TIME 1 · pad, attack 2 s and release 3 s (the old limits)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -7, "detuneB": 9, "octB": -1, "levelA": 0.55, "levelB": 0.45,
+      "cutoff": 900, "reso": 1.2, "filterSlope": "24", "a": 2, "d": 1, "s": 1, "r": 3, "envCurve": 0.3, "width": 0.5,
+      "chMode": "ensemble", "chAmt": 0.35, "chSpd": 0.3, "reverbType": "plate", "reverbMix": 0.45, "reverbSize": 4, "reverbDamp": 0.4, "master": 0.6 },
+
+    "TIME 2 · same pad, attack 12 s, release 25 s and a 16 s plate": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -7, "detuneB": 9, "octB": -1, "levelA": 0.55, "levelB": 0.45,
+      "cutoff": 900, "reso": 1.2, "filterSlope": "24", "a": 12, "d": 1, "s": 1, "r": 25, "envCurve": 0.3, "width": 0.5,
+      "chMode": "ensemble", "chAmt": 0.35, "chSpd": 0.3, "reverbType": "plate", "reverbMix": 0.45, "reverbSize": 16, "reverbDamp": 0.4, "master": 0.6 },
+
+    "TIME 3 · pad with drift cutoff LFO at 0.05 Hz (the old limit)": { "waveA": "sawtooth", "waveB": "square", "detuneB": 8, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 700, "reso": 2, "cutLfoShape": "drift", "cutLfoLvl": 450, "cutLfoSpd": 0.05,
+      "a": 1.5, "d": 1, "s": 1, "r": 4, "width": 0.5, "reverbMix": 0.35, "reverbSize": 6, "master": 0.6 },
+
+    "TIME 4 · same pad, LFO at 0.006 Hz (almost three minutes per cycle)": { "waveA": "sawtooth", "waveB": "square", "detuneB": 8, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 700, "reso": 2, "cutLfoShape": "drift", "cutLfoLvl": 450, "cutLfoSpd": 0.006,
+      "a": 1.5, "d": 1, "s": 1, "r": 4, "width": 0.5, "reverbMix": 0.35, "reverbSize": 6, "master": 0.6 },
+
+    "OCT 1 · two saws in the same octave": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 1400, "reso": 1.5, "a": 0.4, "d": 0.4, "s": 0.85, "r": 1.5, "width": 0.4, "reverbMix": 0.3, "master": 0.6 },
+
+    "OCT 2 · same, B an octave down (sub-oscillator)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "octB": -1, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 1400, "reso": 1.5, "a": 0.4, "d": 0.4, "s": 0.85, "r": 1.5, "width": 0.4, "reverbMix": 0.3, "master": 0.6 },
+
+    "PRC 1 · single-hit clap (no flam)": { "waveA": "sine", "levelA": 1, "levelB": 0, "noise": 1, "noiseColor": 0.1, "filterType": "bp", "cutoff": 1300, "reso": 2.5,
+      "hits": 1, "hitGap": 0.011, "a": 0, "d": 0.28, "s": 0, "r": 0.12, "envCurve": 0.6, "dist": 0.35,
+      "reverbMix": 0.15, "reverbSize": 0.9, "width": 0.3, "amplitude": 1, "master": 1 },
+
+    "PRC 2 · same, 3 hits 11 ms apart (808 clap)": { "waveA": "sine", "levelA": 1, "levelB": 0, "noise": 1, "noiseColor": 0.1, "filterType": "bp", "cutoff": 1300, "reso": 2.5,
+      "hits": 3, "hitGap": 0.011, "a": 0, "d": 0.28, "s": 0, "r": 0.12, "envCurve": 0.6, "dist": 0.35,
+      "reverbMix": 0.15, "reverbSize": 0.9, "width": 0.3, "amplitude": 1, "master": 1 },
+
+    "PRC 3 · single-hit 808 snare": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "7",
+      "fm4R1": 1.38, "fm4L1": 1, "fm4D1": 0.11, "fm4R2": 1, "fm4L2": 0, "fm4D2": 4, "fm4R3": 2.52, "fm4L3": 0.6, "fm4D3": 0.07, "fm4R4": 1, "fm4L4": 0, "fm4D4": 4,
+      "noise": 1, "noiseColor": 0.7, "pitchEnvAmt": 400, "pitchEnvDec": 0.03, "cutoff": 12000, "reso": 1, "envCurve": 1,
+      "hits": 1, "hitGap": 0.03, "a": 0, "d": 0.3, "s": 0, "r": 0.15, "dist": 0.1, "reverbMix": 0.1, "reverbSize": 0.8, "master": 0.85 },
+
+    "PRC 4 · same with a 2-hit flam 30 ms apart (roll)": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "7",
+      "fm4R1": 1.38, "fm4L1": 1, "fm4D1": 0.11, "fm4R2": 1, "fm4L2": 0, "fm4D2": 4, "fm4R3": 2.52, "fm4L3": 0.6, "fm4D3": 0.07, "fm4R4": 1, "fm4L4": 0, "fm4D4": 4,
+      "noise": 1, "noiseColor": 0.7, "pitchEnvAmt": 400, "pitchEnvDec": 0.03, "cutoff": 12000, "reso": 1, "envCurve": 1,
+      "hits": 2, "hitGap": 0.03, "a": 0, "d": 0.3, "s": 0, "r": 0.15, "dist": 0.1, "reverbMix": 0.1, "reverbSize": 0.8, "master": 0.85 },
+
+    "LFO 1 · lead, filter with sine LFO": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.7, "levelB": 0.3, "cutoff": 900, "reso": 8,
+      "cutLfoShape": "sine", "cutLfoLvl": 700, "cutLfoSpd": 6, "filterEnvAmt": 800, "a": 0.005, "d": 0.2, "s": 0.7, "r": 0.15,
+      "dlyAmt": 0.25, "dlySync": "1/8", "bpm": 120, "master": 0.7 },
+
+    "LFO 2 · same lead, S&H (random steps)": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.7, "levelB": 0.3, "cutoff": 900, "reso": 8,
+      "cutLfoShape": "sh", "cutLfoLvl": 700, "cutLfoSpd": 6, "filterEnvAmt": 800, "a": 0.005, "d": 0.2, "s": 0.7, "r": 0.15,
+      "dlyAmt": 0.25, "dlySync": "1/8", "bpm": 120, "master": 0.7 },
+
+    "LFO 3 · pad, filter and pitch with sine LFO": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "octavesB": 2, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 1400, "reso": 1.5, "cutLfoShape": "sine", "cutLfoLvl": 600, "cutLfoSpd": 0.3, "freqLfoShape": "sine", "freqLfoLvl": 6, "freqLfoSpd": 0.4,
+      "a": 0.7, "d": 0.5, "s": 0.85, "r": 1.8, "width": 0.5, "reverbMix": 0.35, "master": 0.6 },
+
+    "LFO 4 · same pad, drift (it breathes)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "octavesB": 2, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 1400, "reso": 1.5, "cutLfoShape": "drift", "cutLfoLvl": 600, "cutLfoSpd": 0.3, "freqLfoShape": "drift", "freqLfoLvl": 6, "freqLfoSpd": 0.4,
+      "a": 0.7, "d": 0.5, "s": 0.85, "r": 1.8, "width": 0.5, "reverbMix": 0.35, "master": 0.6 },
+
+    "LFO 5 · bleeps, pitch from the matrix with square LFO": { "waveA": "square", "waveB": "sine", "levelA": 0.6, "levelB": 0.4, "cutoff": 3000, "reso": 2,
+      "freqLfoShape": "square", "freqLfoSpd": 5, "mx1src": "lfoFreq", "mx1dst": "pitch", "mx1amt": 0.6,
+      "a": 0.003, "d": 0.1, "s": 0.8, "r": 0.2, "dlyAmt": 0.35, "dlySync": "1/8.", "bpm": 120, "reverbMix": 0.2, "master": 0.6 },
+
+    "LFO 6 · same bleeps, S&H (random melody)": { "waveA": "square", "waveB": "sine", "levelA": 0.6, "levelB": 0.4, "cutoff": 3000, "reso": 2,
+      "freqLfoShape": "sh", "freqLfoSpd": 5, "mx1src": "lfoFreq", "mx1dst": "pitch", "mx1amt": 0.6,
+      "a": 0.003, "d": 0.1, "s": 0.8, "r": 0.2, "dlyAmt": 0.35, "dlySync": "1/8.", "bpm": 120, "reverbMix": 0.2, "master": 0.6 },
+
+    "FLT 1 · pad, Low↔Hi at 50 % (already a notch, at −6 dB)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 9, "levelA": 0.5, "levelB": 0.5, "cutoff": 1100, "reso": 4,
+      "morph": 0.5, "cutLfoLvl": 700, "cutLfoSpd": 0.25, "a": 0.4, "d": 0.5, "s": 0.8, "r": 1.0, "width": 0.4, "reverbMix": 0.2, "master": 0.6 },
+
+    "FLT 2 · same pad, explicit Notch (0 dB)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 9, "levelA": 0.5, "levelB": 0.5, "cutoff": 1100, "reso": 4,
+      "morph": 0.5, "filterType": "notch", "cutLfoLvl": 700, "cutLfoSpd": 0.25, "a": 0.4, "d": 0.5, "s": 0.8, "r": 1.0, "width": 0.4, "reverbMix": 0.2, "master": 0.6 },
+
+    "FLT 3 · lead, LP with envelope": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.7, "levelB": 0.3, "cutoff": 700, "reso": 8, "filterEnvAmt": 2400,
+      "a": 0.005, "d": 0.35, "s": 0.3, "r": 0.2, "dlyAmt": 0.2, "master": 0.7 },
+
+    "FLT 4 · same lead, BP (hollow)": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.7, "levelB": 0.3, "cutoff": 700, "reso": 8, "filterEnvAmt": 2400,
+      "filterType": "bp", "a": 0.005, "d": 0.35, "s": 0.3, "r": 0.2, "dlyAmt": 0.2, "master": 0.7 },
+
+    "FLT 5 · saw through a swept 12 dB BP": { "waveA": "sawtooth", "levelA": 1, "levelB": 0, "cutoff": 1500, "reso": 12, "filterType": "bp",
+      "cutLfoLvl": 1000, "cutLfoSpd": 0.2, "a": 0.3, "d": 0.5, "s": 0.9, "r": 1.0, "reverbMix": 0.25, "master": 0.6 },
+
+    "FLT 6 · same, 24 dB BP (narrower)": { "waveA": "sawtooth", "levelA": 1, "levelB": 0, "cutoff": 1500, "reso": 12, "filterType": "bp", "filterSlope": "24",
+      "cutLfoLvl": 1000, "cutLfoSpd": 0.2, "a": 0.3, "d": 0.5, "s": 0.9, "r": 1.0, "reverbMix": 0.25, "master": 0.6 },
+
+    "ENV 1 · pluck, linear ramps": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.65, "levelB": 0.35, "cutoff": 900, "reso": 4,
+      "filterEnvAmt": 2200, "envCurve": 0, "a": 0.004, "d": 0.4, "s": 0.15, "r": 0.15, "master": 0.7 },
+
+    "ENV 2 · same pluck, RC curve": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.65, "levelB": 0.35, "cutoff": 900, "reso": 4,
+      "filterEnvAmt": 2200, "envCurve": 0.85, "a": 0.004, "d": 0.4, "s": 0.15, "r": 0.15, "master": 0.7 },
+
+    "ENV 3 · pad, linear attack": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 8, "levelA": 0.5, "levelB": 0.5, "cutoff": 1600,
+      "envCurve": 0, "a": 0.6, "d": 0.6, "s": 0.7, "r": 1.2, "width": 0.4, "reverbMix": 0.25, "master": 0.6 },
+
+    "ENV 4 · same pad, RC curve": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 8, "levelA": 0.5, "levelB": 0.5, "cutoff": 1600,
+      "envCurve": 1, "a": 0.6, "d": 0.6, "s": 0.7, "r": 1.2, "width": 0.4, "reverbMix": 0.25, "master": 0.6 },
+
+    "F4 1 · stack 4→3→2→1": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "0",
+      "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 2, "fm4L2": 0.5, "fm4D2": 4, "fm4R3": 1, "fm4L3": 0.4, "fm4D3": 4, "fm4R4": 3, "fm4L4": 0.3, "fm4D4": 4,
+      "cutoff": 12000, "a": 0.01, "d": 0.3, "s": 0.8, "r": 0.3, "master": 0.6 },
+
+    "F4 2 · same ops, two pairs": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "1",
+      "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 2, "fm4L2": 0.5, "fm4D2": 4, "fm4R3": 1, "fm4L3": 0.4, "fm4D3": 4, "fm4R4": 3, "fm4L4": 0.3, "fm4D4": 4,
+      "cutoff": 12000, "a": 0.01, "d": 0.3, "s": 0.8, "r": 0.3, "master": 0.6 },
+
+    "F4 3 · brass, flat decays": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "0", "fmFb": 0.3,
+      "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 1, "fm4L2": 0.55, "fm4D2": 4, "fm4R3": 1, "fm4L3": 0.35, "fm4D3": 4, "fm4R4": 1, "fm4L4": 0.3, "fm4D4": 4,
+      "cutoff": 9000, "a": 0.05, "d": 0.3, "s": 0.8, "r": 0.3, "master": 0.6 },
+
+    "F4 4 · same, short decays on 3 and 4": { "waveA": "fm4", "levelA": 1, "levelB": 0, "fm4Alg": "0", "fmFb": 0.3,
+      "fm4R1": 1, "fm4L1": 1, "fm4D1": 4, "fm4R2": 1, "fm4L2": 0.55, "fm4D2": 4, "fm4R3": 1, "fm4L3": 0.35, "fm4D3": 0.4, "fm4R4": 1, "fm4L4": 0.3, "fm4D4": 0.18,
+      "cutoff": 9000, "a": 0.05, "d": 0.3, "s": 0.8, "r": 0.3, "master": 0.6 },
+
+    "PL 1 · pad in the hall (IR)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -8, "detuneB": 10, "octavesB": 2, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 1400, "reso": 1.5, "a": 0.4, "d": 0.5, "s": 0.85, "r": 1.2, "width": 0.5,
+      "reverbType": "hall", "reverbMix": 0.4, "reverbSize": 3.2, "reverbDamp": 0.35, "reverbPre": 0.02, "master": 0.58 },
+
+    "PL 2 · same pad on the plate": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -8, "detuneB": 10, "octavesB": 2, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 1400, "reso": 1.5, "a": 0.4, "d": 0.5, "s": 0.85, "r": 1.2, "width": 0.5,
+      "reverbType": "plate", "reverbMix": 0.4, "reverbSize": 3.2, "reverbDamp": 0.35, "reverbPre": 0.02, "master": 0.58 },
+
+    "PL 3 · bell in the hall (IR)": { "waveA": "sine", "waveB": "sine", "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "fmRatio": 3.5, "fmIndex": 0.6,
+      "mx1src": "env", "mx1dst": "fm", "mx1amt": 0.5, "a": 0.002, "d": 1.2, "s": 0, "r": 1.0, "width": 0.45,
+      "reverbType": "hall", "reverbMix": 0.45, "reverbSize": 2.8, "reverbDamp": 0.3, "master": 0.6 },
+
+    "PL 4 · same bell on the plate": { "waveA": "sine", "waveB": "sine", "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "fmRatio": 3.5, "fmIndex": 0.6,
+      "mx1src": "env", "mx1dst": "fm", "mx1amt": 0.5, "a": 0.002, "d": 1.2, "s": 0, "r": 1.0, "width": 0.45,
+      "reverbType": "plate", "reverbMix": 0.45, "reverbSize": 2.8, "reverbDamp": 0.3, "master": 0.6 },
+
+    "FM 1 · bell, fixed index": { "waveA": "sine", "waveB": "sine", "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "fmRatio": 3.5, "fmIndex": 3,
+      "a": 0.002, "d": 1.8, "s": 0, "r": 1.2, "width": 0.45, "reverbMix": 0.3, "master": 0.6 },
+
+    "FM 2 · same, env→index": { "waveA": "sine", "waveB": "sine", "detuneB": 5, "levelA": 0.6, "levelB": 0.4, "fmRatio": 3.5, "fmIndex": 0.6,
+      "mx1src": "env", "mx1dst": "fm", "mx1amt": 0.5,
+      "a": 0.002, "d": 1.8, "s": 0, "r": 1.2, "width": 0.45, "reverbMix": 0.3, "master": 0.6 },
+
+    "FM 3 · brass without feedback": { "waveA": "sine", "waveB": "sine", "detuneB": 7, "levelA": 0.5, "levelB": 0.5, "fmRatio": 1, "fmIndex": 1.5, "fmFb": 0,
+      "a": 0.06, "d": 0.3, "s": 0.7, "r": 0.25, "width": 0.35, "reverbMix": 0.2, "master": 0.65 },
+
+    "FM 4 · same, feedback 0.5": { "waveA": "sine", "waveB": "sine", "detuneB": 7, "levelA": 0.5, "levelB": 0.5, "fmRatio": 1, "fmIndex": 1.5, "fmFb": 0.5,
+      "a": 0.06, "d": 0.3, "s": 0.7, "r": 0.25, "width": 0.35, "reverbMix": 0.2, "master": 0.65 },
+
+    "DLY 1 · digital echo (no damp)": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.4, "detuneB": 5, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 2400, "reso": 3, "filterEnvAmt": 2200, "a": 0.003, "d": 0.18, "s": 0, "r": 0.25,
+      "dlyAmt": 0.55, "dlySync": "1/8.", "bpm": 100, "dlyDamp": 0, "dlyWow": 0, "width": 0.3, "master": 0.65 },
+
+    "DLY 2 · tape echo (damp 0.7)": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.4, "detuneB": 5, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 2400, "reso": 3, "filterEnvAmt": 2200, "a": 0.003, "d": 0.18, "s": 0, "r": 0.25,
+      "dlyAmt": 0.55, "dlySync": "1/8.", "bpm": 100, "dlyDamp": 0.7, "dlyWow": 0, "width": 0.3, "master": 0.65 },
+
+    "DLY 3 · bell with echo (wow 0)": { "waveA": "sine", "waveB": "sine", "ring": 0.5, "detuneB": 14, "octavesB": 2, "levelA": 0.25, "levelB": 0.25,
+      "cutoff": 6000, "a": 0.002, "d": 0.6, "s": 0, "r": 0.8,
+      "dlyAmt": 0.5, "dlyTime": 0.42, "dlyDamp": 0.4, "dlyWow": 0, "width": 0.4, "master": 0.6 },
+
+    "DLY 4 · same bell, wow 0.8": { "waveA": "sine", "waveB": "sine", "ring": 0.5, "detuneB": 14, "octavesB": 2, "levelA": 0.25, "levelB": 0.25,
+      "cutoff": 6000, "a": 0.002, "d": 0.6, "s": 0, "r": 0.8,
+      "dlyAmt": 0.5, "dlyTime": 0.42, "dlyDamp": 0.4, "dlyWow": 0.8, "width": 0.4, "master": 0.6 },
+
+    "WS 1 · static table (fixed morph)": { "waveA": "wavetable", "waveB": "wavetable", "detuneA": -5, "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "wtSet": "metallic", "wtPos": 0.3, "bpm": 120,
+      "cutoff": 5000, "reso": 1, "a": 0.15, "d": 0.4, "s": 0.85, "r": 1.2,
+      "width": 0.5, "reverbMix": 0.25, "master": 0.6 },
+
+    "WS 2 · sequenced table (loop)": { "waveA": "wavetable", "waveB": "wavetable", "detuneA": -5, "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "wtSet": "metallic", "wtPos": 0.3, "bpm": 120,
+      "wsOn": "on", "wsPat": "0 . 7 . 3 5 7 2", "wsDiv": "1/16", "wsXf": 0.3,
+      "cutoff": 5000, "reso": 1, "a": 0.15, "d": 0.4, "s": 0.85, "r": 1.2,
+      "width": 0.5, "reverbMix": 0.25, "master": 0.6 },
+
+    "WS 3 · percussive sequence (xfade 0)": { "waveA": "wavetable", "levelA": 1, "levelB": 0,
+      "wtSet": "analog", "wtPos": 0, "bpm": 120,
+      "wsOn": "on", "wsPat": "0 7 2 5", "wsDiv": "1/8", "wsXf": 0,
+      "cutoff": 4500, "reso": 1, "a": 0.05, "d": 0.3, "s": 0.85, "r": 0.8,
+      "width": 0.3, "reverbMix": 0.2, "master": 0.65 },
+
+    "WS 4 · fluid sequence (xfade 100%)": { "waveA": "wavetable", "levelA": 1, "levelB": 0,
+      "wtSet": "analog", "wtPos": 0, "bpm": 120,
+      "wsOn": "on", "wsPat": "0 7 2 5", "wsDiv": "1/8", "wsXf": 1,
+      "cutoff": 4500, "reso": 1, "a": 0.05, "d": 0.3, "s": 0.85, "r": 0.8,
+      "width": 0.3, "reverbMix": 0.2, "master": 0.65 },
+
+    "WS 5 · looped phrase": { "waveA": "wavetable", "levelA": 1, "levelB": 0,
+      "wtSet": "analog", "wtPos": 1, "bpm": 130,
+      "wsOn": "on", "wsMode": "loop", "wsPat": "7 5 1", "wsDiv": "1/16", "wsXf": 1,
+      "cutoff": 3500, "reso": 1.5, "a": 0.003, "d": 0.5, "s": 0.55, "r": 0.3,
+      "width": 0.3, "reverbMix": 0.2, "master": 0.7 },
+
+    "WS 6 · timbre envelope (1shot)": { "waveA": "wavetable", "levelA": 1, "levelB": 0,
+      "wtSet": "analog", "wtPos": 1, "bpm": 130,
+      "wsOn": "on", "wsMode": "1shot", "wsPat": "7 5 1", "wsDiv": "1/16", "wsXf": 1,
+      "cutoff": 3500, "reso": 1.5, "a": 0.003, "d": 0.5, "s": 0.55, "r": 0.3,
+      "width": 0.3, "reverbMix": 0.2, "master": 0.7 },
+
+    "VOC 1 · dry pad": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 4500, "reso": 0.8, "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2,
+      "width": 0.5, "reverbMix": 0.2, "master": 0.65 },
+
+    "VOC 2 · singing pad (a)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -6, "detuneB": 8, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 4500, "reso": 0.8, "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2,
+      "width": 0.5, "reverbMix": 0.2, "master": 0.65,
+      "vocAmt": 0.8, "vocVowel": 0.5 },
+
+    "VOC 3 · robot voice (narrow Q)": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.45, "levelA": 0.65, "levelB": 0.35,
+      "cutoff": 5000, "reso": 1, "a": 0.02, "d": 0.2, "s": 0.85, "r": 0.3, "master": 0.68,
+      "vocAmt": 1, "vocVowel": 0.5, "cutLfoSpd": 0.5, "mx1src": "lfoCut", "mx1dst": "vow", "mx1amt": 0.6,
+      "vocQ": 0.05, "vocLife": 0 },
+
+    "VOC 4 · human voice (wide Q + life)": { "waveA": "square", "waveB": "sawtooth", "pulseWidth": 0.45, "levelA": 0.65, "levelB": 0.35,
+      "cutoff": 5000, "reso": 1, "a": 0.02, "d": 0.2, "s": 0.85, "r": 0.3, "master": 0.68,
+      "vocAmt": 1, "vocVowel": 0.5, "cutLfoSpd": 0.5, "mx1src": "lfoCut", "mx1dst": "vow", "mx1amt": 0.6,
+      "vocQ": 0.7, "vocLife": 0.7 },
+
+    "VOC 5 · fixed vowel": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -5, "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 4500, "reso": 0.8, "a": 0.25, "d": 0.4, "s": 0.85, "r": 1.2,
+      "width": 0.5, "reverbMix": 0.25, "master": 0.65,
+      "vocAmt": 0.85, "vocVowel": 0.5, "vocQ": 0.5 },
+
+    "VOC 6 · one vowel per note (S&H)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -5, "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 4500, "reso": 0.8, "a": 0.25, "d": 0.4, "s": 0.85, "r": 1.2,
+      "width": 0.5, "reverbMix": 0.25, "master": 0.65,
+      "vocAmt": 0.85, "vocVowel": 0.5, "vocQ": 0.5,
+      "mx1src": "rnd", "mx1dst": "vow", "mx1amt": 1 },
+
+    "VOC 7 · saw source (sings a)": { "waveA": "sawtooth", "levelA": 1, "levelB": 0,
+      "cutoff": 5000, "reso": 0.8, "a": 0.2, "d": 0.4, "s": 0.85, "r": 1.0,
+      "vocAmt": 0.85, "vocVowel": 0.5, "vocQ": 0.6,
+      "width": 0.4, "reverbMix": 0.2, "master": 0.65 },
+
+    "VOC 8 · glottal source (sings a)": { "waveA": "wavetable", "wtSet": "glottal", "wtPos": 0.6, "levelA": 1, "levelB": 0,
+      "cutoff": 5000, "reso": 0.8, "a": 0.2, "d": 0.4, "s": 0.85, "r": 1.0,
+      "vocAmt": 0.85, "vocVowel": 0.5, "vocQ": 0.6,
+      "width": 0.4, "reverbMix": 0.2, "master": 0.65 },
+
+    "VOC 9 · matte choir (no F4-F5)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -5, "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 5000, "reso": 0.8, "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2,
+      "vocAmt": 0.9, "vocVowel": 0.5, "vocQ": 0.6, "vocBright": 0,
+      "width": 0.5, "reverbMix": 0.25, "master": 0.65 },
+
+    "VOC 10 · operatic soloist (F4-F5)": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -5, "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 5000, "reso": 0.8, "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2,
+      "vocAmt": 0.9, "vocVowel": 0.5, "vocQ": 0.6, "vocBright": 1,
+      "width": 0.5, "reverbMix": 0.25, "master": 0.65 },
+
+    "VOC 11 · vowel without bite": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "levelA": 0.7, "levelB": 0.3,
+      "cutoff": 4500, "reso": 1, "a": 0.003, "d": 0.25, "s": 0.3, "r": 0.2,
+      "vocAmt": 1, "vocVowel": 0.5, "vocQ": 0.45, "vocAtk": 0,
+      "master": 0.68 },
+
+    "VOC 12 · consonant bite (ka)": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.4, "levelA": 0.7, "levelB": 0.3,
+      "cutoff": 4500, "reso": 1, "a": 0.003, "d": 0.25, "s": 0.3, "r": 0.2,
+      "vocAmt": 1, "vocVowel": 0.5, "vocQ": 0.45, "vocAtk": 0.35,
+      "master": 0.68 },
+
+    "WT 1 · still table": { "waveA": "wavetable", "levelA": 1, "levelB": 0, "wtSet": "analog", "wtPos": 0.15,
+      "cutoff": 5000, "a": 0.1, "d": 0.3, "s": 0.85, "r": 0.6, "master": 0.65 },
+
+    "WT 2 · breathing table": { "waveA": "wavetable", "levelA": 1, "levelB": 0, "wtSet": "analog", "wtPos": 0.5,
+      "cutoff": 5000, "a": 0.1, "d": 0.3, "s": 0.85, "r": 0.6, "master": 0.65,
+      "cutLfoSpd": 0.15, "mx1src": "lfoCut", "mx1dst": "wt", "mx1amt": 0.5 },
+
+    "WT 3 · still vowel": { "waveA": "wavetable", "waveB": "wavetable", "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "wtSet": "formant", "wtPos": 0.35, "cutoff": 4000,
+      "a": 0.3, "d": 0.4, "s": 0.9, "r": 0.8, "width": 0.4, "reverbMix": 0.2, "master": 0.6 },
+
+    "WT 4 · sweeping vowel": { "waveA": "wavetable", "waveB": "wavetable", "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "wtSet": "formant", "wtPos": 0.35, "cutoff": 4000,
+      "a": 0.3, "d": 0.4, "s": 0.9, "r": 0.8, "width": 0.4, "reverbMix": 0.2, "master": 0.6,
+      "mx1src": "env", "mx1dst": "wt", "mx1amt": 0.6 },
+
+    "MX 1 · plain pluck": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.65, "levelB": 0.35, "cutoff": 1100, "reso": 4,
+      "filterEnvAmt": 2000, "a": 0.002, "d": 0.22, "s": 0.0, "r": 0.15, "width": 0.3, "master": 0.7 },
+
+    "MX 2 · pluck env→pitch": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.65, "levelB": 0.35, "cutoff": 1100, "reso": 4,
+      "filterEnvAmt": 2000, "a": 0.002, "d": 0.22, "s": 0.0, "r": 0.15, "width": 0.3, "master": 0.7,
+      "mx1src": "env", "mx1dst": "pitch", "mx1amt": 0.3 },
+
+    "MX 3 · cloned pad": { "waveA": "sawtooth", "waveB": "sawtooth", "levelA": 0.5, "levelB": 0.5, "cutoff": 1800, "reso": 1,
+      "a": 0.15, "d": 0.3, "s": 0.85, "r": 0.8, "width": 0.4, "reverbMix": 0.2, "master": 0.6 },
+
+    "MX 4 · pad S&H→pitch": { "waveA": "sawtooth", "waveB": "sawtooth", "levelA": 0.5, "levelB": 0.5, "cutoff": 1800, "reso": 1,
+      "a": 0.15, "d": 0.3, "s": 0.85, "r": 0.8, "width": 0.4, "reverbMix": 0.2, "master": 0.6,
+      "mx1src": "rnd", "mx1dst": "pitch", "mx1amt": 0.02 },
+
+    "MX 5 · still square": { "waveA": "square", "waveB": "square", "pulseWidth": 0.4, "detuneB": 5, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 2200, "a": 0.1, "d": 0.3, "s": 0.9, "r": 0.5, "width": 0.4, "master": 0.6 },
+
+    "MX 6 · one LFO, two destinations": { "waveA": "square", "waveB": "square", "pulseWidth": 0.4, "detuneB": 5, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 2200, "a": 0.1, "d": 0.3, "s": 0.9, "r": 0.5, "width": 0.4, "master": 0.6,
+      "freqLfoSpd": 0.5, "mx1src": "lfoFreq", "mx1dst": "pw", "mx1amt": 0.7,
+      "mx2src": "lfoFreq", "mx2dst": "pan", "mx2amt": 0.8 },
+
+    "Ens 1 · bare strings": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -5, "detuneB": 7,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2600, "reso": 1, "chAmt": 0,
+      "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.0, "width": 0.35, "reverbMix": 0.15, "master": 0.65 },
+
+    "Ens 2 · same + chorus": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -5, "detuneB": 7,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2600, "reso": 1, "chMode": "chorus", "chAmt": 0.8, "chSpd": 0.6,
+      "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.0, "width": 0.35, "reverbMix": 0.15, "master": 0.65 },
+
+    "Ens 3 · same + ensemble": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -5, "detuneB": 7,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2600, "reso": 1, "chMode": "ensemble", "chAmt": 0.8, "chSpd": 0.6,
+      "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.0, "width": 0.35, "reverbMix": 0.15, "master": 0.65 },
+
+    "Drift 1 · frozen unison": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": 0, "detuneB": 0,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2200, "reso": 0.8, "drift": 0,
+      "a": 0.08, "d": 0.3, "s": 0.9, "r": 0.6, "master": 0.6 },
+
+    "Drift 2 · living unison": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": 0, "detuneB": 0,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2200, "reso": 0.8, "drift": 5,
+      "a": 0.08, "d": 0.3, "s": 0.9, "r": 0.6, "master": 0.6 },
+
+    "Fade 1 · immediate vibrato": { "waveA": "sawtooth", "waveB": "triangle", "levelA": 0.65, "levelB": 0.35,
+      "cutoff": 3200, "freqLfoLvl": 30, "freqLfoSpd": 5.5, "lfoFade": 0,
+      "a": 0.05, "d": 0.2, "s": 0.9, "r": 0.5, "reverbMix": 0.2, "master": 0.65 },
+
+    "Fade 2 · delayed vibrato": { "waveA": "sawtooth", "waveB": "triangle", "levelA": 0.65, "levelB": 0.35,
+      "cutoff": 3200, "freqLfoLvl": 30, "freqLfoSpd": 5.5, "lfoFade": 1.2,
+      "a": 0.05, "d": 0.2, "s": 0.9, "r": 0.5, "reverbMix": 0.2, "master": 0.65 },
+
+    "Fade 3 · awakening PWM": { "waveA": "square", "waveB": "square", "pulseWidth": 0.5,
+      "pwmLfoLvl": 0.35, "pwmLfoSpd": 0.9, "lfoFade": 1.5, "detuneB": 5, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 2600, "a": 0.2, "d": 0.3, "s": 0.9, "r": 0.8, "width": 0.3, "master": 0.6 },
+
+    "Filt 1 · 12 dB lead": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 8, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 1400, "reso": 6, "filterSlope": "12", "filterDrive": 0,
+      "a": 0.02, "d": 0.2, "s": 0.8, "r": 0.4, "master": 0.65 },
+
+    "Filt 2 · same at 24 dB": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 8, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 1400, "reso": 6, "filterSlope": "24", "filterDrive": 0,
+      "a": 0.02, "d": 0.2, "s": 0.8, "r": 0.4, "master": 0.65 },
+
+    "Filt 3 · same + drive": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 8, "levelA": 0.6, "levelB": 0.4,
+      "cutoff": 1400, "reso": 6, "filterSlope": "24", "filterDrive": 0.7,
+      "a": 0.02, "d": 0.2, "s": 0.8, "r": 0.4, "master": 0.65 },
+
+    "Rev 1 · metallic tail": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.65, "levelB": 0.35, "cutoff": 6000,
+      "reso": 1, "a": 0.003, "d": 0.25, "s": 0, "r": 0.15,
+      "reverbMix": 0.5, "reverbSize": 3, "reverbDamp": 0, "reverbPre": 0, "master": 0.65 },
+
+    "Rev 2 · same with damping": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.65, "levelB": 0.35, "cutoff": 6000,
+      "reso": 1, "a": 0.003, "d": 0.25, "s": 0, "r": 0.15,
+      "reverbMix": 0.5, "reverbSize": 3, "reverbDamp": 0.7, "reverbPre": 0, "master": 0.65 },
+
+    "Rev 3 · same + predelay": { "waveA": "sawtooth", "waveB": "square", "levelA": 0.65, "levelB": 0.35, "cutoff": 6000,
+      "reso": 1, "a": 0.003, "d": 0.25, "s": 0, "r": 0.15,
+      "reverbMix": 0.5, "reverbSize": 3, "reverbDamp": 0.7, "reverbPre": 0.08, "master": 0.65 },
+
+    "Uni 1 · single square": { "waveA": "square", "waveB": "square", "pulseWidth": 0.4, "detuneB": 0,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2600, "reso": 1, "uniVoices": "1",
+      "a": 0.05, "d": 0.3, "s": 0.9, "r": 0.6, "master": 0.6 },
+
+    "Uni 2 · same ×5 unison": { "waveA": "square", "waveB": "square", "pulseWidth": 0.4, "detuneB": 0,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2600, "reso": 1, "uniVoices": "5", "uniDetune": 16,
+      "a": 0.05, "d": 0.3, "s": 0.9, "r": 0.6, "master": 0.6 },
+
+    "Uni 3 · same ×7, wide": { "waveA": "square", "waveB": "square", "pulseWidth": 0.4, "detuneB": 0,
+      "levelA": 0.5, "levelB": 0.5, "cutoff": 2600, "reso": 1, "uniVoices": "7", "uniDetune": 30,
+      "a": 0.05, "d": 0.3, "s": 0.9, "r": 0.6, "master": 0.6 },
+
+    "Air 1 · pad without noise": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "noise": 0, "cutoff": 1800, "reso": 1,
+      "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2, "width": 0.35, "reverbMix": 0.2, "master": 0.6 },
+
+    "Air 2 · same + white noise": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "noise": 0.22, "noiseColor": 0, "cutoff": 1800, "reso": 1,
+      "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2, "width": 0.35, "reverbMix": 0.2, "master": 0.6 },
+
+    "Air 3 · same, air up high": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "noise": 0.22, "noiseColor": 0.9, "cutoff": 1800, "reso": 1,
+      "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2, "width": 0.35, "reverbMix": 0.2, "master": 0.6 },
+
+    "Air 4 · same, dark noise": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneB": 7, "levelA": 0.5, "levelB": 0.5,
+      "noise": 0.22, "noiseColor": -0.8, "cutoff": 1800, "reso": 1,
+      "a": 0.3, "d": 0.4, "s": 0.85, "r": 1.2, "width": 0.35, "reverbMix": 0.2, "master": 0.6 },
+
+    "Full · string machine 26": { "waveA": "sawtooth", "waveB": "sawtooth", "detuneA": -4, "detuneB": 5,
+      "octavesB": 2, "levelA": 0.65, "levelB": 0.35, "cutoff": 3400, "reso": 0.7, "morph": 0.1,
+      "filterSlope": "24", "filterDrive": 0.3, "uniVoices": "3", "uniDetune": 10,
+      "noise": 0.1, "noiseColor": 0.7,
+      "chMode": "ensemble", "chAmt": 0.85, "chSpd": 0.65, "drift": 4,
+      "freqLfoLvl": 8, "freqLfoSpd": 5.2, "lfoFade": 0.8,
+      "a": 0.25, "d": 0.3, "s": 0.9, "r": 1.1, "width": 0.4,
+      "reverbMix": 0.25, "reverbSize": 2.6, "reverbDamp": 0.55, "reverbPre": 0.03, "master": 0.6 },
+
+    "Seq 1 · acid bass, phrase off": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.45, "levelA": 0.65, "levelB": 0.35,
+      "cutoff": 700, "reso": 7, "filterEnvAmt": 2600, "filterSlope": "24", "filterDrive": 0.4,
+      "a": 0.003, "d": 0.16, "s": 0.12, "r": 0.18, "dist": 0.25, "bpm": 128, "master": 0.6,
+      "seqOn": "off", "seqPat": "0 0 12 0 3 3 7 10", "seqDiv": "1/16", "seqGate": 0.55 },
+
+    "Seq 2 · same, phrase on": { "waveA": "sawtooth", "waveB": "square", "pulseWidth": 0.45, "levelA": 0.65, "levelB": 0.35,
+      "cutoff": 700, "reso": 7, "filterEnvAmt": 2600, "filterSlope": "24", "filterDrive": 0.4,
+      "a": 0.003, "d": 0.16, "s": 0.12, "r": 0.18, "dist": 0.25, "bpm": 128, "master": 0.6,
+      "seqOn": "on", "seqPat": "0 0 12 0 3 3 7 10", "seqDiv": "1/16", "seqGate": 0.55 },
+
+    "Seq 3 · plucks without latch": { "waveA": "triangle", "waveB": "sine", "octavesB": 2, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 5200, "reso": 0.8, "a": 0.002, "d": 0.28, "s": 0, "r": 0.35,
+      "dlyAmt": 0.35, "dlySync": "1/8.", "bpm": 100, "reverbMix": 0.25, "master": 0.6,
+      "seqOn": "on", "seqPat": "0 7 12 19 24 19 12 7", "seqDiv": "1/8", "seqGate": 0.4,
+      "seqLatch": "off", "seqRetrig": "on" },
+
+    "Seq 4 · same with latch": { "waveA": "triangle", "waveB": "sine", "octavesB": 2, "levelA": 0.5, "levelB": 0.5,
+      "cutoff": 5200, "reso": 0.8, "a": 0.002, "d": 0.28, "s": 0, "r": 0.35,
+      "dlyAmt": 0.35, "dlySync": "1/8.", "bpm": 100, "reverbMix": 0.25, "master": 0.6,
+      "seqOn": "on", "seqPat": "0 7 12 19 24 19 12 7", "seqDiv": "1/8", "seqGate": 0.4,
+      "seqLatch": "on", "seqRetrig": "on" }
+  }
+}

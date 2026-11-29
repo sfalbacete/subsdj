@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubSDJ</title>
+<!-- Card shown when the link is shared (Open Graph: Facebook, LinkedIn, WhatsApp…; twitter:card for X).
+     The image goes with an ABSOLUTE URL (the networks don't resolve relative paths); the selftest's
+     «social card» check makes sure the file exists and measures what width/height say. -->
+<meta name="description" content="A synthesizer in your browser, built with the Web Audio API: subtractive, FM, wavetables, formants, resonators, effects, parts and generative music. Nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SubSDJ">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://sfalbacete.github.io/subsdj/">
+<meta property="og:title" content="SubSDJ · a synthesizer in your browser">
+<meta property="og:description" content="A synthesizer in your browser, built with the Web Audio API: subtractive, FM, wavetables, formants, resonators, effects, parts and generative music. Nothing to install.">
+<meta property="og:image" content="https://sfalbacete.github.io/subsdj/img/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The SubSDJ panel: oscillators, filter, envelopes, LFOs, modulation matrix and effects above a keyboard">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Icon and install: the tab draws icons/icon.svg; manifest.webmanifest makes the page installable as an
+     app (Chrome/Edge: «Install SubSDJ» in the address bar → its own window, no tabs or bookmarks bar) and
+     lists the PNGs tools/icons.mjs renders from that SVG. No service worker: it would only add offline use,
+     and a second cache between an edit and what you hear. All paths relative: Pages serves under /subsdj/. -->
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- WELCOME WINDOW (ui/splash.js): modal over the dimmed instrument; ENTER (or the Enter key)
+     starts the audio. Static here so it is there from the first paint. -->
+<div id="splash">
+  <div class="sp-card" role="dialog" aria-modal="true" aria-label="SubSDJ">
+    <canvas id="splashFx"></canvas>
+    <div class="sp-body">
+      <div class="sp-sub">synthesizer · web audio</div>
+      <div class="sp-session" id="spSession" hidden><b>Unsaved work</b><span id="spSessWhat"></span><span class="sp-when" id="spSessWhen"></span></div>
+      <div class="sp-btn"><button id="spEnter" type="button"><span>ENTER</span></button></div>
+      <button class="sp-fresh" id="spFresh" type="button" hidden title="Leave the unsaved work behind and start on Init, the blank page">start from Init</button>
+      <button class="sp-fresh" id="spInstall" data-install type="button" hidden title="Install SubSDJ as an app in its own window">install as an app</button>
+    </div>
+    <div class="sp-foot"><span><b>SubSDJ</b> <span id="spVer"></span> · <span id="spDate"></span></span><span class="sp-links"><a href="https://github.com/sfalbacete/subsdj" target="_blank" rel="noopener"><svg class="sp-gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>code</a><span>·</span><span>AGPL-3.0</span></span></div>
+  </div>
+</div>
+<!-- A QUESTION (ui/confirm.js): before a gesture that throws work away with no undo -->
+<div id="confirm" hidden>
+  <div class="cf-card" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfText">
+    <div class="cf-title" id="cfTitle"></div>
+    <div class="cf-text" id="cfText"></div>
+    <div class="cf-btns"></div>
+  </div>
+</div>
+<!-- THE INSTRUMENT (ui/frame.js): a 1920 × 1000 px object that is scaled
+     as a whole to fit the window; nothing reflows, every module ALWAYS has
+     the same place (a window of another shape stretches the keyboard in height
+     or the .grow sections in width, up to 2100 × 1100). Header + body (one screen per tab, each with
+     its fixed panel) + keyboard.
+     PANELS: bands (.band) of sections (.panel) separated by a screen-printed
+     line; the bands follow the signal from left to right and from top
+     to bottom. The explanations live in <div class="help"> (tooltip of the h2's «?»,
+     ui/help.js): they are the manual, they never take up surface.
+     CONTROLS: .knob (large .big / small inside .ks), rotary selector
+     (.seg.rot, ui/rotary.js), switch with LED (.seg.tog), vertical fader
+     (.slider.fader, ui/sliders.js). The first two are the <button>s of an
+     ordinary .seg with another face: bindSeg and the registry don't change.
+     SHARED: Output, Delay, Reverb and Tape are in Design and in
+     Sequencing; they carry data-slot and ui/screens.js MOVES them into the slot
+     (data-slot-host) of the screen being shown. -->
+<div id="inst">
+<!-- HEADER: groups with air between them (brand · screens · preset · clock · tools ·
+     parts · reset/panic · status). The buttons are ICONS (inline SVG, currentColor,
+     16 px: they take the theme's color) with a fast tooltip of their own (ui/tips.js
+     moves their title to data-tip); aria-label names them. The clock (ui/clock.js)
+     holds the two GLOBAL timing settings, BPM and swing. -->
+<div id="top">
+<header>
+  <div class="brand">
+    <h1 id="aboutBtn" title="About SubSDJ: version, date, code and license">SUB<strong>SDJ</strong></h1><span id="hdrVer"></span>
+  </div>
+  <nav class="seg" id="screenTabs" title="Screens: each one is a fixed panel with the modules for its job">
+    <button data-screen="design" title="Sound design: oscillators, filter, envelopes, modulation and effects">Design</button>
+    <button data-screen="sequencing" title="Sequencing: arpeggiator, sequencers, parts, harmony, players and arrangement">Sequencing</button>
+    <button data-screen="pattern" data-needs="parts" title="Pattern: the loop a part's player repeats — record, fix, write it" data-off-title="Pattern needs «Parts» on (the layers icon on the right)">Pattern</button>
+    <button data-screen="presets" title="Presets: the whole bank at a glance">Presets</button>
+  </nav>
+  <div id="presetBar">
+    <span class="hgrp" id="presetNav">
+    <button class="btn hico" id="prevBtn" title="Previous preset" aria-label="Previous preset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 3.5L5.3 8l4.5 4.5"/></svg></button>
+    <button class="btn hico" id="nextBtn" title="Next preset" aria-label="Next preset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 3.5l4.5 4.5-4.5 4.5"/></svg></button>
+    <span class="menuWrap" id="presetPickWrap">
+      <button class="pick" id="presetPick" type="button" aria-haspopup="dialog" aria-expanded="false" title="The preset in use (click to choose another); shows the control you touch"><span class="who" id="dispWho">Preset</span><span class="side" id="dispWhy"><span></span></span><span class="v" id="dispVal"><span>—</span></span><span id="presetPickName" hidden>—</span></button>
+      <div class="ppop" id="presetPop" role="dialog" aria-label="Choose a preset" hidden>
+        <div class="pp-top"><span class="srch"><input type="text" id="ppSearch" placeholder="search presets…" autocomplete="off" spellcheck="false" maxlength="40"><button type="button" class="srch-x" title="Clear the search" tabindex="-1">×</button></span><span class="pp-count" id="ppCount"></span></div>
+        <div class="pp-main"><div class="pp-cats" id="ppCats"></div><div class="pp-list" id="ppList"></div></div>
+        <div class="pp-foot"><span class="pp-keys">click or ↑ ↓ to audition · Enter picks · Esc closes</span><button class="btn" id="ppAll" type="button" title="Presets screen: the whole library, with search">Browse all →</button></div>
+      </div>
+    </span>
+    <span id="modDot" title="Modified: differs from the saved preset">●</span>
+    </span>
+    <span class="hgrp">
+    <button class="btn hico" id="saveBtn" title="Nothing to save: load a preset and change something" aria-label="Save" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5a1 1 0 0 1 1-1h7.3l2.7 2.7v7.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M5.2 2.5v3h4.6v-3"/><path d="M5 13.5v-3.6h6v3.6"/></svg></button>
+    <!-- Save as: the name lives in a popover (Enter saves, Esc or a click outside closes it) -->
+    <span class="menuWrap" id="saveAsWrap">
+      <button class="btn hico" id="saveAsBtn" title="Save as: a NEW preset in «★ Mine», with the name you give it (Ctrl+Shift+S)" aria-label="Save as" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 12.5H2.8a.8.8 0 0 1-.8-.8V2.8a.8.8 0 0 1 .8-.8h6l2.5 2.5v2.7"/><path d="M4.4 2v2.6h3.8V2"/><path d="M9.6 14.6l.4-1.9 3.9-3.9a1.06 1.06 0 0 1 1.5 1.5l-3.9 3.9z"/></svg></button>
+      <div class="pop" id="saveAsPop" role="dialog" aria-label="Save as a new preset" hidden>
+        <input id="presetName" type="text" placeholder="name…" maxlength="24" aria-label="Name of the new preset" autocomplete="off" spellcheck="false">
+        <span class="pop-where">in <span class="star">★</span> Mine</span>
+        <button class="btn" id="saveAsGo" type="button">Save</button>
+      </div>
+    </span>
+    <span class="menuWrap">
+      <button class="btn hico" id="fileBtn" title="File: delete, export, import, theme, SFZ, about" aria-label="File menu" aria-haspopup="menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.3l3.2 3.2v8.4a.8.8 0 0 1-.8.8H4a.8.8 0 0 1-.8-.8V2.6a.8.8 0 0 1 .8-.8z"/><path d="M9.2 1.8v3.3h3.3"/><path d="M5.6 8.6h4.8M5.6 11.1h4.8"/></svg><svg class="caret" viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 3l2.5 2.5L6.5 3"/></svg></button>
+      <div class="menu" id="fileMenu" hidden>
+        <div class="menu-row"><span>Theme</span><span class="seg" id="themeSeg" role="group" aria-label="Theme" title="Theme: the instrument's skin (colors and shapes; the window sets the size). Remembered."></span></div>
+        <button class="btn" id="delBtn" title="Delete the chosen preset (⟲ Restore factory brings factory ones back)">Delete preset</button>
+        <button class="btn" id="expBtn" title="Download the whole library (sections, presets, scenes, favorites) as JSON">Export library</button>
+        <button class="btn" id="impBtn" title="Import a JSON library, bank or scene (merges, never replaces)">Import…</button>
+        <button class="btn" id="wipeBtn" title="Reset the library to factory (downloads a backup first)">Wipe library</button>
+        <button class="btn" id="unrExpBtn" hidden title="Download the unreadable library that was kept aside">Export unreadable copy</button>
+        <button class="btn" id="unrDelBtn" hidden title="Forget the library that was kept aside">Discard unreadable copy</button>
+        <input type="file" id="impFile" accept="application/json,.json" style="display:none">
+        <button class="btn" id="sfzBtn" title="Export the preset as a multisample: WAV + .sfz in a zip">Export SFZ</button>
+        <button class="btn" id="installItem" data-install hidden title="Install SubSDJ as an app in its own window">Install as an app…</button>
+        <button class="btn" id="aboutItem" title="The welcome window: version, date, code and license">About SubSDJ…</button>
+      </div>
+    </span>
+    </span>
+    <span class="hgrp" id="editBar">
+      <button class="btn hico" id="undoBtn" title="Nothing to undo" aria-label="Undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.8 3.6L2.6 6.8l3.2 3.2"/><path d="M2.6 6.8h7a3.6 3.6 0 0 1 0 7.2H7.5"/></svg></button>
+      <button class="btn hico" id="redoBtn" title="Nothing to redo" aria-label="Redo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 3.6l3.2 3.2-3.2 3.2"/><path d="M13.4 6.8h-7a3.6 3.6 0 0 0 0 7.2h2.1"/></svg></button>
+      <button class="btn hico" id="cmpBtn" title="No changes from the saved preset" aria-label="Compare" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.2h10.5"/><path d="M10.4 2.6L13 5.2l-2.6 2.6"/><path d="M13.5 10.8H3"/><path d="M5.6 8.2L3 10.8l2.6 2.6"/></svg></button>
+    </span>
+    <span id="presetMsg"></span>
+  </div>
+  <span class="sp"></span>
+  <!-- Clock: tempo and swing, GLOBAL (Room keys: with Parts on they belong to every part).
+       Drag up / down (Shift = fine) · double-click to type · arrows when focused -->
+  <button id="playBtn" class="btn hico" title="Play / Stop the scene's players" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4.5 3v10l8.5-5z"/></svg><svg class="i-stop" viewBox="0 0 16 16" aria-hidden="true"><rect class="f" x="4" y="4" width="8" height="8" rx="1.2"/></svg></button>
+  <div id="clock" role="group" aria-label="Clock: tempo and swing">
+    <div class="clk" id="clkBpm" data-lab="Tempo" tabindex="0" role="spinbutton" aria-label="Tempo in BPM" title="Tempo (BPM): drag (Shift = fine), double-click to type"><span class="val"></span><span class="lab">BPM</span></div>
+    <div class="clk" id="clkSwing" data-lab="Swing" tabindex="0" role="spinbutton" aria-label="Swing in percent" title="Swing: delays every second eighth/sixteenth. Drag or double-click to type"><span class="val"></span><span class="lab">Swing</span></div>
+  </div>
+  <span class="hgrp">
+    <button id="midiLearnBtn" class="btn hico" title="MIDI map: bind hardware knobs (CC) to the controls on screen" aria-label="MIDI map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12M8 2v12M12 2v12"/><rect class="f" x="1.8" y="8.7" width="4.4" height="2.6" rx=".8"/><rect class="f" x="5.8" y="3.9" width="4.4" height="2.6" rx=".8"/><rect class="f" x="9.8" y="6.9" width="4.4" height="2.6" rx=".8"/></svg></button>
+    <button id="recBtn" class="btn hico" title="Record: the output to a WAV file" aria-label="Record"><svg class="i-rec" viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="8" r="4.6"/></svg><svg class="i-stop" viewBox="0 0 16 16" aria-hidden="true"><rect class="f" x="4" y="4" width="8" height="8" rx="1.2"/></svg><span class="rec-t"></span></button>
+  </span>
+  <span class="hgrp">
+    <button id="resetBtn" class="btn hico" title="Reset to Init, the blank preset (Ctrl+Z undoes it)" aria-label="Reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.9 9.6a5.3 5.3 0 1 0 1.3-5.4L2.2 6.2"/><path d="M2.2 2.7v3.5h3.5"/></svg></button>
+    <button id="panicBtn" class="btn hico" title="Panic: cuts every note in every part and stops the conductor (Esc)" aria-label="Panic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.1 2.6a1 1 0 0 1 1.8 0l5.6 10a1 1 0 0 1-.9 1.5H2.4a1 1 0 0 1-.9-1.5z"/><path d="M8 6.4v3.4"/><circle class="f" cx="8" cy="11.9" r=".9"/></svg></button>
+  </span>
+  <!-- Status in two symbols (ui/status.js sets the class and the tooltip): audio
+       (off · waiting for the first gesture · active · error) and MIDI (no
+       device · connected). No text: the color tells the state and the
+       tooltip explains it. SVG with currentColor: they take the theme's color. -->
+  <span id="status">
+    <span id="powerInfo" class="st" title="loading audio…"><svg viewBox="0 0 16 16"><path d="M8 2.4v5.4"/><path d="M5.2 4.8a4.6 4.6 0 1 0 5.6 0"/></svg></span>
+    <span id="midiInfo" class="st" title="no MIDI device"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><circle class="pin" cx="11.5" cy="8" r="1.3"/><circle class="pin" cx="10.47" cy="10.47" r="1.3"/><circle class="pin" cx="8" cy="11.5" r="1.3"/><circle class="pin" cx="5.53" cy="10.47" r="1.3"/><circle class="pin" cx="4.5" cy="8" r="1.3"/></svg></span>
+  </span>
+</header>
+<!-- SECOND ROW: the parts of the scene — only their handles (click = the rack edits that part, × removes it,
+     + adds one) and the switch that turns Parts on. Nothing else lives here. -->
+<div id="partsRow">
+  <span id="partsBar">
+    <button id="partsBtn" class="btn hico" title="Parts: up to 8 instruments at once; the rack edits the chosen part" aria-label="Parts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M2.2 8.2L8 11.1l5.8-2.9"/><path d="M2.2 11.1L8 14l5.8-2.9"/></svg></button>
+    <span class="seg" id="partSel" hidden></span>
+    <button type="button" class="btn" id="partAdd" aria-disabled="true" aria-label="Add a part">+</button>
+  </span>
+  <span class="badge" id="partsHint">Parts off · one instrument</span>
+</div>
+<!-- THE OUTPUT, always in sight (every screen): oscilloscope, spectrum and meter of the master -->
+<div id="viz">
+      <div class="vizrow"><canvas id="scope" title="Oscilloscope. Click: scope / single cycle"></canvas><canvas id="spectrum" title="Spectrum of the output. Click: detail / smooth / polar"></canvas>
+        <div class="meter" id="meter" title="Output meter: L/R peaks and limiter gain reduction (violet)">
+          <div class="mt-bars"><div class="mt-scale"><span style="--at:100%">0</span><span style="--at:87.5%">6</span><span style="--at:75%">12</span><span style="--at:50%">24</span><span style="--at:0%">48</span></div><div class="mt-ch"><i></i><b></b></div><div class="mt-ch"><i></i><b></b></div><div class="mt-gr"><i></i></div></div>
+          <div class="mt-foot"><span id="mtPk">−∞</span><button type="button" id="mtLed" title="Lights up when the limiter works and stays lit: click to clear it">Lim</button></div>
+        </div>
+      </div>
+</div>
+</div><!-- /top -->
+
+<main id="screens">
+
+<!-- ===================== DESIGN ===================== -->
+<div class="screen" data-screen-body="design">
+
+<!-- BAND 1 · SOURCES, and at the end the mixer that adds them (those that don't apply to the chosen wave are dimmed IN PLACE) -->
+<div class="band" id="bandSource">
+  <div class="panel osc">
+    <h2>Osc A<button type="button" class="h2tog" id="syncA" aria-pressed="false" title="Hard sync: A restarts with every cycle of B; A's pitch becomes timbre">Sync</button></h2>
+    <div class="hrow rotrow">
+      <div class="ctl rotc"><div class="seg rot waves" id="waveA">
+        <button data-w="sawtooth" title="Sawtooth"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/></svg></button>
+        <button data-w="square" title="Square (PWM)"><svg viewBox="0 0 16 12"><polyline points="1,10 1,2 8,2 8,10 15,10 15,2"/></svg></button>
+        <button data-w="sine" title="Sine"><svg viewBox="0 0 16 12"><path d="M1,6 Q4.5,-2 8,6 T15,6"/></svg></button>
+        <button data-w="triangle" title="Triangle"><svg viewBox="0 0 16 12"><polyline points="1,6 4.5,2 11.5,10 15,6"/></svg></button>
+        <button data-w="supersaw" title="Supersaw (7 detuned saws)"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/><polyline points="3,10 10,3.5 10,10 15,6" opacity=".45"/></svg></button>
+        <button data-w="wavetable" title="Wavetable (morph)"><svg viewBox="0 0 16 12"><path d="M1,6 Q3.5,0 6,6"/><polyline points="6,6 6,10 10,10 10,2 14,2 14,6"/></svg></button>
+        <button data-w="fm4" title="4-operator FM (FM4 module)">FM4</button>
+        <button data-w="string" title="Plucked string (Karplus-Strong): the pluck and how it dies away, in the String module"><svg viewBox="0 0 16 12"><polyline points="1,6 2.5,1 4,11 5.5,2.5 7,9.5 8.5,4 10,8 11.5,5 13,7 15,6"/></svg></button>
+      </div><div class="lab">Wave</div></div>
+      <div class="ctl rotc"><div class="seg rot" id="oscAOct">
+        <button data-oct="-2" title="−2 octaves">32'</button><button data-oct="-1" title="−1 octave (sub-oscillator)">16'</button><button data-oct="0" title="Natural octave">8'</button><button data-oct="1" title="+1 octave">4'</button><button data-oct="2" title="+2 octaves">2'</button>
+      </div><div class="lab">Octave</div></div>
+    </div>
+    <div class="hrow rotrow">
+      <div class="ctl"><div class="knob" data-knob="detuneA"><div class="ind"></div></div><div class="lab">Detune</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="phaseA"><div class="ind"></div></div><div class="lab">Phase</div><div class="val"></div></div>
+      <div class="ctl rotc"><div class="seg rot" id="oscAStack">
+        <button data-stk="1" title="One octave (no stacking)">1</button><button data-stk="2" title="2 stacked octaves">2</button><button data-stk="3" title="3 stacked octaves">3</button><button data-stk="4" title="4 stacked octaves">4</button>
+      </div><div class="lab">Stack</div></div>
+    </div>
+    <div class="help"><b>Oscillator A</b><ul><li><b>Sync</b> — A restarts with every cycle of B; A's pitch becomes timbre.</li><li><b>Wave</b> — saw, square, sine, triangle, Supersaw, Wavetable, FM4 or String.</li><li><b>Octave</b> — transposes −2 to +2 octaves (32' to 2').</li><li><b>Detune</b> — fine tuning in cents.</li><li><b>Phase</b> — start phase of the cycle.</li><li><b>Stack</b> — stacks 1 to 4 octaves upwards.</li></ul><p class="off">Dimmed when Osc A and Ring are at 0 in the Mixer.</p></div>
+  </div>
+  <div class="panel osc">
+    <h2>Osc B</h2>
+    <div class="hrow rotrow">
+      <div class="ctl rotc"><div class="seg rot waves" id="waveB">
+        <button data-w="sawtooth" title="Sawtooth"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/></svg></button>
+        <button data-w="square" title="Square (PWM)"><svg viewBox="0 0 16 12"><polyline points="1,10 1,2 8,2 8,10 15,10 15,2"/></svg></button>
+        <button data-w="sine" title="Sine"><svg viewBox="0 0 16 12"><path d="M1,6 Q4.5,-2 8,6 T15,6"/></svg></button>
+        <button data-w="triangle" title="Triangle"><svg viewBox="0 0 16 12"><polyline points="1,6 4.5,2 11.5,10 15,6"/></svg></button>
+        <button data-w="supersaw" title="Supersaw (7 detuned saws)"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/><polyline points="3,10 10,3.5 10,10 15,6" opacity=".45"/></svg></button>
+        <button data-w="wavetable" title="Wavetable (morph)"><svg viewBox="0 0 16 12"><path d="M1,6 Q3.5,0 6,6"/><polyline points="6,6 6,10 10,10 10,2 14,2 14,6"/></svg></button>
+        <button data-w="fm4" title="4-operator FM (FM4 module)">FM4</button>
+        <button data-w="string" title="Plucked string (Karplus-Strong): the pluck and how it dies away, in the String module"><svg viewBox="0 0 16 12"><polyline points="1,6 2.5,1 4,11 5.5,2.5 7,9.5 8.5,4 10,8 11.5,5 13,7 15,6"/></svg></button>
+      </div><div class="lab">Wave</div></div>
+      <div class="ctl rotc"><div class="seg rot" id="oscBOct">
+        <button data-oct="-2" title="−2 octaves">32'</button><button data-oct="-1" title="−1 octave (sub-oscillator)">16'</button><button data-oct="0" title="Natural octave">8'</button><button data-oct="1" title="+1 octave">4'</button><button data-oct="2" title="+2 octaves">2'</button>
+      </div><div class="lab">Octave</div></div>
+    </div>
+    <div class="hrow rotrow">
+      <div class="ctl"><div class="knob" data-knob="detuneB"><div class="ind"></div></div><div class="lab">Detune</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="phaseB"><div class="ind"></div></div><div class="lab">Phase</div><div class="val"></div></div>
+      <div class="ctl rotc"><div class="seg rot" id="oscBStack">
+        <button data-stk="1" title="One octave (no stacking)">1</button><button data-stk="2" title="2 stacked octaves">2</button><button data-stk="3" title="3 stacked octaves">3</button><button data-stk="4" title="4 stacked octaves">4</button>
+      </div><div class="lab">Stack</div></div>
+    </div>
+    <div class="help"><b>Oscillator B</b><ul><li><b>Wave · Octave · Detune · Phase · Stack</b> — same as Oscillator A.</li></ul><p class="off">Dimmed when Osc B and Ring are at 0 in the Mixer and Sync is off.</p></div>
+  </div>
+  <div class="panel osc">
+    <h2>Unison</h2>
+    <div class="vcol">
+      <div class="ctl rotc"><div class="seg rot" id="uniVoicesSel">
+        <button data-uv="1">1</button><button data-uv="2">2</button><button data-uv="3">3</button><button data-uv="4">4</button><button data-uv="5">5</button><button data-uv="6">6</button><button data-uv="7">7</button>
+      </div><div class="lab">Voices</div></div>
+      <div class="ctl"><div class="knob" data-knob="uniDetune"><div class="ind"></div></div><div class="lab">Detune</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Unison</b><ul><li><b>Voices</b> — detuned copies of each oscillator (1 to 7).</li><li><b>Detune</b> — how far apart the copies are, in cents.</li></ul><p class="off">Dimmed when every oscillator is on Supersaw.</p></div>
+  </div>
+  <div class="panel osc">
+    <h2>FM</h2>
+    <div class="g" style="--c:2">
+      <div class="ctl"><div class="knob" data-knob="fmRatio"><div class="ind"></div></div><div class="lab">Ratio</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="fmIndex"><div class="ind"></div></div><div class="lab">Index</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="fmFb"><div class="ind"></div></div><div class="lab">Feedback</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>FM</b><ul><li><b>Ratio</b> — modulator frequency as a multiple of the note.</li><li><b>Index</b> — amount of modulation.</li><li><b>Feedback</b> — the modulator feeds itself: brighter, up to noise.</li></ul><p class="off">Dimmed when no oscillator uses Sine.</p></div>
+  </div>
+  <div class="panel osc" id="fm4Panel">
+    <h2>FM4<span class="f4-leg" title="Carrier: heard at the output · Modulator: bends the operator below it"><i class="car"></i><span>carrier</span><i class="mod"></i><span>modulator</span></span></h2>
+    <div class="f4">
+      <div class="f4-alg" id="fm4AlgBox">
+        <div class="f4-algsel">
+          <div class="stepper f4-step"><button type="button" id="fm4AlgPrev" title="Previous algorithm" aria-label="Previous algorithm">‹</button><button type="button" class="num" id="fm4AlgNum" aria-haspopup="dialog" title="Algorithm: click to see the eight">1</button><button type="button" id="fm4AlgNext" title="Next algorithm" aria-label="Next algorithm">›</button></div>
+          <span class="f4-algname" id="fm4AlgName">Stack</span>
+        </div>
+        <div class="f4-graph" id="fm4Graph"></div>
+        <div class="f4-glob">
+          <div class="ctl f4sk" data-lab="Feedback"><div class="knob" data-knob="fm4Fb"><div class="ind"></div></div><div class="lab">Feedback</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Key time"><div class="knob" data-knob="fm4Kt"><div class="ind"></div></div><div class="lab">Key time</div><div class="val"></div></div>
+        </div>
+        <div class="pop f4-pick" id="fm4AlgPop" role="dialog" aria-label="Algorithms" hidden>
+          <div class="seg f4-algs" id="fm4AlgSel">
+            <button type="button" data-alg="0" data-cap="4→3→2→1" data-name="Stack" title="Stack: 4→3→2→1 (brass; feedback is on 4)">1</button>
+            <button type="button" data-alg="1" data-cap="2→1 · 4→3" data-name="Two pairs" title="Two independent pairs: 2→1 and 4→3 (e-piano)">2</button>
+            <button type="button" data-alg="2" data-cap="2·3·4→1" data-name="Three into one" title="Three parallel modulators on the carrier (dense bells)">3</button>
+            <button type="button" data-alg="3" data-cap="2·3→1 · 4→3" data-name="Y" title="Y: 2 and 3 modulate 1; 4 modulates 3">4</button>
+            <button type="button" data-alg="4" data-cap="4→1·2·3" data-name="One for three" title="One modulator for three carriers (organ, choir)">5</button>
+            <button type="button" data-alg="5" data-cap="3→2→1 + 4" data-name="Stack + sine" title="Stack of three + carrier 4 alone (a bed of sine)">6</button>
+            <button type="button" data-alg="6" data-cap="2→1 + 3 + 4" data-name="Pair + two" title="Pair 2→1 + two pure carriers">7</button>
+            <button type="button" data-alg="7" data-cap="1+2+3+4" data-name="Additive" title="Additive: all four sound; with feedback, 4 turns into a saw">8</button>
+          </div>
+        </div>
+      </div>
+      <div class="f4-right">
+        <div class="f4-ops" id="fm4Ops">
+        <span></span><span class="th">Ratio</span><span class="th">Level</span><span class="th">Envelope</span>
+        <button type="button" class="f4-box" data-op="1" title="Op 1: click to edit its envelope, key scaling and tuning below">1</button>
+        <div class="f4-rat" data-op="1"><div class="ctl ks" data-lab="Op 1 · ratio"><div class="knob" data-knob="fm4R1"><div class="ind"></div></div><div class="val"></div></div><div class="ctl ks f4-hz" data-lab="Op 1 · Hz"><div class="knob" data-knob="fm4Hz1"><div class="ind"></div></div><div class="val"></div></div></div>
+        <div class="ctl ks" data-lab="Op 1 · level"><div class="knob" data-knob="fm4L1"><div class="ind"></div></div><div class="val"></div></div>
+        <button type="button" class="f4-env" data-op="1" aria-label="Op 1: its envelope (click to edit it)"></button>
+        <button type="button" class="f4-box" data-op="2" title="Op 2: click to edit its envelope, key scaling and tuning below">2</button>
+        <div class="f4-rat" data-op="2"><div class="ctl ks" data-lab="Op 2 · ratio"><div class="knob" data-knob="fm4R2"><div class="ind"></div></div><div class="val"></div></div><div class="ctl ks f4-hz" data-lab="Op 2 · Hz"><div class="knob" data-knob="fm4Hz2"><div class="ind"></div></div><div class="val"></div></div></div>
+        <div class="ctl ks" data-lab="Op 2 · level"><div class="knob" data-knob="fm4L2"><div class="ind"></div></div><div class="val"></div></div>
+        <button type="button" class="f4-env" data-op="2" aria-label="Op 2: its envelope (click to edit it)"></button>
+        <button type="button" class="f4-box" data-op="3" title="Op 3: click to edit its envelope, key scaling and tuning below">3</button>
+        <div class="f4-rat" data-op="3"><div class="ctl ks" data-lab="Op 3 · ratio"><div class="knob" data-knob="fm4R3"><div class="ind"></div></div><div class="val"></div></div><div class="ctl ks f4-hz" data-lab="Op 3 · Hz"><div class="knob" data-knob="fm4Hz3"><div class="ind"></div></div><div class="val"></div></div></div>
+        <div class="ctl ks" data-lab="Op 3 · level"><div class="knob" data-knob="fm4L3"><div class="ind"></div></div><div class="val"></div></div>
+        <button type="button" class="f4-env" data-op="3" aria-label="Op 3: its envelope (click to edit it)"></button>
+        <button type="button" class="f4-box" data-op="4" title="Op 4: click to edit its envelope, key scaling and tuning below">4</button>
+        <div class="f4-rat" data-op="4"><div class="ctl ks" data-lab="Op 4 · ratio"><div class="knob" data-knob="fm4R4"><div class="ind"></div></div><div class="val"></div></div><div class="ctl ks f4-hz" data-lab="Op 4 · Hz"><div class="knob" data-knob="fm4Hz4"><div class="ind"></div></div><div class="val"></div></div></div>
+        <div class="ctl ks" data-lab="Op 4 · level"><div class="knob" data-knob="fm4L4"><div class="ind"></div></div><div class="val"></div></div>
+        <button type="button" class="f4-env" data-op="4" aria-label="Op 4: its envelope (click to edit it)"></button>
+        </div>
+        <div class="f4-det">
+          <div class="f4-dethead"><span class="f4-detop" id="fm4DetOp">Op 1</span><span class="f4-detrole" id="fm4DetRole"></span></div>
+        <div class="f4-detrow" data-op="1">
+          <div class="ctl f4sk" data-lab="Op 1 · attack"><div class="knob" data-knob="fm4A1"><div class="ind"></div></div><div class="lab">A</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 1 · decay"><div class="knob" data-knob="fm4D1"><div class="ind"></div></div><div class="lab">D</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 1 · sustain"><div class="knob" data-knob="fm4S1"><div class="ind"></div></div><div class="lab">S</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 1 · release"><div class="knob" data-knob="fm4Rel1"><div class="ind"></div></div><div class="lab">R</div><div class="val"></div></div>
+          <span class="f4-sep"></span>
+          <div class="ctl f4sk" data-lab="Op 1 · vel"><div class="knob" data-knob="fm4V1"><div class="ind"></div></div><div class="lab">Vel</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 1 · key"><div class="knob" data-knob="fm4K1"><div class="ind"></div></div><div class="lab">Key</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 1 · detune"><div class="knob" data-knob="fm4Det1"><div class="ind"></div></div><div class="lab">Detune</div><div class="val"></div></div>
+          <div class="swc f4-fix" id="fm4Fix1Ctl" title="Fixed: the operator ignores the key and sounds at its own Hz"><div class="seg sw" id="fm4Fix1Sel"><button data-fix="off">Off</button><button data-fix="on">On</button></div><span class="lab">Fixed</span></div>
+        </div>
+        <div class="f4-detrow" data-op="2" hidden>
+          <div class="ctl f4sk" data-lab="Op 2 · attack"><div class="knob" data-knob="fm4A2"><div class="ind"></div></div><div class="lab">A</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 2 · decay"><div class="knob" data-knob="fm4D2"><div class="ind"></div></div><div class="lab">D</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 2 · sustain"><div class="knob" data-knob="fm4S2"><div class="ind"></div></div><div class="lab">S</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 2 · release"><div class="knob" data-knob="fm4Rel2"><div class="ind"></div></div><div class="lab">R</div><div class="val"></div></div>
+          <span class="f4-sep"></span>
+          <div class="ctl f4sk" data-lab="Op 2 · vel"><div class="knob" data-knob="fm4V2"><div class="ind"></div></div><div class="lab">Vel</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 2 · key"><div class="knob" data-knob="fm4K2"><div class="ind"></div></div><div class="lab">Key</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 2 · detune"><div class="knob" data-knob="fm4Det2"><div class="ind"></div></div><div class="lab">Detune</div><div class="val"></div></div>
+          <div class="swc f4-fix" id="fm4Fix2Ctl" title="Fixed: the operator ignores the key and sounds at its own Hz"><div class="seg sw" id="fm4Fix2Sel"><button data-fix="off">Off</button><button data-fix="on">On</button></div><span class="lab">Fixed</span></div>
+        </div>
+        <div class="f4-detrow" data-op="3" hidden>
+          <div class="ctl f4sk" data-lab="Op 3 · attack"><div class="knob" data-knob="fm4A3"><div class="ind"></div></div><div class="lab">A</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 3 · decay"><div class="knob" data-knob="fm4D3"><div class="ind"></div></div><div class="lab">D</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 3 · sustain"><div class="knob" data-knob="fm4S3"><div class="ind"></div></div><div class="lab">S</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 3 · release"><div class="knob" data-knob="fm4Rel3"><div class="ind"></div></div><div class="lab">R</div><div class="val"></div></div>
+          <span class="f4-sep"></span>
+          <div class="ctl f4sk" data-lab="Op 3 · vel"><div class="knob" data-knob="fm4V3"><div class="ind"></div></div><div class="lab">Vel</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 3 · key"><div class="knob" data-knob="fm4K3"><div class="ind"></div></div><div class="lab">Key</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 3 · detune"><div class="knob" data-knob="fm4Det3"><div class="ind"></div></div><div class="lab">Detune</div><div class="val"></div></div>
+          <div class="swc f4-fix" id="fm4Fix3Ctl" title="Fixed: the operator ignores the key and sounds at its own Hz"><div class="seg sw" id="fm4Fix3Sel"><button data-fix="off">Off</button><button data-fix="on">On</button></div><span class="lab">Fixed</span></div>
+        </div>
+        <div class="f4-detrow" data-op="4" hidden>
+          <div class="ctl f4sk" data-lab="Op 4 · attack"><div class="knob" data-knob="fm4A4"><div class="ind"></div></div><div class="lab">A</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 4 · decay"><div class="knob" data-knob="fm4D4"><div class="ind"></div></div><div class="lab">D</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 4 · sustain"><div class="knob" data-knob="fm4S4"><div class="ind"></div></div><div class="lab">S</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 4 · release"><div class="knob" data-knob="fm4Rel4"><div class="ind"></div></div><div class="lab">R</div><div class="val"></div></div>
+          <span class="f4-sep"></span>
+          <div class="ctl f4sk" data-lab="Op 4 · vel"><div class="knob" data-knob="fm4V4"><div class="ind"></div></div><div class="lab">Vel</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 4 · key"><div class="knob" data-knob="fm4K4"><div class="ind"></div></div><div class="lab">Key</div><div class="val"></div></div>
+          <div class="ctl f4sk" data-lab="Op 4 · detune"><div class="knob" data-knob="fm4Det4"><div class="ind"></div></div><div class="lab">Detune</div><div class="val"></div></div>
+          <div class="swc f4-fix" id="fm4Fix4Ctl" title="Fixed: the operator ignores the key and sounds at its own Hz"><div class="seg sw" id="fm4Fix4Sel"><button data-fix="off">Off</button><button data-fix="on">On</button></div><span class="lab">Fixed</span></div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="help"><b>FM4</b><ul><li><b>Algorithm</b> — who modulates whom; ‹ › or the number to choose.</li><li><b>Feedback</b> — op 4 feeds itself: from sine to saw to noise.</li><li><b>Key time</b> — shorter envelopes up the keyboard.</li><li><b>Ratio · Hz</b> — operator frequency as a multiple of the note (Hz when Fixed).</li><li><b>Level</b> — loudness of a carrier, modulation of a modulator.</li><li><b>Envelope</b> — click an operator to edit it below.</li><li><b>A · D · S · R</b> — the operator's attack, decay, sustain, release.</li><li><b>Vel</b> — velocity sensitivity of the level.</li><li><b>Key</b> — level scaling across the keyboard.</li><li><b>Detune</b> — fine tuning in cents.</li><li><b>Fixed</b> — the operator ignores the key and plays its own Hz.</li></ul><p class="off">Dimmed when no oscillator uses FM4.</p></div>
+  </div>
+  <div class="panel osc">
+    <h2>String<button type="button" class="h2tog" id="excModeBtn" aria-pressed="false" title="Exciter (click to cycle): off = pluck · bow · breath">Bow</button></h2>
+    <div class="hrow" style="align-items:flex-start;gap:6px">
+    <div class="g" style="--c:2">
+      <div class="ctl"><div class="knob" data-knob="strBright"><div class="ind"></div></div><div class="lab">Bright</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="strDecay"><div class="ind"></div></div><div class="lab">Decay</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="strPos"><div class="ind"></div></div><div class="lab">Position</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="strStiff"><div class="ind"></div></div><div class="lab">Stiffness</div><div class="val"></div></div>
+    </div>
+    <div class="km-col">
+      <div class="ctl km"><div class="knob" data-knob="excPress" title="Bow pressure: light = thin and bright · heavy = dark and fat"><div class="ind"></div></div><div class="lab">Pressure</div><div class="val"></div></div>
+      <div class="ctl km"><div class="knob" data-knob="excSpeed" title="Bow speed = the level of the bowed note (the key velocity scales it)"><div class="ind"></div></div><div class="lab">Speed</div><div class="val"></div></div>
+      <div class="ctl km"><div class="knob" data-knob="excNoise" title="Scratch: slow noise on the bow speed, the grain of the hair"><div class="ind"></div></div><div class="lab">Noise</div><div class="val"></div></div>
+    </div>
+    </div>
+    <div class="help"><b>String</b><ul><li><b>Bow</b> — exciter: pluck, bow or breath (click to cycle).</li><li><b>Bright</b> — how long the treble rings.</li><li><b>Decay</b> — how long the string rings.</li><li><b>Position</b> — where it is plucked or bowed: thin to hollow.</li><li><b>Stiffness</b> — stretches the harmonics: piano, then bell.</li><li><b>Pressure</b> — bow pressure or breath strength.</li><li><b>Speed</b> — bow speed, or jet length for the breath.</li><li><b>Noise</b> — grain of the bow, or air in the breath.</li></ul><p class="off">Dimmed when no oscillator uses String.</p></div>
+  </div>
+  <div class="panel osc">
+    <h2>Wavetable</h2>
+    <select id="wtSetSel"></select>
+    <div class="hrow" style="margin-top:8px">
+      <div class="ctl"><div class="knob" data-knob="wtPos"><div class="ind"></div></div><div class="lab">Morph</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Wavetable</b><ul><li><b>Table</b> — which set of waves to use.</li><li><b>Morph</b> — sweeps through the frames of the table.</li></ul><p class="off">Dimmed when no oscillator uses Wavetable.</p></div>
+  </div>
+  <div class="panel osc grow">
+    <h2>Wave Editor</h2>
+    <div class="row we-bar" style="align-items:center;gap:4px">
+      <div class="seg" id="weFrameSel" style="width:54px">
+        <button data-wf="0">A</button>
+        <button data-wf="1">B</button>
+      </div>
+      <button class="btn ico" id="weSmooth" title="Smooth: softens the high harmonics of the timbre"><svg viewBox="0 0 16 12"><polyline points="1,6.5 2.2,2.5 3.4,9.5 4.6,3 5.8,9 7,5.5" opacity=".5"/><path d="M7,5.5 Q9.5,1 12,6 T15,6"/></svg></button>
+      <button class="btn ico" id="weSine" title="Sine: fills this frame with one cycle of a sine"><svg viewBox="0 0 16 12"><path d="M1,6 Q4.5,-2 8,6 T15,6"/></svg></button>
+      <button class="btn ico" id="weSaw" title="Saw: fills this frame with a ramp"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/></svg></button>
+    </div>
+    <canvas id="weCanvas"></canvas>
+    <div class="help"><b>Wave Editor</b><ul><li><b>A · B</b> — which frame of the «user» table you draw.</li><li><b>Smooth</b> — removes high harmonics from the frame.</li><li><b>Sine · Saw</b> — fill the frame with that wave.</li><li><b>Canvas</b> — draw one cycle freehand.</li></ul><p class="off">Dimmed when no oscillator uses Wavetable or the table isn't «user».</p></div>
+  </div>
+  <div class="panel osc">
+    <h2>Osc Mixer</h2>
+    <div class="g" style="--c:4">
+      <div class="ctl"><div class="knob" data-knob="levelA"><div class="ind"></div></div><div class="lab">Osc A</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="levelB"><div class="ind"></div></div><div class="lab">Osc B</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="ring"><div class="ind"></div></div><div class="lab">Ring Mod</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="noise"><div class="ind"></div></div><div class="lab">Noise</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="noiseColor"><div class="ind"></div></div><div class="lab">Color</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="spread"><div class="ind"></div></div><div class="lab">Spread</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="drift"><div class="ind"></div></div><div class="lab">Drift</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="pulseWidth"><div class="ind"></div></div><div class="lab">P.Width</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Osc Mixer</b><ul><li><b>Osc A · Osc B</b> — level of each oscillator.</li><li><b>Ring Mod</b> — level of A×B, metallic.</li><li><b>Noise</b> — level of the noise.</li><li><b>Color</b> — noise tone: dark, white, airy.</li><li><b>Spread</b> — width of the Supersaw.</li><li><b>Drift</b> — slow analog pitch drift.</li><li><b>P.Width</b> — pulse width of the Square.</li></ul></div>
+  </div>
+</div>
+
+<!-- BAND 2 · THE VOICE AND THE PART'S OWN EFFECTS, in audio order: body → filter → envelopes → distortion → chorus → stereo → voice · master -->
+<div class="band" id="bandVoice">
+  <div class="panel">
+    <h2>Vocal</h2>
+    <div class="g" style="--c:4">
+      <div class="ctl"><div class="knob" data-knob="vocAmt"><div class="ind"></div></div><div class="lab">Mix</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="vocVowel"><div class="ind"></div></div><div class="lab">Vowel</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="vocSize"><div class="ind"></div></div><div class="lab">Size</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="vocQ"><div class="ind"></div></div><div class="lab">Q</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="vocLife"><div class="ind"></div></div><div class="lab">Life</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="vocBright"><div class="ind"></div></div><div class="lab">Bright</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="vocAtk"><div class="ind"></div></div><div class="lab">Bite</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Vocal</b><ul><li><b>Mix</b> — how much vocal tract is applied.</li><li><b>Vowel</b> — sweeps u, o, a, e, i.</li><li><b>Size</b> — tract size: child to giant.</li><li><b>Q</b> — formant width: narrow robotic, wide soft.</li><li><b>Life</b> — formants wander slightly.</li><li><b>Bright</b> — adds the singer's formant (~3 kHz).</li><li><b>Bite</b> — consonant at the note start: soft «wa» to hard «ka».</li></ul></div>
+  </div>
+  <div class="panel">
+    <h2>Resonator</h2>
+    <div class="g" style="--c:2">
+      <div class="ctl"><div class="knob" data-knob="resAmt"><div class="ind"></div></div><div class="lab">Mix</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="resMat"><div class="ind"></div></div><div class="lab">Material</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="resDecay"><div class="ind"></div></div><div class="lab">Decay</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="resBright"><div class="ind"></div></div><div class="lab">Bright</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Resonator</b><ul><li><b>Mix</b> — how much resonator is applied.</li><li><b>Material</b> — string or tube to bar or bowl.</li><li><b>Decay</b> — how long the modes ring.</li><li><b>Bright</b> — balance between low and high modes.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h2>Filter</h2>
+    <div class="hrow">
+      <div class="ctl"><div class="knob big" data-knob="cutoff"><div class="ind"></div></div><div class="lab">Cutoff</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="reso"><div class="ind"></div></div><div class="lab">Reso</div><div class="val"></div></div>
+      <div class="ctl rotc"><div class="seg rot" id="filterTypeSel">
+        <button data-ftype="morph" title="LP↔HP: low-pass and high-pass in parallel; the Low↔Hi knob blends them">LP↔HP</button>
+        <button data-ftype="bp" title="Band-pass: LP and HP in series at the same cutoff">BP</button>
+        <button data-ftype="notch" title="Notch: LP + HP in parallel at gain 1 — an exact zero at the cutoff; slope doesn't apply">Notch</button>
+      </div><div class="lab">Type</div></div>
+      <div class="togc"><div class="fieldlab">Slope</div><div class="seg tog" id="filterSlopeSel"><button data-slope="12">12 dB</button><button data-slope="24">24 dB</button></div></div>
+    </div>
+    <div class="hrow narrow">
+      <div class="ctl"><div class="knob" data-knob="morph"><div class="ind"></div></div><div class="lab">Low ↔ Hi</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="keytrack"><div class="ind"></div></div><div class="lab">Keytrack</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="filterDrive"><div class="ind"></div></div><div class="lab">Drive</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="driveAsym"><div class="ind"></div></div><div class="lab">Asym</div><div class="val"></div></div>
+      <div class="togc"><div class="fieldlab">Character</div><div class="seg tog" id="driveCharSel">
+        <button data-dchar="soft" title="tanh saturation: compresses and rounds off; with Asym, even harmonics (tube)">Soft</button>
+        <button data-dchar="fold" title="Sine wavefolding: the wave folds over itself as Drive rises">Fold</button>
+      </div></div>
+    </div>
+    <div class="help"><b>Filter</b><ul><li><b>Cutoff</b> — filter frequency.</li><li><b>Reso</b> — resonance at the cutoff.</li><li><b>Type</b> — LP↔HP, band-pass or notch.</li><li><b>Slope</b> — 12 or 24 dB per octave.</li><li><b>Low ↔ Hi</b> — blends low-pass and high-pass (LP↔HP only).</li><li><b>Keytrack</b> — the cutoff follows the note.</li><li><b>Drive</b> — saturation before the filter.</li><li><b>Asym</b> — adds even harmonics.</li><li><b>Character</b> — Soft saturation or Fold wavefolding.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h2>Filter Env</h2>
+    <div class="hrow" style="align-items:flex-end">
+      <div class="vcol" style="margin-right:6px">
+        <div class="togc"><div class="fieldlab">Times</div><div class="seg tog" id="fenvModeSel">
+          <button data-fenv="link" title="Amp Env: it follows the amplitude ADSR — the same A/D/S/R times as «Amp Env»">Amp Env</button>
+          <button data-fenv="own" title="Its own A/D/S/R times: the faders here">Own</button>
+        </div></div>
+        <div class="ctl"><div class="knob" data-knob="filterEnvAmt"><div class="ind"></div></div><div class="lab">Amount</div><div class="val"></div></div>
+      </div>
+      <div class="slider fader"><input type="range" id="s_fa"><span class="lab">A</span><span class="val" id="v_fa"></span></div>
+      <div class="slider fader"><input type="range" id="s_fd"><span class="lab">D</span><span class="val" id="v_fd"></span></div>
+      <div class="slider fader"><input type="range" id="s_fs"><span class="lab">S</span><span class="val" id="v_fs"></span></div>
+      <div class="slider fader"><input type="range" id="s_fr"><span class="lab">R</span><span class="val" id="v_fr"></span></div>
+    </div>
+    <div class="help"><b>Filter Env</b><ul><li><b>Times</b> — use the Amp Env times or its own.</li><li><b>Amount</b> — how far it opens (+) or closes (−) the cutoff.</li><li><b>A · D · S · R</b> — attack, decay, sustain, release (when Own).</li></ul></div>
+  </div>
+  <div class="panel">
+    <h2>Amp Env</h2>
+    <canvas id="adsrCanvas"></canvas>
+    <div class="hrow" style="align-items:flex-end">
+      <div class="slider fader"><input type="range" id="s_a"><span class="lab">A</span><span class="val" id="v_a"></span></div>
+      <div class="slider fader"><input type="range" id="s_d"><span class="lab">D</span><span class="val" id="v_d"></span></div>
+      <div class="slider fader"><input type="range" id="s_s"><span class="lab">S</span><span class="val" id="v_s"></span></div>
+      <div class="slider fader"><input type="range" id="s_r"><span class="lab">R</span><span class="val" id="v_r"></span></div>
+      <div class="vcol" style="margin-left:10px;gap:3px;align-items:flex-start">
+        <span class="th">Curve</span>
+        <div class="ctl ks" data-lab="Curve (linear ↔ RC)"><div class="knob" data-knob="envCurve"><div class="ind"></div></div><div class="val"></div></div>
+        <span class="th">Flam: hits · gap</span>
+        <div class="ctl ks" data-lab="Flam · hits"><div class="knob" data-knob="hits"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Flam · gap"><div class="knob" data-knob="hitGap"><div class="ind"></div></div><div class="val"></div></div>
+      </div>
+    </div>
+    <div class="help"><b>Amp Env</b><ul><li><b>A · D · S · R</b> — attack, decay, sustain, release of the volume.</li><li><b>Curve</b> — ramps from linear to exponential.</li><li><b>Flam: hits · gap</b> — repeated short hits before the note, and their spacing.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h2>Dist · Flanger</h2>
+    <div class="seg fx-type" id="distTypeSel" title="Dist type: how the wave is destroyed">
+      <button data-dt="soft" title="Soft: tanh, the warm classic saturation (the Dist as it always was)">Soft</button><button data-dt="hard" title="Hard: clips flat — harsher and brighter">Hard</button><button data-dt="fuzz" title="Fuzz: very high gain, asymmetric; note tails sputter">Fuzz</button><button data-dt="rect" title="Rect: rectifier (|x|) — octave up and a rough edge">Rect</button>
+    </div>
+    <div class="hrow narrow">
+      <div class="ctl"><div class="knob" data-knob="dist" title="Dist: drive and blend for the whole part (0 = clean)"><div class="ind"></div></div><div class="lab">Dist</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="crushBits" title="Crush · bits: bit depth, 16 down to 1"><div class="ind"></div></div><div class="lab">Bits</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="crushRate" title="Crush · rate: sample rate, 44.1 kHz down to 150 Hz (aliasing)"><div class="ind"></div></div><div class="lab">Rate</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="distKeep" title="Lows: below this frequency nothing is destroyed (off = all)"><div class="ind"></div></div><div class="lab">Lows</div><div class="val"></div></div>
+    </div>
+    <div class="hrow narrow fl-row">
+      <div class="ctl"><div class="knob" data-knob="flAmt" title="Flanger: how much of the delayed copy is added (0 = off)"><div class="ind"></div></div><div class="lab">Flanger</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="flDelay" title="Manual: the flanger delay at rest (0.5-20 ms)"><div class="ind"></div></div><div class="lab">Manual</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="flDepth" title="Depth: how far the LFO swings the delay around Manual"><div class="ind"></div></div><div class="lab">Depth</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="flFb" title="Feedback: + metallic · − hollow; near ±95 % it rings"><div class="ind"></div></div><div class="lab">Fdbk</div><div class="val"></div></div>
+    </div>
+    <div class="hrow fx-lfo">
+      <div class="ctl ks" data-lab="Flanger LFO · speed"><span class="th">LFO</span><div class="knob" data-knob="flSpd"><div class="ind"></div></div><div class="val"></div></div>
+      <button class="lfoShape" data-shape="flShape" title="Flanger LFO shape: click to cycle (sin/tri/saw/sqr/S&amp;H/drift)"></button>
+      <select class="lfoSync" data-sync="flSync" title="Flanger LFO sync: free (Hz) or a division of the BPM"></select>
+    </div>
+    <div class="help"><b>Dist · Flanger</b><ul><li><b>Type</b> — Soft, Hard, Fuzz or Rect distortion.</li><li><b>Dist</b> — distortion amount for the whole part.</li><li><b>Bits</b> — bit depth reduction.</li><li><b>Rate</b> — sample rate reduction.</li><li><b>Lows</b> — below this frequency nothing is distorted.</li><li><b>Flanger</b> — flanger amount.</li><li><b>Manual</b> — flanger delay time.</li><li><b>Depth</b> — how far the LFO sweeps the delay.</li><li><b>Fdbk</b> — feedback: + metallic, − hollow.</li><li><b>LFO</b> — flanger LFO speed, shape and sync.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h2>Chorus</h2>
+    <div class="vcol">
+      <div class="ctl"><div class="knob" data-knob="chAmt"><div class="ind"></div></div><div class="lab">Amount</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="chSpd"><div class="ind"></div></div><div class="lab">Speed</div><div class="val"></div></div>
+    </div>
+    <div class="seg tog ch-mode" id="chModeSel"><button data-chm="chorus">Chorus</button><button data-chm="ensemble">Ensemble</button></div>
+    <div class="help"><b>Chorus</b><ul><li><b>Amount</b> — chorus level.</li><li><b>Speed</b> — modulation speed.</li><li><b>Chorus · Ensemble</b> — stereo chorus or richer string-machine ensemble.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h2>Stereo</h2>
+    <div class="vcol">
+      <div class="ctl"><div class="knob" data-knob="width"><div class="ind"></div></div><div class="lab">Width</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Stereo</b><ul><li><b>Width</b> — spreads the voices across the stereo field by pitch.</li></ul></div>
+  </div>
+  <div class="panel grow">
+    <h2>Voice · Master</h2>
+    <div class="g" style="--c:4">
+      <div class="togc" style="align-self:center"><div class="fieldlab">Voice</div><div class="seg tog" id="modeSel"><button data-mode="poly">Poly</button><button data-mode="mono" title="Mono: a single voice, last-note priority">Mono</button></div></div>
+      <div class="ctl"><div class="knob" data-knob="glide"><div class="ind"></div></div><div class="lab">Glide</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="pitchEnvAmt"><div class="ind"></div></div><div class="lab">P.Env Amt</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="pitchEnvDec"><div class="ind"></div></div><div class="lab">P.Env Dec</div><div class="val"></div></div>
+      <div class="togc" style="align-self:center"><div class="fieldlab">Trigger</div><div class="seg tog" id="monoTrigSel"><button data-trig="legato" title="Legato: overlapping notes glide without retriggering">Legato</button><button data-trig="retrig" title="Retrig: every note retriggers envelopes, even when overlapping">Retrig</button></div></div>
+      <div class="ctl"><div class="knob" data-knob="freqCents"><div class="ind"></div></div><div class="lab">±Cents</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="amplitude"><div class="ind"></div></div><div class="lab">Amplitude</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="master"><div class="ind"></div></div><div class="lab">Master</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Voice · Master</b><ul><li><b>Voice</b> — Poly or Mono (one voice).</li><li><b>Glide</b> — slides between notes.</li><li><b>P.Env Amt · P.Env Dec</b> — the note starts off pitch and falls to it.</li><li><b>Trigger</b> — Mono: Legato slides, Retrig restarts every note.</li><li><b>±Cents</b> — tuning of the whole synth.</li><li><b>Amplitude</b> — gain before the effects.</li><li><b>Master</b> — output volume.</li></ul></div>
+  </div>
+</div>
+
+<!-- BAND 3 · MODULATION (sources, then the matrix that routes them) | THE ROOM (the scene's: shared by every part) -->
+<div class="band" id="bandModFx">
+  <div class="panel grow">
+    <h2>LFOs</h2>
+    <div class="tbl lfo-bank">
+      <span></span><span class="th">Shape</span><span class="th">Level</span><span class="th">Speed</span><span class="th">Sync</span>
+      <div class="lfo-row" data-lfo="pwm" data-name="PWM"><span class="rn">PWM</span><button class="lfoShape" data-shape="pwmLfoShape"></button>
+        <div class="ctl ks" data-lab="Level"><div class="knob" data-knob="pwmLfoLvl"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Speed"><div class="knob" data-knob="pwmLfoSpd"><div class="ind"></div></div><div class="val"></div></div><select class="lfoSync" data-sync="pwmLfoSync" title="Sync: free (Hz) or a division of the BPM (. = dotted · T = triplet)"></select></div>
+      <div class="lfo-row" data-lfo="cut" data-name="Cutoff"><span class="rn">Cutoff</span><button class="lfoShape" data-shape="cutLfoShape"></button>
+        <div class="ctl ks" data-lab="Level"><div class="knob" data-knob="cutLfoLvl"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Speed"><div class="knob" data-knob="cutLfoSpd"><div class="ind"></div></div><div class="val"></div></div><select class="lfoSync" data-sync="cutLfoSync" title="Sync: free (Hz) or a division of the BPM (. = dotted · T = triplet)"></select></div>
+      <div class="lfo-row" data-lfo="res" data-name="Reso"><span class="rn">Reso</span><button class="lfoShape" data-shape="resLfoShape"></button>
+        <div class="ctl ks" data-lab="Level"><div class="knob" data-knob="resLfoLvl"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Speed"><div class="knob" data-knob="resLfoSpd"><div class="ind"></div></div><div class="val"></div></div><select class="lfoSync" data-sync="resLfoSync" title="Sync: free (Hz) or a division of the BPM (. = dotted · T = triplet)"></select></div>
+      <div class="lfo-row" data-lfo="amp" data-name="Tremolo"><span class="rn">Tremolo</span><button class="lfoShape" data-shape="ampLfoShape"></button>
+        <div class="ctl ks" data-lab="Level"><div class="knob" data-knob="ampLfoLvl"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Speed"><div class="knob" data-knob="ampLfoSpd"><div class="ind"></div></div><div class="val"></div></div><select class="lfoSync" data-sync="ampLfoSync" title="Sync: free (Hz) or a division of the BPM (. = dotted · T = triplet)"></select></div>
+      <div class="lfo-row" data-lfo="freq" data-name="Vibrato"><span class="rn">Vibrato</span><button class="lfoShape" data-shape="freqLfoShape"></button>
+        <div class="ctl ks" data-lab="Level"><div class="knob" data-knob="freqLfoLvl"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Speed"><div class="knob" data-knob="freqLfoSpd"><div class="ind"></div></div><div class="val"></div></div><select class="lfoSync" data-sync="freqLfoSync" title="Sync: free (Hz) or a division of the BPM (. = dotted · T = triplet)"></select></div>
+      <div class="lfo-row" data-lfo="pan" data-name="Pan"><span class="rn">Pan</span><span class="noshape" title="Autopan is always a sine">Sin</span>
+        <div class="ctl ks" data-lab="Level"><div class="knob" data-knob="panLfoLvl"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Speed"><div class="knob" data-knob="panLfoSpd"><div class="ind"></div></div><div class="val"></div></div><select class="lfoSync" data-sync="panLfoSync" title="Sync: free (Hz) or a division of the BPM (. = dotted · T = triplet)"></select></div>
+    </div>
+    <div class="hrow lfo-foot">
+      <div class="ctl ks" data-lab="Fade (vibrato and PWM)"><span class="th">Fade</span><div class="knob" data-knob="lfoFade"><div class="ind"></div></div><div class="val"></div></div>
+      <div class="ctl ks" data-lab="LFO phase"><span class="th">Phase</span><select id="lfoPhaseSel" title="LFO phase: global · per voice · retrig · once"></select></div>
+      <div class="ctl ks" data-lab="Drift (voice) · speed"><span class="th">Drift</span><div class="knob" data-knob="mxDriftSpd"><div class="ind"></div></div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>LFOs</b><ul><li><b>Shape</b> — click to cycle sin, tri, saw, sqr, S&amp;H, drift.</li><li><b>Level · Speed</b> — depth and rate of each LFO.</li><li><b>Sync</b> — free (Hz) or a division of the BPM.</li><li><b>PWM · Cutoff · Reso</b> — pulse width, filter cutoff, resonance.</li><li><b>Tremolo · Vibrato · Pan</b> — volume, pitch, stereo position.</li><li><b>Fade</b> — vibrato and PWM ramp in after each note.</li><li><b>Phase</b> — global, per voice, retrig or once.</li><li><b>Drift</b> — rate of the matrix source «Drift (voice)».</li></ul></div>
+  </div>
+  <div class="panel" id="envmPanel">
+    <h2>Mod Env</h2>
+    <div class="hrow" style="align-items:flex-end">
+      <div class="vcol" style="margin-right:6px">
+        <div class="togc"><div class="fieldlab">Mode</div><div class="seg tog" id="envmModeSel">
+          <button data-envm="normal" title="ADSR: rises, falls to the sustain while held and releases with the note">Normal</button>
+          <button data-envm="loop" title="Loop: attack and decay repeat while the note lasts">Loop</button>
+          <button data-envm="trigger" title="One-shot: ignores note-off, plays the full envelope">Trigger</button>
+        </div></div>
+        <div class="ctl"><div class="knob" data-knob="envmCurve"><div class="ind"></div></div><div class="lab">Curve</div><div class="val"></div></div>
+      </div>
+      <div class="slider fader"><input type="range" id="s_ema"><span class="lab">A</span><span class="val" id="v_ema"></span></div>
+      <div class="slider fader"><input type="range" id="s_emd"><span class="lab">D</span><span class="val" id="v_emd"></span></div>
+      <div class="slider fader"><input type="range" id="s_ems"><span class="lab">S</span><span class="val" id="v_ems"></span></div>
+      <div class="slider fader"><input type="range" id="s_emr"><span class="lab">R</span><span class="val" id="v_emr"></span></div>
+    </div>
+    <div class="help"><b>Mod Env</b><ul><li><b>Mode</b> — Normal ADSR, Loop (repeats A+D), Trigger (ignores note-off).</li><li><b>Curve</b> — 0 = straight ramps, 1 = RC curve.</li><li><b>A · D · S · R</b> — attack, decay, sustain, release.</li></ul><p class="off">Dimmed when no matrix slot uses «Mod env».</p></div>
+  </div>
+  <div class="panel">
+    <h2>Matrix</h2>
+    <div id="mxRows"></div>
+    <div class="hrow mx-foot">
+      <div class="ctl ks" data-lab="Macro 1" title="Macro 1: the «Macro 1» source in the matrix"><span class="th">Macro 1</span><div class="knob" data-knob="macro1"><div class="ind"></div></div><div class="val"></div></div>
+      <div class="ctl ks" data-lab="Macro 2" title="Macro 2: the «Macro 2» source in the matrix (like Macro 1)"><span class="th">Macro 2</span><div class="knob" data-knob="macro2"><div class="ind"></div></div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Matrix</b><ul><li><b>Source</b> — what modulates (LFOs, envelopes, wheel, macros…).</li><li><b>Destination</b> — the parameter it moves.</li><li><b>Amount</b> — ± depth; double-click = 0.</li><li><b>×</b> — frees the slot.</li><li><b>Macro 1 · 2</b> — knobs used as matrix sources, saved with the preset.</li></ul></div>
+  </div>
+  <div class="slot" data-slot-host="delay">
+    <div class="panel" data-slot="delay">
+      <h2>Delay</h2>
+      <div class="hrow">
+        <div class="ctl"><div class="knob" data-knob="dlyAmt"><div class="ind"></div></div><div class="lab">Amount</div><div class="val"></div></div>
+        <div class="ctl"><div class="knob" data-knob="dlyTime"><div class="ind"></div></div><div class="lab">Time</div><div class="val"></div></div>
+        <div class="ks-col">
+          <div class="ctl ks" data-lab="Feedback" title="Feedback: number of repeats; above 100 % it runs away"><span class="th">Fdbk</span><div class="knob" data-knob="dlyFb"><div class="ind"></div></div><div class="val"></div></div>
+          <div class="ctl ks" data-lab="Echo saturation" title="Tape saturation inside the loop: dirtier repeats"><span class="th">Sat</span><div class="knob" data-knob="dlySat"><div class="ind"></div></div><div class="val"></div></div>
+        </div>
+      </div>
+      <div class="hrow">
+        <div class="ctl"><div class="knob" data-knob="dlyDamp"><div class="ind"></div></div><div class="lab">Damp</div><div class="val"></div></div>
+        <div class="ctl"><div class="knob" data-knob="dlyWow"><div class="ind"></div></div><div class="lab">Wow</div><div class="val"></div></div>
+        <div class="ctl rotc"><div class="seg rot" id="dlySyncSel">
+          <button data-sync="free" title="Free: the Time knob rules">Free</button><button data-sync="1/8" title="Eighth note">1/8</button><button data-sync="1/8." title="Dotted eighth">1/8·</button><button data-sync="1/4" title="Quarter note">1/4</button><button data-sync="1/4." title="Dotted quarter">1/4·</button><button data-sync="1/2" title="Half note">1/2</button>
+        </div><div class="lab">Sync</div></div>
+      </div>
+      <div class="help"><b>Delay</b><ul><li><b>Amount</b> — how much goes into the echo.</li><li><b>Time</b> — echo time, up to 4 s.</li><li><b>Fdbk</b> — number of repeats; above 100 % it runs away.</li><li><b>Sat</b> — tape saturation inside the loop.</li><li><b>Damp</b> — each repeat loses treble.</li><li><b>Wow</b> — slight detune of each repeat, wider echo.</li><li><b>Sync</b> — Free = Time knob; a division follows the BPM.</li></ul></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Recycler<button type="button" class="h2tog" id="recHold" aria-pressed="false" title="Hold: keep the grains after you let go (Escape empties it)">Hold</button></h2>
+    <div class="hrow narrow">
+      <div class="ctl"><div class="knob" data-knob="recAmt" title="Amount: how much of the sound goes into the Recycler's memory (0 = off)"><div class="ind"></div></div><div class="lab">Amount</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="recDens" title="Density: grains per second (with Sync, chance per step)"><div class="ind"></div></div><div class="lab">Density</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="recSize" title="Size: grain length — short = sparks, long = a blur"><div class="ind"></div></div><div class="lab">Size</div><div class="val"></div></div>
+    </div>
+    <div class="hrow narrow rec-row2">
+      <div class="ctl"><div class="knob" data-knob="recMem" title="Memory: how far back a grain may reach"><div class="ind"></div></div><div class="lab">Memory</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="recRev" title="Reverse: the chance that a grain is played backwards"><div class="ind"></div></div><div class="lab">Reverse</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="recColor" title="Color: a random band-pass on each grain (0 = off)"><div class="ind"></div></div><div class="lab">Color</div><div class="val"></div></div>
+    </div>
+    <div class="hrow fx-lfo rec-foot">
+      <span class="th">Pitch</span><select id="recPitchSel" title="Pitch: the intervals a grain may take"></select>
+      <span class="th">Sync</span><select id="recSyncSel" title="Sync: Free = random grains · a division = grains on the tempo grid"></select>
+    </div>
+    <div class="help"><b>Recycler</b><ul><li><b>Hold</b> — keeps the grains after you release the keys.</li><li><b>Amount</b> — how much sound goes into the memory (0 = off).</li><li><b>Density</b> — grains per second.</li><li><b>Size</b> — length of each grain.</li><li><b>Memory</b> — how far back grains can reach.</li><li><b>Reverse</b> — chance a grain plays backwards.</li><li><b>Color</b> — each grain through its own band-pass.</li><li><b>Pitch</b> — the pitches grains may take.</li><li><b>Sync</b> — Free, or grains on the tempo grid.</li></ul></div>
+  </div>
+  <div class="slot" data-slot-host="reverb">
+    <div class="panel" data-slot="reverb">
+      <h2>Reverb</h2>
+      <div class="hrow narrow">
+        <div class="ctl"><div class="knob" data-knob="reverbMix"><div class="ind"></div></div><div class="lab">Mix</div><div class="val"></div></div>
+        <div class="ctl"><div class="knob" data-knob="reverbSize"><div class="ind"></div></div><div class="lab">Size</div><div class="val"></div></div>
+        <div class="ctl"><div class="knob" data-knob="reverbDamp"><div class="ind"></div></div><div class="lab">Damp</div><div class="val"></div></div>
+        <div class="ctl"><div class="knob" data-knob="reverbPre"><div class="ind"></div></div><div class="lab">Predelay</div><div class="val"></div></div>
+      </div>
+      <div class="hrow">
+        <div class="ctl"><div class="knob" data-knob="shimAmt"><div class="ind"></div></div><div class="lab">Shimmer</div><div class="val"></div></div>
+        <div class="ctl rotc"><div class="seg rot" id="shimIntSel" title="Shimmer interval: how far the tail rises on each pass">
+          <button data-shi="-12" title="Octave down: a low shadow">−12</button><button data-shi="+5" title="Fourth">+5</button><button data-shi="+7" title="Fifth: a denser, less obvious choir">+7</button><button data-shi="+12" title="Octave: the classic shimmer">+12</button>
+        </div><div class="lab">Interval</div></div>
+        <div class="rev-side"><div class="togc"><div class="fieldlab">Type</div><div class="seg tog" id="reverbTypeSel">
+          <button data-rt="hall" title="Hall (IR): convolution with a noise IR generated in code">Hall</button>
+          <button data-rt="plate" title="Algorithmic plate reverb">Plate</button>
+        </div></div>
+        <button id="freezeBtn" class="btn" aria-label="Freeze" title="Freeze (Plate only): hold the tail indefinitely; again to release">❄</button></div>
+      </div>
+      <div class="help"><b>Reverb</b><ul><li><b>Mix</b> — how much reverb.</li><li><b>Size</b> — tail length, up to 20 s.</li><li><b>Damp</b> — the tail loses treble sooner.</li><li><b>Predelay</b> — gap between the attack and the tail.</li><li><b>Shimmer</b> — the tail rises in pitch on every pass.</li><li><b>Interval</b> — how far the shimmer rises.</li><li><b>Type</b> — Hall (convolution) or Plate (algorithmic).</li><li><b>❄</b> — Freeze: holds the tail indefinitely (Plate only).</li></ul></div>
+    </div>
+  </div>
+  <div class="slot" data-slot-host="cinta">
+    <div class="panel" data-slot="cinta">
+      <h2>Tape</h2>
+      <div class="vcol">
+        <div class="ctl"><div class="knob" data-knob="tapeSat"><div class="ind"></div></div><div class="lab">Saturation</div><div class="val"></div></div>
+        <div class="ctl"><div class="knob" data-knob="tapeWow"><div class="ind"></div></div><div class="lab">Wow</div><div class="val"></div></div>
+      </div>
+      <div class="help"><b>Tape</b><ul><li><b>Saturation</b> — tape warmth and compression on the whole mix.</li><li><b>Wow</b> — slow pitch wobble of the whole mix.</li></ul></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- BAND 4 · IN TIME: the preset's own arpeggiator / sequencer, wave sequence and step lanes (matrix sources) -->
+<div class="band" id="bandSeq">
+  <!-- Arpeggiator / Sequencer: ONE module, because they never run together (the engine gives the
+       Seq priority). Mode (Off · Arp · Seq) is a virtual control over arpMode / seqOn; Division, Gate
+       and Latch are shared widgets that show and write the ACTIVE mode's own key (arpDiv / seqDiv…),
+       so the presets keep both. Arp-only: Direction, Octaves. Seq-only: Retrig, the phrase, Steps.
+       ui/seqControls.js · whatever the Mode leaves idle is dimmed in place (ui/deps.js). -->
+  <div class="panel" id="arpSeq">
+    <h2>Arpeggiator / Sequencer<button type="button" class="h2tog ico" id="phraseSaveBtn" aria-label="Save the phrase" aria-haspopup="dialog" title="Save this phrase to «★ Mine»"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5a1 1 0 0 1 1-1h7.3l2.7 2.7v7.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M5.2 2.5v3h4.6v-3"/><path d="M5 13.5v-3.6h6v3.6"/></svg></button><button type="button" class="h2tog ico" id="phraseDelBtn" aria-label="Delete the phrase" aria-disabled="true" title="Delete phrase: only yours (★ Mine) — pick one of them first"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11"/><path d="M6 4.2V2.5h4v1.7"/><path d="M3.9 4.2l.7 9.3h6.8l.7-9.3"/><path d="M6.6 6.7v4.5M9.4 6.7v4.5"/></svg></button><button type="button" class="h2tog" id="asLockBtn" aria-pressed="false" title="Lock: keep this module when changing preset">Lock</button></h2>
+    <div class="pop" id="phrasePop" role="dialog" aria-label="Save the phrase" hidden><input id="phraseName" type="text" placeholder="phrase name…" maxlength="24" aria-label="Name of the phrase" autocomplete="off" spellcheck="false"><span class="pop-where">steps, division and units</span><button class="btn" id="phraseSaveGo" type="button">Save</button></div>
+    <div class="hrow seqlay">
+      <div class="as-grid">
+        <div class="ctl rotc"><div class="seg rot" id="asModeSel"><button data-asm="off" title="Off: the keys play as they are">Off</button><button data-asm="arp" title="Arpeggiator: the keys you hold, one after another">Arp</button><button data-asm="seq" title="Sequencer: the key you hold is the root that transposes the phrase">Seq</button></div><div class="lab">Mode</div></div>
+        <div class="as-sws">
+          <div class="swc" id="asLatchCtl" title="Latch: keeps playing after you let go"><div class="seg sw" id="asLatchSel"><button data-v="off">Off</button><button data-v="on">On</button></div><span class="lab">Latch</span></div>
+          <div class="swc" id="seqRetrigCtl" title="Retrig (Seq): a new key restarts the playing phrase"><div class="seg sw" id="seqRetrigSel"><button data-sretrig="off">Off</button><button data-sretrig="on">On</button></div><span class="lab">Retrig</span></div>
+          <div class="swc" id="seqChordCtl" title="Chord (Seq): every held key is a root — phrases play in chords (Poly)"><div class="seg sw" id="seqChordSel"><button data-schord="off">Off</button><button data-schord="on">On</button></div><span class="lab">Chord</span></div>
+        </div>
+        <div class="ctl rotc"><div class="seg rot" id="arpDirSel"><button data-dir="up" title="Up">Up</button><button data-dir="down" title="Down">Down</button><button data-dir="updown" title="Up · Down">U·D</button><button data-dir="random" title="Random">Rnd</button></div><div class="lab">Direction</div></div>
+        <div class="ctl rotc"><div class="seg rot" id="asDivSel"><button data-v="1/4" title="Quarter notes">1/4</button><button data-v="1/8" title="Eighth notes">1/8</button><button data-v="1/16" title="Sixteenth notes">1/16</button></div><div class="lab">Division</div></div>
+        <div class="ctl"><div class="knob" id="asGateKnob"><div class="ind"></div></div><div class="lab">Gate</div><div class="val"></div></div>
+        <div class="ctl rotc"><div class="seg rot" id="arpOctSel"><button data-aoct="1" title="One octave">1</button><button data-aoct="2" title="Two octaves">2</button><button data-aoct="3" title="Three octaves">3</button></div><div class="lab">Octaves</div></div>
+      </div>
+      <div class="vcol seqcanvas">
+        <div class="hrow seq-sel"><select id="seqPatSel" title="Phrases: factory and «★ Mine»"></select><select id="seqNotesSel" title="Phrase units: semitones or degrees of a scale («harmony» = the scene's)"></select><div class="stepper" id="seqLenCtl" title="Steps: the length of the phrase (1-16)"><button id="seqLenDec">−</button><span class="num" id="seqLenNum">8</span><button id="seqLenInc">+</button></div></div>
+        <canvas id="seqCanvas" title="Drag = pitch · click = note/rest · Shift = accent · Alt = tie/slide · Ctrl = repeats"></canvas>
+      </div>
+    </div>
+    <div class="help"><b>Arpeggiator / Sequencer</b><ul><li><b>Mode</b> — Off, Arp or Seq.</li><li><b>Latch</b> — keeps playing after you let go.</li><li><b>Retrig</b> — Seq: a new key restarts the phrase.</li><li><b>Chord</b> — Seq: every held key is a root (Poly only).</li><li><b>Direction · Octaves</b> — Arp: order of the notes and range.</li><li><b>Division · Gate</b> — step length and how long each note sounds.</li><li><b>Phrase · Units</b> — Seq: pick a phrase; semitones or scale degrees.</li><li><b>Steps</b> — length of the phrase.</li><li><b>Grid</b> — drag = pitch · click = rest · Shift = accent · Alt = tie/slide · Ctrl = repeats.</li><li><b>Disk · Bin</b> — save the phrase as yours, or delete yours.</li><li><b>Lock</b> — changing preset leaves this module as it is.</li></ul></div>
+  </div>
+  <div class="panel osc">
+    <h2>Wave Sequence</h2>
+    <div class="hrow seqlay">
+      <div class="vcol" style="align-items:flex-start">
+        <div class="hrow" style="gap:12px">
+          <div class="togc"><div class="fieldlab">State</div><div class="seg sw" id="wsOnSel"><button data-wson="off">Off</button><button data-wson="on">On</button></div></div>
+          <div class="togc"><div class="fieldlab">Mode</div><div class="seg tog" id="wsModeSel"><button data-wsmode="loop">Loop</button><button data-wsmode="1shot">1shot</button></div></div>
+        </div>
+        <div class="hrow">
+          <div class="ctl rotc"><div class="seg rot" id="wsDivSel"><button data-wsdiv="1/4" title="Quarter notes">1/4</button><button data-wsdiv="1/8" title="Eighth notes">1/8</button><button data-wsdiv="1/16" title="Sixteenth notes">1/16</button></div><div class="lab">Division</div></div>
+          <div class="ctl"><div class="knob" data-knob="wsXf"><div class="ind"></div></div><div class="lab">Xfade</div><div class="val"></div></div>
+        </div>
+        <div class="ctl" style="width:auto"><div class="stepper"><button id="wsLenDec">−</button><span class="num" id="wsLenNum">8</span><button id="wsLenInc">+</button></div><div class="lab">Steps</div></div>
+      </div>
+      <div class="vcol seqcanvas"><canvas id="wsCanvas"></canvas></div>
+    </div>
+    <div class="help"><b>Wave Sequence</b><ul><li><b>State</b> — turns the wave sequence on.</li><li><b>Mode</b> — Loop, or 1shot (stays on the last frame).</li><li><b>Division</b> — length of each step.</li><li><b>Xfade</b> — 0 = hard jump, 100 % = smooth morph.</li><li><b>Steps</b> — length of the sequence.</li><li><b>Grid</b> — drag a step = frame · click = hold.</li></ul><p class="off">Dimmed when no oscillator is on Wavetable.</p></div>
+  </div>
+  <div class="panel grow" id="stepsPanel">
+    <h2>Steps</h2>
+    <div class="hrow ps-head">
+      <span class="fieldlab">Reset</span><select id="stResetSel" title="Reset of the lanes: on play · never · every N bars"></select>
+      <span class="note" id="stCycle"></span>
+    </div>
+    <div class="tbl ps-grid">
+      <span></span><span class="th">Steps · drag to draw</span><span class="th">Len</span><span class="th">Div</span><span class="th">Smooth</span><span class="th">Rot</span><span class="th">Drift</span>
+      <div class="ps-row" data-lane="1"><span class="rn">1</span><canvas class="ps-canvas" title="Steps 1: drag to draw (up +1, down −1; near the middle, 0)"></canvas>
+        <div class="stepper"><button data-stlen="-">−</button><span class="num">16</span><button data-stlen="+">+</button></div>
+        <select class="ps-div" title="Division: how long each step lasts (T = triplet; 1 bar = one bar)"></select>
+        <div class="ctl ks" data-lab="Steps 1 · smoothing"><div class="knob" data-knob="st1Smooth" title="Smoothing: 0 = step (with 4 ms against clicks) … 1 = a ramp over the whole step"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Steps 1 · rotation"><div class="knob" data-knob="st1Rot" title="Rotation: start the pattern N steps later"><div class="ind"></div></div><div class="val"></div></div>
+        <select class="ps-drift" title="Rotation drift: one more step every N bars (Reich's phasing)"></select></div>
+      <div class="ps-row" data-lane="2"><span class="rn">2</span><canvas class="ps-canvas" title="Steps 2: drag to draw (up +1, down −1; near the middle, 0)"></canvas>
+        <div class="stepper"><button data-stlen="-">−</button><span class="num">16</span><button data-stlen="+">+</button></div>
+        <select class="ps-div" title="Division: how long each step lasts (T = triplet; 1 bar = one bar)"></select>
+        <div class="ctl ks" data-lab="Steps 2 · smoothing"><div class="knob" data-knob="st2Smooth" title="Smoothing: 0 = step (with 4 ms against clicks) … 1 = a ramp over the whole step"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Steps 2 · rotation"><div class="knob" data-knob="st2Rot" title="Rotation: start the pattern N steps later"><div class="ind"></div></div><div class="val"></div></div>
+        <select class="ps-drift" title="Rotation drift: one more step every N bars (Reich's phasing)"></select></div>
+      <div class="ps-row" data-lane="3"><span class="rn">3</span><canvas class="ps-canvas" title="Steps 3: drag to draw (up +1, down −1; near the middle, 0)"></canvas>
+        <div class="stepper"><button data-stlen="-">−</button><span class="num">16</span><button data-stlen="+">+</button></div>
+        <select class="ps-div" title="Division: how long each step lasts (T = triplet; 1 bar = one bar)"></select>
+        <div class="ctl ks" data-lab="Steps 3 · smoothing"><div class="knob" data-knob="st3Smooth" title="Smoothing: 0 = step (with 4 ms against clicks) … 1 = a ramp over the whole step"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Steps 3 · rotation"><div class="knob" data-knob="st3Rot" title="Rotation: start the pattern N steps later"><div class="ind"></div></div><div class="val"></div></div>
+        <select class="ps-drift" title="Rotation drift: one more step every N bars (Reich's phasing)"></select></div>
+      <div class="ps-row" data-lane="4"><span class="rn">4</span><canvas class="ps-canvas" title="Steps 4: drag to draw (up +1, down −1; near the middle, 0)"></canvas>
+        <div class="stepper"><button data-stlen="-">−</button><span class="num">16</span><button data-stlen="+">+</button></div>
+        <select class="ps-div" title="Division: how long each step lasts (T = triplet; 1 bar = one bar)"></select>
+        <div class="ctl ks" data-lab="Steps 4 · smoothing"><div class="knob" data-knob="st4Smooth" title="Smoothing: 0 = step (with 4 ms against clicks) … 1 = a ramp over the whole step"><div class="ind"></div></div><div class="val"></div></div>
+        <div class="ctl ks" data-lab="Steps 4 · rotation"><div class="knob" data-knob="st4Rot" title="Rotation: start the pattern N steps later"><div class="ind"></div></div><div class="val"></div></div>
+        <select class="ps-drift" title="Rotation drift: one more step every N bars (Reich's phasing)"></select></div>
+    </div>
+    <div class="help"><b>Steps</b><ul><li><b>Reset</b> — on play, never, or every N bars.</li><li><b>Steps</b> — drag to draw the values (−1…+1).</li><li><b>Len</b> — how many steps.</li><li><b>Div</b> — how long each step lasts.</li><li><b>Smooth</b> — from steps to ramps.</li><li><b>Rot</b> — start N steps later.</li><li><b>Drift</b> — one more step of rotation every N bars.</li></ul><p class="off">Dimmed when no matrix slot uses «Steps».</p></div>
+  </div>
+</div>
+
+</div><!-- /diseno -->
+
+<!-- ===================== SEQUENCING ===================== -->
+<div class="screen" data-screen-body="sequencing" hidden>
+
+<div class="band" id="bandMix">
+  <div class="panel grow parts-off" id="mixer">
+    <h2>Part Mixer</h2>
+    <div class="mix" id="mixStrips"></div>
+    <div class="help"><b>Part Mixer</b><ul><li><b>+ Part · ×</b> — add a part, or remove one.</li><li><b>Name</b> — click to edit that part.</li><li><b>Reverb · Delay</b> — sends to the scene's Reverb and Delay.</li><li><b>Pan · Level</b> — position and volume of the part.</li><li><b>K</b> — the part gets a key zone.</li><li><b>M · S</b> — mute, solo.</li><li><b>O</b> — own space: the preset's own delay and reverb.</li><li><b>Master</b> — the scene's output level.</li><li><b>Keys</b> — Part = the edited part; Zones = by key zone.</li></ul><p class="off">Dimmed when Parts is off.</p></div>
+  </div>
+</div>
+
+<div class="band" id="bandScene">
+  <div class="panel parts-off" id="harmony">
+    <h2>Harmony</h2>
+    <div class="harm">
+      <span class="fieldlab">Key</span>
+      <div><select id="harmRoot" title="Root: the home note of the key"></select><select id="harmScale" title="Scale: which notes the players may play"></select><span id="harmInfo" class="badge" title="Where the players are: the bar, the chord's degree and its root note">Stopped</span></div>
+      <span class="fieldlab">Chords</span>
+      <div><div class="seg tog" id="harmMode">
+          <button data-m="list" title="List: the written progression, looped">List</button>
+          <button data-m="functions" title="Functions: improvised chords, rest → tension → rest (the seed fixes it)">Functions</button>
+        </div><span class="harm-bars" title="Bars per chord"><span class="fieldlab">Bars / chord</span><div class="stepper"><button data-hbar="-1">−</button><span class="num" id="harmBars">2</span><button data-hbar="1">+</button></div></span></div>
+      <span class="fieldlab">Progression</span>
+      <div><input id="harmProg" type="text" value="1 6 4 5" title="The chords as scale degrees (e.g. 1 6 4 5 or I vi IV V), up to 16"><select id="harmPreset" title="Well-known progressions (sets the scale too)"></select></div>
+      <span class="fieldlab">Now</span>
+      <div id="harmStrip" title="Progression position: the chord sounding is lit"></div>
+      <span class="fieldlab">Read</span>
+      <div class="harm-from">
+        <button class="btn" id="harmFrom" title="Guess root, scale and progression from the Pattern loop (again = next guess)">From pattern</button>
+        <span class="swc" id="harmFromAllC" title="Off = this part's pattern · On = all parts on Pattern"><span class="seg sw" id="harmFromAll"><button type="button">Off</button><button type="button">On</button></span><span class="lab">All parts</span></span>
+        <span class="badge" id="harmFromInfo"></span>
+      </div>
+      <span class="fieldlab">Seed</span>
+      <div><input id="harmSeed" type="number" value="1" min="1" max="999999" title="Seed: fixes all the randomness of the scene"><button class="btn" id="harmDice" title="New random seed: another take of the same scene">🎲</button><span class="badge">all the randomness of the scene</span></div>
+    </div>
+    <div class="help"><b>Harmony</b><ul><li><b>Key</b> — root and scale the players use.</li><li><b>Chords</b> — List = the progression; Functions = improvised chords.</li><li><b>Bars / chord</b> — how long each chord lasts.</li><li><b>Progression</b> — chords as scale degrees; the list has well-known ones.</li><li><b>Now</b> — the chord sounding.</li><li><b>From pattern</b> — guesses the harmony from a Pattern loop; again = next guess.</li><li><b>All parts</b> — read every Pattern loop, not just this part's.</li><li><b>Seed · 🎲</b> — fixes all the scene's randomness; new take.</li></ul><p class="off">Dimmed when Parts is off.</p></div>
+  </div>
+  <div class="panel parts-off" id="player">
+    <h2>Player<button type="button" class="h2tog" id="playerFixed" aria-pressed="false" hidden title="Fixed: always plays the C of its octave (for drums)">Fixed</button></h2>
+    <div class="hrow" style="align-items:flex-start;gap:14px">
+      <div class="vcol">
+        <div class="badge" id="playerWho">Part 1</div>
+        <div class="ctl rotc"><div class="seg rot" id="playerMode" data-anchor="out">
+          <button data-pm="off">Off</button><button data-pm="pulse" title="Euclidean rhythm on the root">Pulse</button>
+          <button data-pm="chord" title="Holds the chord (with Arp: an arpeggio)">Chord</button>
+          <button data-pm="melody" title="A walk through the scale, pulled toward the chord">Melody</button>
+          <button data-pm="root" title="The root, held (with Seq: the root of the phrase)">Root</button>
+          <button data-pm="pattern" title="A loop of your own notes, recorded from the keys">Pattern</button>
+        </div><div class="lab">Mode</div></div>
+        <div class="hrow" id="playerAhead" title="Ahead: start notes this many ms early (for slow attacks)"></div>
+      </div>
+      <div class="g" id="playerKnobs" style="--c:5"></div>
+      <div id="playerPat" hidden>
+        <div class="pat-bar">
+          <button type="button" class="btn" data-pat="rec" id="patRec" title="Record a loop from the keys; starts on your first key, press again to close">Rec loop</button>
+          <button type="button" class="btn" data-pat="dub" id="patDub" title="Overdub: add to the playing loop; press again to finish">+ Dub</button>
+          <button type="button" class="btn" data-pat="undo" id="patUndo" title="Undo the last change to the loop: a take, Clear, an edit">↶</button>
+          <button type="button" class="btn" data-pat="redo" id="patRedo" title="Redo">↷</button>
+          <button type="button" class="btn" data-pat="clear" id="patClear" title="Empty the loop (↶ brings it back)">Clear</button>
+          <button type="button" class="btn" data-pat="edit" title="Open the Pattern screen: the loop on a grid, to fix what was recorded or write it by hand">Edit</button>
+          <span class="pat-f" title="Loop length in bars (shorter keeps the notes beyond)"><span class="fieldlab">Bars</span><span class="stepper" id="patBarsBox"><button type="button" data-pat="bar-">−</button><span class="num" data-pat="bars" id="patBars">–</span><button type="button" data-pat="bar+">+</button></span></span>
+          <span class="pat-f" title="Quantize grid for playback (the take keeps your timing)"><span class="fieldlab">Quantize</span><span class="seg" data-pat="quant" id="patQuant"><button type="button" data-q="0">Off</button><button type="button" data-q="1">1/4</button><button type="button" data-q="0.5">1/8</button><button type="button" data-q="0.25">1/16</button></span></span>
+        </div>
+        <canvas id="patCanvas"></canvas>
+        <div class="badge" id="patInfo" data-pat="info"></div>
+      </div>
+    </div>
+    <div class="help"><b>Player</b><ul><li><b>Mode</b> — Off, Pulse, Chord, Melody, Root or Pattern.</li><li><b>Ahead · Auto</b> — notes start early so slow attacks land on the beat.</li><li><b>Knobs</b> — the selected mode's settings (hits, density, octave…).</li><li><b>Fixed</b> — Pulse: always the same note (drums).</li><li><b>Rec loop · + Dub</b> — record a loop from the keys; add to it.</li><li><b>↶ ↷ · Clear</b> — undo, redo, empty the loop.</li><li><b>Edit</b> — opens the Pattern screen.</li><li><b>Bars · Quantize</b> — loop length; grid for playback.</li></ul><p class="off">Dimmed when Parts is off.</p></div>
+  </div>
+  <div class="panel grow parts-off" id="arrange">
+    <h2>Arrangement</h2>
+    <div class="hrow" id="arrKnobs"></div>
+    <div class="hrow arr-part"><span class="fieldlab" id="arrPartWho" title="Arrangement: entry energy and Drift (a wandering parameter) for this part">Part 1</span><div class="hrow" id="playerArr"></div></div>
+    <div class="badge" id="arrInfo" style="margin-top:6px">—</div>
+    <div class="row" style="gap:6px;margin-top:8px">
+      <button class="btn" id="sceneNew" title="New scene: start over (asks if there are unsaved changes)">New</button>
+      <button class="btn" id="sceneExp" title="Download the whole scene (presets, mix, room, harmony, players, arrangement, seed) as JSON">⇩</button>
+      <button class="btn" id="sceneImp" title="Load a scene from a JSON file (the repo's are in scenes/)">⇧</button>
+      <input type="file" id="sceneFile" accept="application/json,.json" style="display:none">
+      <input id="sceneName" type="text" placeholder="scene name…" maxlength="24" aria-label="Name of the scene" autocomplete="off" spellcheck="false" title="The scene's name: the one it is saved under in the Library">
+      <button class="btn" id="sceneSave" title="Save the whole scene to «Scenes» in the Library">★ Save</button>
+    </div>
+    <div class="help"><b>Arrangement</b><ul><li><b>Energy · Sway · Cycle</b> — level and swell of the scene's energy.</li><li><b>Open</b> — energy opens the filter of every part.</li><li><b>Surprise</b> — random one-bar silences.</li><li><b>Enters</b> — minimum energy for this part to play.</li><li><b>Drift · Amt</b> — a preset parameter that wanders, and how much.</li><li><b>New · ⇩ · ⇧</b> — new scene, export, import.</li><li><b>★ Save</b> — save the scene to the Library under the name.</li></ul><p class="off">Dimmed when Parts is off.</p></div>
+  </div>
+  <div class="panel parts-off" id="roomDelay">
+    <h2>Room Delay</h2>
+    <div class="rbody" id="roomDelayBody"></div>
+    <div class="help"><b>Room Delay</b><ul><li><b>Time · Fdbk · Sync</b> — echo time, repeats, tempo division.</li><li><b>→ Reverb</b> — how much echo goes into the Room Reverb.</li><li><b>Damp · Wow · Sat</b> — tone, detune and saturation of the repeats.</li></ul><p class="off">Dimmed when Parts is off.</p></div>
+  </div>
+  <div class="panel parts-off" id="roomReverb">
+    <h2>Room Reverb</h2>
+    <div class="rbody" id="roomReverbBody"></div>
+    <div class="help"><b>Room Reverb</b><ul><li><b>Size · Damp · Predelay</b> — tail length, tone and gap.</li><li><b>Shimmer · Interval</b> — rising tail and how far it rises.</li><li><b>Type</b> — Hall or Plate.</li><li><b>❄ Freeze</b> — holds the tail (Plate only).</li></ul><p class="off">Dimmed when Parts is off.</p></div>
+  </div>
+</div>
+
+</div><!-- /secuenciacion -->
+
+<!-- ===================== PATTERN ===================== -->
+<div class="screen" data-screen-body="pattern" hidden>
+<div class="band band-full">
+  <div class="panel grow parts-off" id="pattern">
+    <h2>Pattern</h2>
+    <div class="pat-top">
+      <span class="badge pat-who" data-pat="who" title="The part this loop belongs to (choose with 1 2 3 4)">Part 1</span>
+          <button type="button" class="btn" data-pat="rec" title="Record a loop from the keys; starts on your first key, press again to close">Rec loop</button>
+          <button type="button" class="btn" data-pat="dub" title="Overdub: add to the playing loop; press again to finish">+ Dub</button>
+          <button type="button" class="btn" data-pat="undo" title="Undo the last change to the loop: a take, Clear, an edit">↶</button>
+          <button type="button" class="btn" data-pat="redo" title="Redo">↷</button>
+          <button type="button" class="btn" data-pat="clear" title="Empty the loop (↶ brings it back)">Clear</button>
+          <span class="pat-f" title="Loop length in bars (shorter keeps the notes beyond)"><span class="fieldlab">Bars</span><span class="stepper"><button type="button" data-pat="bar-">−</button><span class="num" data-pat="bars">–</span><button type="button" data-pat="bar+">+</button></span></span>
+          <button type="button" class="btn" data-pat="x2" title="×2: double the loop, copying the first half (up to 16 bars)">×2</button>
+          <span class="pat-f" title="Rotate the loop a grid step earlier or later (Ctrl + ← →)"><span class="fieldlab">Rotate</span><span class="stepper"><button type="button" data-pat="rot-">◂</button><button type="button" data-pat="rot+">▸</button></span></span>
+          <button type="button" class="btn" data-patclip="copy" title="Copy (Ctrl+C) the selected notes, or the whole loop">Copy</button><button type="button" class="btn" data-patclip="paste" title="Paste (Ctrl+V)">Paste</button>
+          <span class="pat-f" title="Quantize grid for playback (the take keeps your timing)"><span class="fieldlab">Quantize</span><span class="seg" data-pat="quant"><button type="button" data-q="0">Off</button><button type="button" data-q="1">1/4</button><button type="button" data-q="0.5">1/8</button><button type="button" data-q="0.25">1/16</button></span></span>
+          <span class="pat-f" title="Follow the harmony: the loop follows each bar's chord (Degree / Root)"><span class="fieldlab">Follow</span><span class="seg" data-pat="follow"><button type="button" data-f="off">Off</button><button type="button" data-f="degree">Degree</button><button type="button" data-f="root">Root</button></span></span>
+      <span class="pat-f" title="Zoom: − + · Fit · Ctrl + wheel zooms, Shift + wheel scrolls"><span class="fieldlab">Zoom</span><span class="stepper"><button type="button" data-patzoom="-">−</button><button type="button" data-patzoom="+">+</button></span><button type="button" class="btn" data-patzoom="fit">Fit</button></span>
+      <div class="swc pat-f" id="patMagnetCtl" title="Magnet: with Quantize Off, notes snap to nearby notes and beats (Ctrl inverts)"><div class="seg sw"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="lab">Magnet</span></div>
+      <span class="badge pat-info" data-pat="info"></span>
+      <span class="badge" id="patEdNote"></span>
+    </div>
+    <canvas id="patEd"></canvas>
+    <div class="help"><b>Pattern</b><ul><li><b>Rec loop · + Dub</b> — record a loop from the keys; add to it.</li><li><b>↶ ↷ · Clear</b> — undo, redo, empty the loop.</li><li><b>Bars · ×2 · Rotate</b> — loop length, double it, shift it.</li><li><b>Copy · Paste</b> — selection or whole loop, to any part.</li><li><b>Quantize</b> — grid for playback and moving notes.</li><li><b>Follow</b> — play over each chord: Degree, Root or Off.</li><li><b>Zoom · Fit</b> — time zoom.</li><li><b>Magnet</b> — with Quantize Off, notes snap to nearby edges.</li><li><b>Double-click</b> — adds a note; on a note, deletes it.</li><li><b>Drag</b> — a note moves it; its right edge sets length; empty space selects.</li><li><b>Wheel</b> — over a note = velocity; Ctrl = zoom, Shift = scroll.</li></ul><p class="off">Dimmed when Parts is off.</p></div>
+  </div>
+</div>
+</div><!-- /pattern -->
+
+<!-- ===================== PRESETS ===================== -->
+<div class="screen" data-screen-body="presets" hidden>
+<div class="band band-full">
+  <div class="panel grow" id="library">
+    <h2>Library</h2>
+    <div class="help"><b>Library</b><ul><li><b>Click</b> — loads a preset or scene.</li><li><b>★</b> — favorite, shown in the quick picker.</li><li><b>✎ · 🗑</b> — rename, delete.</li><li><b>Drag</b> — move a preset to another section.</li><li><b>‹ ›</b> — reorder sections.</li><li><b>Search · ★ Favorites only</b> — filter the list.</li><li><b>+ Section</b> — create a section.</li><li><b>⟲ Restore factory</b> — bring back the factory items.</li></ul></div>
+    <div class="lib-bar">
+      <span class="srch"><input id="libSearch" type="text" placeholder="search…" maxlength="48" title="Filter by name (ignoring accents and case)"><button type="button" class="srch-x" title="Clear the search" tabindex="-1">×</button></span>
+      <label class="chk" title="Only the ones marked with ★"><input type="checkbox" id="libFavOnly"> ★ Favorites only</label>
+      <button class="btn" id="libNewSec" title="Creates an empty section, ready to be named">+ Section</button>
+      <button class="btn" id="libSeed" title="Restore factory presets and scenes; yours are left alone">⟲ Restore factory</button>
+      <span id="libMsg" class="note"></span>
+    </div>
+    <div id="presetList"></div>
+  </div>
+</div>
+</div><!-- /presets -->
+
+</main>
+
+<!-- KEYBOARD: part of the instrument (scales with it) -->
+<div id="kbWrap" class="band">
+  <div id="kbSide">
+    <div class="kb-col">
+      <div class="stepper" id="kbOct"title="Computer keyboard octave (Page Up / Page Down)">
+      <button data-kbo="-1" title="Computer keyboard octave down (Page Down)">−</button><span class="num" id="kbOctNum"></span><button data-kbo="1" title="Computer keyboard octave up (Page Up)">+</button>
+    </div>
+      <div class="kb-ico">
+        <span class="kb-btn" id="kbTouchGrp" title="Velocity curve of your keyboard: soft · linear · hard (click = next)"><button type="button" class="btn hico" id="touchBtn" aria-label="Touch response"><svg viewBox="0 0 16 16"><path class="ax" d="M2 2V14H14"/><path class="c-soft" d="M2 14Q2 3 14 2"/><path class="c-linear" d="M2 14L14 2"/><path class="c-hard" d="M2 14Q13 14 14 2"/></svg></button><span class="seg" id="kbTouch"><button type="button" data-touch="soft">Soft</button><button type="button" data-touch="linear">Linear</button><button type="button" data-touch="hard">Hard</button></span></span>
+        <span class="kb-btn swc" id="kbRec" title="Seq Rec: record a sequencer phrase from the keys (Space = rest, Backspace = back)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="4.6" cy="8" r="3.1"/><path d="M10 12.5V9M13.5 12.5V3.5"/></svg><span class="seg sw" id="seqRecSw"><button type="button">Off</button><button type="button">On</button></span></span>
+        <span class="kb-btn swc" id="kbClick" title="Click: metronome on every beat"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 14L6.8 2.5H9.2L10.8 14Z"/><path d="M8 11L12.6 4.2"/></svg><span class="seg sw" id="clickSw"><button type="button">Off</button><button type="button">On</button></span></span>
+        <span class="kb-btn" id="kbTap" title="Tap tempo: click to the beat"><button type="button" class="btn hico tap" id="tapBtn" aria-label="Tap tempo"><svg viewBox="0 0 16 16"><path d="M6.4 14.5V6.2a1.6 1.6 0 0 1 3.2 0V14.5M3.8 3.4A4.6 4.6 0 0 0 3.8 8.6M12.2 3.4A4.6 4.6 0 0 1 12.2 8.6"/></svg></button></span>
+      </div>
+      <div class="stepper kb-bend" id="kbBend" title="Pitch bend range in semitones"><button type="button" data-bend="-1" title="Narrower bend range">−</button><span class="num" id="bendNum"></span><button type="button" data-bend="1" title="Wider bend range">+</button><select id="bendRangeSel"></select></div>
+    </div>
+    <div class="tstrips">
+      <div class="tstrip bend" id="bendStrip" title="Pitch bend: drag up or down; springs back to center"></div>
+      <div class="tstrip mod" id="modStrip" title="Mod wheel: vibrato by default, or a Matrix source (double-click = 0)"></div>
+      <input type="range" id="kbWheel" min="0" max="1" step="0.01" value="0" hidden>
+    </div>
+  </div>
+  <div id="keyboard"></div>
+</div>
+</div><!-- /inst -->
+
+<!-- MIDI LEARN BAR (visible only in learn mode) -->
+<div id="midiBar" hidden>
+  <span class="mm-hint">🎛 <b>MIDI LEARN</b> · click a control and move the hardware knob · the bank's ‹ › too (button = edge) · right-click = unbind · <kbd>Esc</kbd> exits</span>
+  <label title="Pickup: the knob acts once it reaches the on-screen value">
+    <input type="checkbox" id="mmPickup"> Pickup</label>
+  <button class="btn" id="mmExp" title="Download the mapping as JSON">⇩ Map</button>
+  <button class="btn" id="mmImp" title="Load a mapping from JSON">⇧ Map</button>
+  <input type="file" id="mmFile" accept="application/json,.json" style="display:none">
+  <button class="btn" id="mmDef" title="Factory mapping: CC74 cutoff · CC71 resonance">⟲ Factory</button>
+  <span id="mmMsg"></span>
+  <button class="btn" id="mmClose" title="Leave learn mode">✕</button>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1376 @@
+/* =====================================================================
+   SKIN TOKENS (block 10). House rule: EVERY color, face, shadow,
+   radius and font lives in this block; the rest of the sheet only uses var(--…)
+   and color-mix() on them, and the canvases read them through js/ui/theme.js.
+   Outside of here only rgba(0,0,0,·) and rgba(255,255,255,·) are allowed: they are
+   shadow and highlight (the physics of relief), not color. The selftest («skin»)
+   watches over it in style.css, js/ui and index.html: nothing may be hard-coded.
+   A theme = another :root[data-theme="…"] block that redefines whatever it wants;
+   it goes on :root (html) and not on body because the composite tokens (faces,
+   thumb, keys) resolve their var(--accent) where they are declared.
+   ===================================================================== */
+:root{
+  --theme-id:"cinescapes"; --theme-name:"Carbon";   /* the base block IS the default theme (theme.js lists it); the id is the usual one: the remembered choice isn't lost */
+  /* surfaces, from the outside in: flat carbon, no halo */
+  --bg:#1b1e25;          /* page: the chassis behind the panels, a notch lighter than the wells so the panels' shadow reads on it */
+  --bg-glow:var(--bg);   /* radial halo at the top of the background (none here: flat) */
+  --panel:#22252d; --panel2:var(--panel);   /* module face (flat) */
+  --well:#1a1d23;        /* well: inputs, selects, flat buttons, kbd, tooltip */
+  --screen:#0f1114;      /* glass of the visualizers and bed of the keyboard */
+  --edge:#2f333c;        /* borders */
+  --edge-hi:#454a56;     /* lighter relief: scroll on hover, unlit ★, inert indicator */
+  --line:#121418;        /* dark separators: knob border, between buttons, LED */
+  /* ink */
+  --ink:#dfe3ea; --dim:#8b919d;
+  --ink-on-accent:#06212b; --ink-on-accent2:#1a0b33;   /* text on accent */
+  /* accents: cyan = rack, violet = oscillators, red = alarm, amber = ★ */
+  --accent:#3fc6f2; --accent2:#a78bfa; --hot:#ff6b7a; --star:#ffd166;
+  --part-s:42%; --part-l:66%;   /* the parts' colours: the hue is the part's place (engine/parts.js · partHue) */
+  /* knob (knobs.js only publishes --pos 0..1). The BOX always measures 44 px (it is
+     the footprint on the grid and the drag area); inside, the physical disc
+     shrinks by --knob-disc-inset so the value arc stays apart from it
+     without leaving the box (in a row of 5 knobs there is no room outside). */
+  --knob:#262a33; --knobhi:#474d5a;
+  --knob-face:radial-gradient(circle at 50% 26%,var(--knobhi),var(--knob) 66%);   /* the light falls from above */
+  --knob-disc-inset:4px;                   /* air between the box and the disc (0px = the disc is the box) */
+  --knob-edge-w:2px;                       /* bevel thickness */
+  --knob-bevel:linear-gradient(180deg,color-mix(in srgb,white 28%,var(--knob)),color-mix(in srgb,black 55%,var(--knob)));   /* bevel: highlight on top, shadow below */
+  --knob-ring:color-mix(in srgb,white 5%,transparent); --knob-ring-r:11px;   /* notch: 1px ring at that radius */
+  --knob-shadow:0 5px 10px rgba(0,0,0,.5);
+  --knob-line:0px; --knob-line-top:5px;    /* tick: length (0px = no tick) and start from the box */
+  --knob-dot:5px; --knob-dot-top:9px;      /* dot: diameter (0px = no dot) and start from the box */
+  --knob-arc:2px; --knob-arc-gap:2px;      /* value arc: thickness (0px = no arc) and air to the disc (4 = 2 + 2: right on the edge of the box) */
+  --knob-arc-track:rgba(0,0,0,.35);        /* arc track (the 270° still to travel) */
+  --knob-mod:2px; --knob-mod-gap:1px; --knob-mod-dot:5px;   /* modulation ring (ui/modRing.js): thickness, air outside the box, the live dot */
+  --knob-mod-c:#f2a63c; --knob-mod-over:var(--hot);   /* the range the modulations sweep · what spills out of the travel */
+  /* slider (ADSR): flat track that fills up to the thumb (sliders.js publishes --pos) */
+  --track-face:var(--well); --track-fill:var(--accent);
+  /* keyboard: ivory, ebony and felt */
+  --key-w:#e9ebef; --key-w-edge:#b4b9c2; --key-w-ink:#6b7280;
+  --key-b:#1b1e24; --key-b-edge:#0b0d10; --key-b-ink:#8b919d;
+  --felt:#27505e;
+  /* panel relief: the light falls from above, as on the knobs. The face is an IMAGE (a color could not be
+     a non-final background layer) that barely fades downwards; the bevel is the 1px border-box layer
+     under a transparent border — lit on top, the plain edge on the sides, shadow at the bottom; the
+     shadow token adds the inner glint under the top edge and the shadow the panel casts below itself */
+  --panel-face:linear-gradient(180deg,color-mix(in srgb,white 3%,var(--panel)),var(--panel) 40%,color-mix(in srgb,black 7%,var(--panel)));
+  --panel-bevel:linear-gradient(180deg,color-mix(in srgb,white 24%,var(--panel)),var(--edge) 30%,var(--edge) 70%,color-mix(in srgb,black 50%,var(--panel)));
+  /* composite faces (flat here; Classic makes them gradients) */
+  --btn-face:linear-gradient(180deg,color-mix(in srgb,white 9%,var(--well)),color-mix(in srgb,white 2%,var(--well)) 55%,color-mix(in srgb,black 10%,var(--well)));
+  --btn-face-hi:linear-gradient(180deg,color-mix(in srgb,white 20%,var(--well)),color-mix(in srgb,white 12%,var(--well)) 55%,color-mix(in srgb,white 3%,var(--well)));
+  --seg-on:var(--accent); --seg-on2:var(--accent2);
+  --thumb-face:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--accent) 55%,white),var(--accent) 65%);
+  --key-w-face:var(--key-w);
+  --key-w-on:color-mix(in srgb,var(--accent) 45%,var(--key-w));
+  --key-b-face:var(--key-b);
+  --key-b-on:color-mix(in srgb,var(--accent2) 55%,var(--key-b));
+  --shadow-panel:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 rgba(0,0,0,.55),0 5px 12px rgba(0,0,0,.38);
+  --shadow-pop:0 10px 30px rgba(0,0,0,.6);
+  --tip-alpha:66%;       /* how much of the well a tooltip's glass keeps (the rest is the blurred instrument behind it) */
+  /* raised buttons: the panels' relief at button size — a bevel lit on top (border-box layer under a transparent
+     border), a face that fades downwards (it must be an IMAGE) and a short shadow. What you press stands OUT of the
+     panel; what you read or pick from (selects, inputs, screens) stays sunk or flat */
+  --btn-bevel:linear-gradient(180deg,color-mix(in srgb,white 26%,var(--well)),var(--edge) 45%,color-mix(in srgb,black 45%,var(--well)));
+  --btn-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.22);
+  /* shape and font: pills, soft corners, lowercase labels */
+  --r-panel:9px; --r-ctl:8px; --r-btn:999px;
+  --font:13px/1.4 "Segoe UI",system-ui,sans-serif;
+  --lab-case:uppercase; --lab-space:.5px;            /* control labels */
+  --title-case:uppercase; --title-space:1.5px;     /* tabs, preset bar */
+  --sec-case:uppercase; --sec-space:1.6px;   /* panel section title: screen printing */
+  color-scheme:dark;   /* native widgets (popups, unstyled scrollbars) in dark */
+}
+
+/* «Classic» THEME: the original SubSDJ look (green and cyan, gradients,
+   relief, spaced CAPITALS). It is also the proof that the tokens
+   cover everything: if something can't be brought back from here, it is hard-coded. */
+:root[data-theme="clasico"]{
+  --theme-name:"Classic";
+  --bg:#11151b; --bg-glow:#1e2836; --panel:#161b22; --panel2:#1b222c; --well:#0f141a; --screen:#05080b;
+  --edge:#2a3340; --edge-hi:#3d4a5c; --line:#0a0e12;
+  --ink:#c9d4e0; --dim:#7d8a99; --ink-on-accent:#04140e; --ink-on-accent2:#04121a;
+  --accent:#39d4a3; --accent2:#34c0ff; --hot:#ff5d73; --star:#ffd166;
+  --knob:#222b36; --knobhi:#3a4a5c;
+  --knob-face:radial-gradient(circle at 38% 32%,var(--knobhi),var(--knob) 70%);
+  --knob-disc-inset:0px; --knob-edge-w:1px; --knob-bevel:linear-gradient(var(--line),var(--line));
+  --knob-ring:var(--line); --knob-ring-r:15px;
+  --knob-shadow:inset 0 2px 4px rgba(255,255,255,.06),0 3px 6px rgba(0,0,0,.5);
+  --knob-line:14px; --knob-line-top:5px; --knob-dot:0px; --knob-dot-top:7px;
+  --knob-arc:0px; --knob-arc-gap:2px; --knob-arc-track:transparent;
+  --track-face:linear-gradient(180deg,var(--screen),var(--well)); --track-fill:transparent;
+  --key-w:#fdfefe; --key-w-edge:#98a1ab; --key-w-ink:#6b7683;
+  --key-b:#11151a; --key-b-edge:#05070a; --key-b-ink:#8f9aa7;
+  --felt:#8e2740;
+  --panel-face:linear-gradient(180deg,var(--panel2),var(--panel) 55%,color-mix(in srgb,black 10%,var(--panel)));   /* the old one ran dark → light: against the light from above */
+  --btn-face:linear-gradient(180deg,var(--panel2),var(--well) 85%);
+  --btn-face-hi:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 90%,white),color-mix(in srgb,var(--well) 92%,white) 85%);
+  --seg-on:linear-gradient(180deg,color-mix(in srgb,var(--accent) 70%,black),var(--accent) 60%,color-mix(in srgb,var(--accent) 75%,white));
+  --seg-on2:linear-gradient(180deg,color-mix(in srgb,var(--accent2) 70%,black),var(--accent2) 60%,color-mix(in srgb,var(--accent2) 75%,white));
+  --thumb-face:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--accent) 25%,white),color-mix(in srgb,var(--accent) 70%,white) 40%,var(--accent) 62%,color-mix(in srgb,var(--accent) 55%,black) 100%);
+  --key-w-face:linear-gradient(180deg,color-mix(in srgb,var(--key-w) 46%,var(--key-w-edge)) 0%,color-mix(in srgb,var(--key-w) 91%,var(--key-w-edge)) 12%,var(--key-w) 58%,color-mix(in srgb,var(--key-w) 80%,var(--key-w-edge)) 88%,color-mix(in srgb,var(--key-w) 49%,var(--key-w-edge)) 100%);
+  --key-w-on:linear-gradient(180deg,color-mix(in srgb,var(--accent) 25%,var(--key-w-edge)) 0%,color-mix(in srgb,var(--accent) 45%,var(--key-w)) 28%,color-mix(in srgb,var(--accent) 75%,var(--key-w)) 72%,var(--accent) 100%);
+  --key-b-face:linear-gradient(180deg,color-mix(in srgb,var(--key-b) 78%,white) 0%,color-mix(in srgb,var(--key-b) 93%,white) 10%,var(--key-b) 70%,color-mix(in srgb,var(--key-b) 86%,white) 78%,color-mix(in srgb,var(--key-b) 97%,white) 96%);
+  --key-b-on:linear-gradient(180deg,color-mix(in srgb,var(--accent2) 20%,var(--key-b)) 0%,color-mix(in srgb,var(--accent2) 15%,var(--key-b)) 55%,color-mix(in srgb,var(--accent2) 75%,var(--key-b)) 76%,var(--accent2) 100%);
+  --shadow-panel:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.45); --shadow-pop:0 10px 30px rgba(0,0,0,.6);
+  --r-panel:7px; --r-ctl:6px; --r-btn:6px;
+  --font:13px/1.4 "Segoe UI",system-ui,sans-serif;
+  --lab-case:uppercase; --lab-space:.5px; --title-case:uppercase; --title-space:1.5px;
+}
+
+/* Thin matching scrollbars (window, panels and dropdowns) */
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--edge);border:3px solid transparent;background-clip:padding-box;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--edge-hi);border-width:2px;background-clip:padding-box;}
+::-webkit-scrollbar-corner{background:transparent;}
+
+/* Dropdowns with a stylable picker (Chrome 135+): the popup becomes ordinary
+   DOM — matching dark theme and the thin scrollbar above. In
+   browsers without ::picker() the whole rule is dropped and the native one stays. */
+select, select::picker(select){appearance:base-select;}
+select::picker(select){background:var(--well);border:1px solid var(--edge);border-radius:8px;
+  box-shadow:0 12px 28px rgba(0,0,0,.55);padding:4px;
+  scrollbar-width:thin;scrollbar-color:var(--edge-hi) transparent;}   /* ::-webkit-scrollbar doesn't chain after ::picker() */
+select option{padding:5px 8px;border-radius:5px;font-size:12px;}
+select option:hover,select option:focus{background:var(--panel2);}
+select option:checked{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);}
+select optgroup{padding:2px;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:1px;}
+select optgroup option{color:var(--ink);font-size:12px;text-transform:none;letter-spacing:0;}
+*{box-sizing:border-box;}
+/* THE INSTRUMENT (ui/frame.js): #inst measures 1920 × 1000 (the base; frame.js grows
+   one side inline, up to 2100 × 1100, when the window has another shape) and is scaled
+   as a whole with zoom to fit the window; nothing reflows. html.frame-scroll =
+   the window is so small that the zoom hit the floor (MIN_ZOOM): then there is
+   scrolling. margin:auto (not justify-content) centers without clipping on overflow. */
+html{margin:0;height:100%;}
+body{margin:0;height:100%;overflow:hidden;display:flex;}
+html.frame-scroll body{overflow:auto;}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%, var(--bg-glow), var(--bg));
+  color:var(--ink); font:var(--font);
+  -webkit-user-select:none; user-select:none;
+}
+#inst{width:1920px;height:1000px;flex:none;margin:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
+/* No canvas contributes a size of its own: ONLY the CSS sets it. Without this, a canvas
+   in a box sized to its content takes its backing store (width/height,
+   which fitCanvas sets to size × dpr × zoom) as its natural width: every redraw
+   enlarged it by another ×dpr×zoom (1.95 on a 4K at 150 %) until the canvas
+   blew up. contain:size = it is laid out as if it were empty. */
+#inst canvas{contain:size;}
+/* Logo: accent→accent2 gradient clipped to the text (background-clip:text)
+   that flows slowly (the background is twice as wide and shifts one lap, back
+   and forth) and a halo via drop-shadow: a text-shadow would paint ON TOP
+   of the clipped gradient, the filter acts on the result. Everything comes from
+   the tokens: the logo changes with the theme. Deliberately WITHOUT
+   prefers-reduced-motion: Windows with «Animation effects» turned off
+   enables it and the browser would leave the logo still; it is a 10 s sway. */
+h1{font-size:17px;font-weight:600;line-height:1;margin:0;letter-spacing:2px;color:var(--ink);cursor:pointer;}   /* sober: the panel's own type, no effects */
+/* Header: a single fixed row of GROUPS with air between them — brand, tabs, preset (‹ picker › ·
+   save · undo), clock, tools, parts, reset/panic and status. The buttons are icons (.hico), so
+   with Parts on there is room to spare at 1920: nothing wraps, and if anything had to give it would
+   be the preset picker (down to 200 px), never a button */
+header{position:relative;z-index:6;flex:none;height:46px;display:flex;align-items:center;gap:18px;padding:0 12px;
+  background:var(--panel-face) padding-box,var(--panel-bevel) border-box;border:1px solid transparent;border-radius:var(--r-panel);box-shadow:var(--shadow-panel);}
+header .sp{flex:1;}
+header .btn,header .seg,header nav,header #partsBar{white-space:nowrap;flex:none;}
+header #presetBar{flex:0 1 auto;min-width:0;}
+.hgrp{display:flex;align-items:center;gap:8px;flex:none;}   /* a group of the header: tight inside, air between groups */
+header #presetNav{flex:0 1 auto;min-width:0;}
+.brand{display:flex;align-items:baseline;gap:10px;flex:none;}
+.badge{font-size:11px;color:var(--dim);}
+/* Header icon buttons: a 16 px SVG in a .btn of the same 28 px height (32 wide; ‹ › square). The
+   stroke is currentColor, so hover, «on» (accent2) and disabled come from .btn as with text */
+.btn.hico{display:inline-flex;align-items:center;gap:3px;padding:5px 7px;line-height:0;}
+#prevBtn,#nextBtn{padding:5px;}
+.btn.hico svg{display:block;width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+#prevBtn svg,#nextBtn svg{stroke-width:1.8;}
+.btn.hico svg .f{fill:currentColor;stroke:none;}
+.btn.hico svg.caret{width:8px;height:8px;stroke-width:1.5;}
+#fileBtn{padding-right:8px;}
+/* Record: a red dot; recording, a stop square and the seconds (the only text in the bar) */
+#recBtn{color:var(--hot);}
+#recBtn .i-stop,#recBtn .rec-t{display:none;}
+#recBtn.rec .i-rec{display:none;}
+#recBtn.rec .i-stop{display:block;}
+#recBtn.rec .rec-t{display:inline;font-size:12px;line-height:16px;letter-spacing:.5px;}
+#recBtn.rec{gap:6px;padding-right:11px;}
+/* Save as: the name in a popover under its button (presetBank.js) */
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:25;display:flex;align-items:center;gap:8px;padding:8px;
+  background:var(--panel);border:1px solid var(--edge);border-radius:var(--r-ctl);box-shadow:var(--shadow-pop);}
+.pop[hidden]{display:none;}
+#saveAsPop #presetName{width:200px;}
+#presetName:focus{border-color:var(--accent);outline:none;}
+.pop-where{font-size:11px;color:var(--dim);white-space:nowrap;}
+.pop-where .star{color:var(--star);}
+/* Clock: BPM and swing, the GLOBAL timing (ui/clock.js). A well like a select with two numbers you
+   drag (vertical, like a knob) or type (double-click); the unit next to each one, dimmed */
+#clock{display:flex;align-items:stretch;flex:none;box-sizing:border-box;height:28px;background:var(--well);
+  border:1px solid var(--edge);border-radius:var(--r-btn);}
+.clk{display:flex;align-items:center;gap:5px;padding:0 12px;color:var(--ink);cursor:ns-resize;outline:none;
+  border-radius:var(--r-btn);touch-action:none;}
+.clk:first-child{padding-left:14px;}
+.clk:last-child{padding-right:14px;}
+.clk + .clk{border-left:1px solid var(--line);border-radius:0 var(--r-btn) var(--r-btn) 0;}
+.clk .val{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;}
+#clkBpm .val{min-width:3ch;}
+#clkSwing .val{min-width:3.6ch;}
+.clk .lab{font-size:11px;color:var(--dim);text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.clk:hover .val,.clk:focus-visible .val,.clk.drag .val{color:var(--accent);}
+.clk-in{width:3.6ch;padding:0;border:none;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;
+  font-variant-numeric:tabular-nums;text-align:right;outline:none;}
+/* Fast tooltip of the header's icons and clock (ui/tips.js): the same well as the «?» one;
+   the name in ink, the detail dimmed */
+/* The three tooltips (header, dimmed, «?») live in the body, OUTSIDE the scaled instrument (ui/frame.js):
+   they grow with it through --ui-zoom (130 % on a 4K at 150 %), or they would read small beside it */
+#hdrTip,#depTip,#helpTip{--tz:var(--ui-zoom,1);}
+/* ONE look for the three (2026-11-12): frosted glass — the well at --tip-alpha over a blur of whatever lies
+   behind, a hairline of light for an edge and a glint under the top one. The rules below only add what differs */
+#hdrTip,#depTip,#helpTip{position:fixed;z-index:60;max-width:calc(340px * var(--tz));pointer-events:none;
+  background:color-mix(in srgb,var(--well) var(--tip-alpha),transparent);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.13);border-radius:calc(10px * var(--tz));padding:calc(8px * var(--tz)) calc(12px * var(--tz));
+  font-size:calc(12px * var(--tz));line-height:1.5;color:color-mix(in srgb,var(--ink) 72%,var(--dim));
+  box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);}
+#hdrTip b,#depTip b,#helpTip b{color:var(--ink);font-weight:600;}
+/* the module help (index.html .help): a title, one line per control, and when the module is dimmed */
+#helpTip > b:first-child{display:block;margin-bottom:4px;}
+#helpTip ul{margin:0;padding-left:14px;}
+#helpTip li{margin:1px 0;}
+#helpTip .off{margin:6px 0 0;color:var(--dim);font-style:italic;}
+#hdrTip{white-space:pre-line;}
+#hdrTip[hidden]{display:none;}
+/* Who turns it on (ui/enablers.js): over a dimmed control, its tooltip — why (the name in ink), what
+   turns it on (in the accent, like the rings) and its own title, dimmer — and a breathing ring on each
+   enabler: a fixed overlay, so neither a dimmed section's opacity nor a container's overflow touches it */
+#depTip{max-width:calc(380px * var(--tz));}
+#depTip[hidden]{display:none;}
+#depTip .en{color:var(--accent);font-weight:600;}
+#depTip .own{margin-top:calc(4px * var(--tz));padding-top:calc(4px * var(--tz));border-top:1px solid rgba(255,255,255,.12);font-size:calc(11px * var(--tz));}
+.dep-ring{position:fixed;z-index:55;pointer-events:none;border-radius:12px;animation:depRing 1.4s ease-in-out infinite;}
+.dep-ring.pill{border-radius:999px;}
+@keyframes depRing{
+  0%,100%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent),0 0 6px 0 color-mix(in srgb,var(--accent) 18%,transparent);
+    background:color-mix(in srgb,var(--accent) 3%,transparent);}
+  50%{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 95%,transparent),0 0 18px 5px color-mix(in srgb,var(--accent) 40%,transparent);
+    background:color-mix(in srgb,var(--accent) 9%,transparent);}
+}
+/* Status (audio · MIDI): two SVG icons with currentColor; the class sets the color (ui/status.js) */
+#status{display:inline-flex;align-items:center;gap:10px;}
+#status .st{display:inline-flex;color:var(--dim);cursor:help;transition:color .2s;}
+#status .st svg{display:block;width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+#status .st svg .pin{fill:currentColor;stroke:none;}
+#status .st.wait{color:var(--accent);animation:stWait 2.4s ease-in-out infinite;}   /* «your turn»: pulses slowly */
+#status .st.on{color:var(--accent);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 60%,transparent));}
+#status .st.err{color:var(--hot);}
+@keyframes stWait{50%{opacity:.3;}}
+/* Buttons, selects and single-line inputs: same font (the theme's; the
+   controls don't inherit it on their own) and a FIXED line-height, so they all measure
+   the same (16 + 2·5 + 2 = 28 px). With line-height «normal» each one came out of
+   its font: the button 26 px, the select 29 px. */
+.btn{background:var(--btn-face) padding-box,var(--btn-bevel) border-box;border:1px solid transparent;color:var(--ink);border-radius:var(--r-btn);
+  padding:5px 12px;font-family:inherit;font-size:12px;line-height:16px;cursor:pointer;letter-spacing:.5px;box-shadow:var(--btn-shadow);}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}   /* pressed: it sinks and loses its shadow */
+.btn.rec{color:var(--hot);border-color:var(--hot);}
+.btn.ico{padding:7px 11px;line-height:0;}   /* icon button (Wave Editor): the SVG measures what a 12 px line of text does */
+.row.we-bar{flex-wrap:nowrap;}   /* the Wave Editor, narrow since the String module came in: the bar on one row… */
+.we-bar .btn.ico{padding:7px 6px;min-width:0;flex:0 1 auto;}   /* …also at zoom < 1, where pixel rounding broke it: the icons give up 1 px */
+.btn.ico svg{display:block;width:17px;height:12px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+/* Selects: a single well for all of them, at the height of a .btn (same padding and
+   font size). Each select used to carry its own (3-4 px, 11 px) and came out
+   shorter than the buttons beside it; and with appearance:base-select the
+   browser adds no frame of its own: the well you see is EXACTLY this one.
+   The matrix ones (three per row) are squeezed a little, further down. */
+select{background:var(--well);border:1px solid var(--edge);color:var(--ink);border-radius:var(--r-ctl);
+  padding:5px 8px;font-family:inherit;font-size:12px;line-height:16px;min-width:0;cursor:pointer;}
+select:hover{border-color:var(--accent);color:var(--accent);}
+/* Theme: a row of the File menu with one button per theme (ui/theme.js reads them from the stylesheets) */
+.menu-row{display:flex;align-items:center;justify-content:space-between;gap:10px;height:28px;padding-left:13px;
+  font-size:12px;letter-spacing:.5px;color:var(--ink);}
+#themeSeg button{flex:none;padding:4px 10px;font-size:11px;}
+
+/* Parts: button + 1-4 selector in the header; Part Mixer; «room» tag */
+#partsBar{display:flex;align-items:center;gap:8px;}
+#partSel{display:inline-flex;}
+#partSel[hidden]{display:none;}
+#partSel button{padding:5px 11px;font-size:12px;}
+.panel[hidden]{display:none;}
+/* Parts modules with Parts off: in place, dimmed (they aren't
+   hidden: the position doesn't change). The empty Part Mixer says what to do. */
+.panel.parts-off > :not(h2){opacity:.32;pointer-events:none;filter:saturate(.4);transition:opacity .35s ease,filter .35s ease;}
+.panel.parts-off h2{opacity:.6;transition:opacity .35s ease;}
+#mixer > :not(h2),#harmony > :not(h2),#player > :not(h2),#arrange > :not(h2){transition:opacity .35s ease,filter .35s ease;}   /* and back on, just as softly */
+#mixStrips:empty::before{content:"Turn on «Parts» in the header: several instruments over a shared room.";
+  font-size:11px;color:var(--dim);}
+.mix{display:flex;gap:10px;flex-wrap:nowrap;align-items:stretch;}
+.strip{flex:1 1 200px;min-width:0;background:rgba(0,0,0,.18);border:1px solid var(--edge);border-radius:8px;position:relative;
+  padding:6px 8px;display:flex;flex-direction:column;gap:4px;}   /* tight: the fixed panel has no room for more — past four parts, the compact strips below */
+/* × of a strip (remove the part): a badge on its corner, there only under the pointer — it takes no room from the name */
+.strip .pdel{position:absolute;top:-7px;right:-7px;z-index:1;width:16px;height:16px;padding:0;border-radius:50%;border:1px solid var(--edge);
+  background:var(--well);color:var(--dim);font-size:11px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s ease;}
+.strip:hover .pdel,.strip .pdel:focus-visible{opacity:1;}
+.strip .pdel:hover{color:var(--hot);border-color:var(--hot);}
+/* «+ Part» in the title: no taller than the title's text. The module is so tight that its title gives up 2 px (it shrinks
+   to its content); a button of the usual height would hold it at 16 and push the strips out of the module */
+#partAdd{padding-top:0;padding-bottom:0;line-height:1;}
+/* More than four parts (ui/partsControls.js · DENSE_FROM): the name over K · M, the knobs two by two and a little
+   smaller. Eight strips in the width of four, and in the height the module already had. */
+.mix.compact{gap:6px;}
+.mix.compact .strip:not(.room){flex:1 1 0;padding:5px;}
+.mix.compact .strip:not(.room) .shead{flex-wrap:wrap;gap:4px;}
+.mix.compact .strip:not(.room) .shead .pname{flex:1 1 100%;padding:4px 6px;}
+.mix.compact .strip:not(.room) .shead .mute{flex:1 1 0;}
+.mix.compact .strip:not(.room) .row.tight{display:grid;grid-template-columns:1fr 1fr;row-gap:3px;}
+.mix.compact .strip:not(.room) .row.tight .ctl{min-width:0;gap:1px;}
+.mix.compact .strip:not(.room) .knob{width:36px;height:36px;}
+.mix.compact .strip.room{flex:0 0 190px;}
+.strip.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.strip .row{transition:opacity .3s ease;}
+.strip.muted .row{opacity:.45;}
+.strip .pname{background:var(--well);border:1px solid var(--edge);color:var(--ink);border-radius:var(--r-btn);padding:5px 8px;
+  font-size:11px;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.strip .pname:hover{border-color:var(--accent);color:var(--accent);}
+.strip.cur .pname{color:var(--accent);}
+.strip .pname.static{cursor:default;color:var(--accent);text-transform:var(--title-case);letter-spacing:var(--title-space);text-align:center;}
+.strip.room{flex:0 1 200px;}
+.strip .shead{display:flex;gap:6px;align-items:center;}   /* name + M on one row */
+.strip .shead .pname{flex:1;min-width:0;}
+.strip input.pname-edit{font:inherit;font-size:11px;border-color:var(--accent);outline:none;cursor:text;}   /* renaming a part: a field in the name's place */
+.strip .mute{flex:none;padding:2px 9px;font-size:10px;font-weight:700;background:var(--well);
+  border:1px solid var(--edge);color:var(--dim);border-radius:5px;cursor:pointer;}
+.strip .mute.on{color:var(--hot);border-color:var(--hot);}
+/* K: the part has a key zone (ui/zones.js). Lit in the accent, not the alarm color: it is not a warning. Dimmer while
+   the keys play the edited part only («Keys · Part»): the zone is set, just not in use */
+.strip .mute.zkey{padding:2px 7px;}
+.strip .mute.zkey.on{color:var(--accent);border-color:var(--accent);}
+.strip .mute.zkey.idle{opacity:.5;}
+.strip .mute.spc.on{color:var(--accent);border-color:var(--accent);}   /* O: the part keeps its own delay and reverb */
+/* Room column: who the keys play — a small selector at the bottom, where the «Layer» box was */
+.keysel{display:flex;align-items:center;gap:6px;margin-top:auto;}
+.keysel .lab{font-size:10px;color:var(--dim);text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.keysel .seg{flex:1;}
+.keysel .seg button{font-size:10px;padding:1px 4px;}
+.chk{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:6px;margin-top:auto;cursor:pointer;}
+.panel h2.room-shared{color:var(--accent2);}   /* Parts: a module of the Room, shared by all parts — its title in the second accent (no tag: no extra width) */
+/* Harmony / Player */
+#harmony input{background:var(--well);border:1px solid var(--edge);color:var(--ink);border-radius:var(--r-ctl);
+  padding:5px 8px;font-family:inherit;font-size:12px;line-height:16px;min-width:0;}
+/* a grid of labelled rows: the label column, then the row's controls — one idea per row, all of them the width of the panel */
+.harm{width:446px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;align-items:center;}
+.harm > div{display:flex;align-items:center;gap:8px;min-width:0;}
+.harm .fieldlab{margin-bottom:0;white-space:nowrap;}
+.harm .badge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+#harmRoot{width:70px;flex:none;}
+#harmScale{flex:1 1 0;min-width:0;}
+#harmInfo{flex:0 0 118px;text-align:right;}
+#harmMode{flex-direction:row;gap:14px;}
+.harm-bars{display:flex;align-items:center;gap:8px;margin-left:auto;}
+#harmProg{flex:1 1 0;width:0;}
+#harmPreset{flex:1.3 1 0;min-width:0;white-space:nowrap;overflow:hidden;}   /* closed, one line: the name first, the numbers as far as they fit */
+.harm-from .swc{flex:none;}
+/* the progression as it goes: a cell per chord, the one sounding lit, its bar (--p, 0..1) filling with the chord's bars */
+.harm > #harmStrip{gap:3px;height:22px;align-items:stretch;}
+#harmStrip .hc{position:relative;flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4px;
+  background:var(--well);border:1px solid var(--edge);border-radius:4px;font-size:11px;line-height:1;color:var(--dim);white-space:nowrap;}
+#harmStrip .hc b{font-weight:400;color:var(--ink);}
+#harmStrip .hc.cur{border-color:var(--accent);}
+#harmStrip .hc.cur b{color:var(--accent);}
+#harmStrip .hc.cur::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:calc(var(--p,0)*100%);background:var(--accent);}
+#harmSeed{width:76px;flex:none;}
+#harmDice{padding:5px 7px;flex:none;}   /* an icon alone: as narrow as the header's icon buttons */
+#playBtn .i-stop{display:none;}                       /* the transport (header): ▶ stopped, ■ while the players run */
+#playBtn.on .i-play{display:none;}
+#playBtn.on .i-stop{display:block;}
+#playBtn.on{color:var(--accent);border-color:var(--accent);}   /* not red: red is the WAV recorder's */
+/* The part's arrangement (in the Arrangement panel): compact row like the footers of the Matrix and the Delay */
+.arr-part{gap:10px;margin-top:6px;align-items:center;}
+.arr-part .fieldlab{flex:none;color:var(--accent);}   /* whose row it is */
+/* Player · Pattern: the take's buttons, the loop's length and grid, and the loop itself (read-only) */
+#playerKnobs[hidden],#playerPat[hidden]{display:none;}
+#playerPat{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.pat-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pat-bar .btn:disabled{opacity:.4;cursor:default;}
+.pat-f{display:flex;align-items:center;gap:6px;margin-left:6px;}
+.pat-f .fieldlab{margin-bottom:0;}
+[data-pat="quant"],[data-pat="follow"]{flex:none;}
+#pattern [data-pat="quant"] button,#playerPat [data-pat="quant"] button,#pattern [data-pat="follow"] button{flex:none;padding:3px 8px;}
+#patCanvas{display:block;width:100%;height:58px;background:var(--screen);border:1px solid var(--edge);border-radius:var(--r-ctl);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.055);}
+[data-pat="rec"]{color:var(--hot);}
+[data-pat="rec"].rec,[data-pat="dub"].rec{color:var(--hot);border-color:var(--hot);animation:recArmed 1.2s ease-in-out infinite;}
+[data-pat]:disabled{opacity:.4;cursor:default;}
+/* The Pattern screen: the same controls in one row, and the grid takes the rest */
+.pat-top{flex:none;display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.pat-top .pat-who{color:var(--accent);margin-right:6px;}
+.pat-top .pat-info{margin-left:12px;}
+#patEdNote{margin-left:auto;color:var(--ink);white-space:nowrap;}
+#patEd{flex:1;min-height:0;width:100%;display:block;touch-action:none;background:var(--screen);border:1px solid var(--edge);border-radius:var(--r-ctl);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.055);}
+#sceneName{flex:1;width:0;min-width:60px;background:var(--well);border:1px solid var(--edge);color:var(--ink);border-radius:var(--r-btn);padding:4px 8px;font:inherit;font-size:11px;}
+#sceneName:focus{outline:none;border-color:var(--accent);}
+#playerArr{gap:10px;align-items:center;}
+/* Ahead + Auto, under the player's mode. width 0 + min-width 100 %: the row takes the column's width and never sets it
+   (with ten Pulse knobs beside it the module has not a pixel to spare) — Auto drops to a second line if it must */
+#playerAhead{gap:4px 6px;align-items:center;margin-top:8px;flex-wrap:wrap;width:0;min-width:100%;}
+#playerAhead .ks .th{width:auto;}
+#playerAhead .ks .val{width:36px;}
+#playerAhead .h2tog{margin-left:0;}
+#playerArr .ks .th{width:auto;}
+#playerArr .ks .val{width:30px;}
+#playerArr select{font-size:10px;padding:2px 4px;max-width:96px;}
+/* Presets in the header, three groups: ‹ picker ● › · save, save as, file · undo, redo, compare */
+#presetBar{display:flex;align-items:center;gap:16px;}
+#presetBar input{background:var(--well);border:1px solid var(--edge);color:var(--ink);width:150px;
+  border-radius:var(--r-ctl);padding:5px 8px;font-family:inherit;font-size:12px;line-height:16px;}
+/* Quick preset picker (ui/presetPicker.js): button with the current one (same well as a select)
+   and, when open, search box + categories on the left + list on the right */
+#presetPick{width:290px;flex:0 1 auto;min-width:200px;display:flex;align-items:center;gap:6px;background:var(--well);border:1px solid var(--edge);color:var(--ink);
+  border-radius:var(--r-ctl);padding:5px 8px;font-family:inherit;font-size:12px;line-height:16px;cursor:pointer;text-align:left;}
+#presetPickName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#presetPickName .pk-sec{color:var(--dim);}   /* «Leads · » before the name: the section, dimmer */
+/* a search box with an × that clears it (shown while there is text) */
+.srch{position:relative;display:inline-flex;align-items:center;}
+.pp-top .srch{flex:1;}
+.srch input{padding-right:24px;width:100%;}
+.srch-x{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:16px;height:16px;padding:0;border:none;border-radius:50%;
+  background:var(--btn-face);color:var(--dim);font-size:13px;line-height:15px;cursor:pointer;display:none;}
+.srch.has .srch-x{display:block;}
+.srch-x:hover{color:var(--ink);background:var(--btn-face-hi);}
+#presetPick::after{content:"▾";flex:none;color:var(--dim);font-size:10px;}
+#presetPick:hover,#presetPick.on{border-color:var(--accent);color:var(--accent);}
+.ppop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:560px;display:flex;flex-direction:column;
+  background:var(--well);border:1px solid var(--edge);border-radius:var(--r-ctl);box-shadow:var(--shadow-pop);}
+.ppop[hidden]{display:none;}
+.pp-top{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--edge);}
+#presetBar #ppSearch{flex:1;width:auto;}
+.pp-count{flex:none;min-width:70px;text-align:right;color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums;}
+.pp-main{display:flex;height:476px;}   /* the ~19 categories fit without scrolling */
+.pp-cats,.pp-list{overflow-y:auto;padding:4px;scrollbar-width:thin;scrollbar-color:var(--edge-hi) transparent;}
+.pp-cats{width:172px;flex:none;border-right:1px solid var(--edge);}
+.pp-list{flex:1;min-width:0;}
+.pp-cat,.pp-item{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;font-size:12px;line-height:16px;cursor:pointer;}
+.pp-cat:hover,.pp-item:hover{background:var(--panel2);}
+.pp-cat.on,.pp-item.cur{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);}
+.pp-cat.empty{opacity:.4;}
+.pp-cname,.pp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pp-cn,.pp-tag{flex:none;color:var(--dim);font-size:10px;font-variant-numeric:tabular-nums;}
+.pp-item.hi{box-shadow:inset 0 0 0 1px var(--edge-hi);}              /* the ↑ ↓ cursor */
+.pp-sec{padding:9px 8px 3px;color:var(--dim);font-size:10px;text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.pp-sec:first-child{padding-top:3px;}
+.pp-star{flex:none;color:var(--edge-hi);font-size:11px;}
+.pp-star:hover{color:var(--star);}
+.pp-star.on{color:var(--star);}
+.pp-none{padding:16px 8px;color:var(--dim);font-size:12px;}
+.pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px;border-top:1px solid var(--edge);}
+.pp-keys{color:var(--dim);font-size:10px;}
+/* ● modified (ui/history.js): what is sounding is no longer the saved preset. Off, it is barely visible */
+#modDot{font-size:11px;line-height:1;color:var(--edge);margin:0 -4px;transition:color .15s;cursor:default;}
+#modDot.on{color:var(--accent2);}
+.btn:disabled{opacity:.35;cursor:default;pointer-events:none;}
+.menuWrap{position:relative;}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:25;display:flex;flex-direction:column;gap:4px;padding:6px;min-width:190px;
+  background:var(--well);border:1px solid var(--edge);border-radius:var(--r-ctl);box-shadow:var(--shadow-pop);}
+.menu[hidden]{display:none;}
+.menu .btn{text-align:left;border-radius:var(--r-ctl);}
+/* Bank notices (saved, imported…): they float under the header and fade out by themselves (ui/display.js) */
+#presetMsg{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);z-index:20;pointer-events:none;
+  font-size:11px;color:var(--ink);background:var(--well);border:1px solid var(--edge);border-radius:var(--r-btn);
+  padding:4px 12px;white-space:nowrap;box-shadow:var(--shadow-pop);opacity:0;transition:opacity .3s;}
+#presetMsg.show{opacity:1;}
+
+/* SCREENS AND BANDS. Each tab is a .screen with its fixed panel: fixed-height
+   bands (.band) and sections (.panel) separated by a line, like the
+   screen printing of a front panel. Sections measure what their content does (flex
+   auto) and .grow shares out the leftover: so there are no stretched empty cells.
+   The shared modules (data-slot) hang from a .slot with display:
+   contents: for the band they are one more section. */
+#screens{flex:none;height:690px;display:flex;}   /* the body measures the same on every screen; the keyboard keeps the rest */
+.screen{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+.screen[hidden]{display:none;}
+.band{flex:none;display:flex;min-width:0;background:var(--panel-face) padding-box,var(--panel-bevel) border-box;border:1px solid transparent;
+  border-radius:var(--r-panel);box-shadow:var(--shadow-panel);overflow:hidden;}
+#bandSource{height:238px;} #bandVoice{height:254px;} #bandModFx{height:254px;}
+#bandSeq{height:302px;} #bandMix{flex:1;min-height:0;} #bandScene{height:230px;}
+.band-full{flex:1;min-height:0;}
+.slot{display:contents;}
+.panel{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;padding:8px 10px;
+  border-left:1px solid rgba(0,0,0,.62);box-shadow:inset 1px 0 0 rgba(255,255,255,.08);}   /* between sections, a groove milled in the panel: the dark cut and the glint on its far wall */
+.band > .panel:first-child,.band > .slot:first-child > .panel{border-left:none;box-shadow:none;}
+.panel.grow{flex:1 1 auto;}
+.panel h2{font-size:10px;font-weight:600;text-transform:var(--sec-case);letter-spacing:var(--sec-space);color:var(--accent);
+  margin:0 0 6px;white-space:nowrap;}
+.panel.osc h2{color:var(--accent2);}
+.g{display:grid;grid-template-columns:repeat(var(--c,3),auto);gap:6px 2px;justify-content:start;align-items:end;}
+.hrow{display:flex;gap:2px;align-items:flex-end;}
+.vcol{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;}
+.row.tight{gap:2px;}   /* generated knob rows (Part Mixer): the .ctl share the width */
+.row.tight .ctl{flex:1 1 0;width:auto;min-width:46px;}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;width:58px;}
+.hrow.narrow .ctl{width:52px;}   /* dense row (Filter: morph, keytrack and the drive group) */
+.ctl .lab{font-size:10px;color:var(--dim);text-align:center;text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.ctl .val{font-size:10px;color:var(--ink);min-height:12px;}
+
+/* Knob: the JS only publishes the state (--pos 0..1, knobs.js) and the CSS decides what
+   to draw with it. .ind is a transparent carrier that rotates; its ::before is the
+   tick and its ::after the dot (the halo, a drop-shadow of the carrier: what
+   isn't drawn has no halo). The knob's ::after is the value arc: a
+   conic-gradient clipped to a ring with mask (in a mask the color doesn't matter,
+   only the alpha counts). The tokens --knob-line / --knob-dot / --knob-arc at
+   0px switch each piece off: a theme picks tick, dot, arc or a mix without JS. */
+.knob{width:44px;height:44px;border-radius:50%;cursor:ns-resize;position:relative;--knob-ind:var(--accent);--knob-glow:var(--knob-ind);}
+/* The physical disc: shrunk by --knob-disc-inset inside the box. Three background
+   layers: the notch (1px radial ring at --knob-ring-r), the face (--knob-face,
+   which must be an IMAGE: a flat color is written linear-gradient(c,c)) and the
+   bevel, which is the border-box layer peeking out under a transparent border (the
+   gradient-border trick: light on top, shadow below, no extra nodes). */
+.knob::before{content:"";position:absolute;inset:var(--knob-disc-inset);border-radius:50%;border:var(--knob-edge-w) solid transparent;
+  background:radial-gradient(circle,transparent calc(var(--knob-ring-r) - 1.5px),var(--knob-ring) calc(var(--knob-ring-r) - 1px) var(--knob-ring-r),transparent calc(var(--knob-ring-r) + .5px)) padding-box,   /* half a pixel of transition: a smooth ring, not jagged */
+    var(--knob-face) padding-box,var(--knob-bevel) border-box;
+  box-shadow:var(--knob-shadow);}
+.knob .ind{position:absolute;inset:0;transform:rotate(calc(-135deg + var(--pos,0) * 270deg));pointer-events:none;
+  filter:drop-shadow(0 0 2px var(--knob-glow));}
+.knob .ind::before{content:"";position:absolute;left:50%;top:var(--knob-line-top);width:2px;height:var(--knob-line);margin-left:-1px;
+  background:var(--knob-ind);border-radius:1px;}
+.knob .ind::after{content:"";position:absolute;left:50%;top:var(--knob-dot-top);width:var(--knob-dot);height:var(--knob-dot);
+  margin-left:calc(var(--knob-dot) / -2);border-radius:50%;background:var(--knob-ind);}
+.knob::after{content:"";position:absolute;inset:calc(var(--knob-disc-inset) - var(--knob-arc-gap) - var(--knob-arc));border-radius:50%;
+  background:conic-gradient(from 225deg,var(--knob-ind) calc(var(--pos,0) * 270deg),var(--knob-arc-track) 0 270deg,transparent 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - var(--knob-arc)),black calc(100% - var(--knob-arc) + 1px));}
+.panel.osc .knob{--knob-ind:var(--accent2);}
+/* Modulation ring (ui/modRing.js). The RANGE: --mlo/--mhi (0..1 of the travel) and the spill --mol/--moh
+   (what overshoots, into the gap at the bottom, up to 45° per side, in --knob-mod-over); a thin ring just
+   OUTSIDE the box, the same 270° as the value arc. LIVE (.live, a note sounding): the range dims and the
+   trail --mtl..--mth lights up over it; the dot (.mp, a sibling carrier: the ring is masked) rides --mp. */
+.mr{--mr-c:var(--knob-mod-c);--mr-t:transparent;}
+.mr.live{--mr-c:color-mix(in srgb,var(--knob-mod-c) 35%,transparent);--mr-t:var(--knob-mod-c);}
+.knob .mr,.knob .mp{position:absolute;inset:calc(-1 * (var(--knob-mod-gap) + var(--knob-mod)));border-radius:50%;pointer-events:none;}
+.knob .mr{background:conic-gradient(from 225deg,transparent calc(var(--mtl,0) * 270deg),var(--mr-t) 0 calc(var(--mth,0) * 270deg),transparent 0),
+    conic-gradient(from 225deg,transparent calc(var(--mlo,0) * 270deg),var(--mr-c) 0 calc(var(--mhi,0) * 270deg),
+    transparent 0 270deg,var(--knob-mod-over) 0 calc(270deg + var(--moh,0) * 45deg),
+    transparent 0 calc(360deg - var(--mol,0) * 45deg),var(--knob-mod-over) 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - var(--knob-mod)),black calc(100% - var(--knob-mod) + 1px));}
+.knob .mp{transform:rotate(calc(-135deg + var(--mp,0) * 270deg));}
+.knob .mp::after{content:"";position:absolute;left:50%;top:calc(var(--knob-mod) / 2 - var(--knob-mod-dot) / 2);
+  width:var(--knob-mod-dot);height:var(--knob-mod-dot);margin-left:calc(var(--knob-mod-dot) / -2);border-radius:50%;
+  background:var(--knob-mod-c);box-shadow:0 0 4px var(--knob-mod-c);}
+.mp.over::after,.mrb .mp.over{background:var(--knob-mod-over);box-shadow:0 0 4px var(--knob-mod-over);}
+.mr[hidden],.mp[hidden]{display:none;}
+/* The same on a fader (Amp release): a thin bar beside the track. The thumb (12 px) leaves 84 px of travel
+   inside the 96 px input; the bar reaches 12 px beyond each end for the spill. */
+.slider.fader{position:relative;}
+.mrb{--fs:12px;--ft:84px;position:absolute;top:-6px;left:calc(50% + 14px);width:var(--knob-mod);height:calc(var(--ft) + 2 * var(--fs));pointer-events:none;
+  background:linear-gradient(to top,transparent calc(var(--fs) + var(--ft) * var(--mtl,0)),var(--mr-t) 0 calc(var(--fs) + var(--ft) * var(--mth,0)),transparent 0),
+    linear-gradient(to top,transparent calc(var(--fs) - var(--fs) * var(--mol,0)),var(--knob-mod-over) 0 var(--fs),
+    transparent 0 calc(var(--fs) + var(--ft) * var(--mlo,0)),var(--mr-c) 0 calc(var(--fs) + var(--ft) * var(--mhi,0)),
+    transparent 0 calc(var(--fs) + var(--ft)),var(--knob-mod-over) 0 calc(var(--fs) + var(--ft) + var(--fs) * var(--moh,0)),transparent 0);}
+.mrb .mp{display:none;position:absolute;left:50%;bottom:calc(var(--fs) + var(--ft) * var(--mp,0));width:var(--knob-mod-dot);height:var(--knob-mod-dot);
+  transform:translate(-50%,50%);border-radius:50%;background:var(--knob-mod-c);box-shadow:0 0 4px var(--knob-mod-c);}
+.mrb.live .mp{display:block;}
+/* Large knob (the main control of its section: Cutoff) and small (banks:
+   LFOs, matrix, FM4 operators). Same knob, another box: the disc's
+   pieces (notch, dot) are rescaled so they don't stick out. */
+.knob.big{width:56px;height:56px;--knob-ring-r:15px;--knob-dot:6px;--knob-dot-top:11px;--knob-line-top:6px;}
+.ks{flex-direction:row;width:auto;gap:4px;}
+.ks .knob{width:24px;height:24px;flex:none;--knob-disc-inset:2px;--knob-edge-w:1px;--knob-ring-r:5px;--knob-dot:3px;--knob-dot-top:4px;
+  --knob-line:6px;--knob-line-top:2px;--knob-arc:2px;--knob-arc-gap:1px;--knob-shadow:0 2px 4px rgba(0,0,0,.5);}
+.ks .val{font-size:9px;min-height:0;width:46px;white-space:nowrap;overflow:hidden;}
+.ks .th{width:34px;}
+/* mini knob with its own label under it (the String's bow column, beside the 2×2 grid): a column control at a third of the size */
+.km-col{display:flex;flex-direction:column;gap:3px;align-items:center;}
+.ctl.km{width:46px;gap:1px;}
+.ctl.km .knob{width:26px;height:26px;--knob-disc-inset:2px;--knob-edge-w:1px;--knob-ring-r:5px;--knob-dot:3px;--knob-dot-top:4px;
+  --knob-line:6px;--knob-line-top:2px;--knob-arc:2px;--knob-arc-gap:1px;--knob-shadow:0 2px 4px rgba(0,0,0,.5);}
+.ctl.km .lab,.ctl.km .val{font-size:9px;}
+.ctl.km .val{min-height:10px;}
+
+.slider{display:flex;flex-direction:column;gap:4px;width:100%;}
+.slider .head{display:flex;justify-content:space-between;font-size:10px;}
+.slider .head .lab{color:var(--dim);text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.slider .head .val{color:var(--ink);}
+/* Slider track: filled up to the thumb (sliders.js publishes --pos; the thumb measures 16px) over the track face */
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;
+  background:linear-gradient(var(--track-fill),var(--track-fill)) 0 0 / calc(var(--pos,0) * (100% - 16px) + 8px) 100% no-repeat,var(--track-face);outline:none;width:100%;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.04);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--thumb-face);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,black);cursor:pointer;
+  box-shadow:0 2px 5px rgba(0,0,0,.55), 0 0 9px color-mix(in srgb,var(--accent) 40%,transparent), inset 0 1px 1px rgba(255,255,255,.45);}
+input[type=range]:active::-webkit-slider-thumb{
+  filter:brightness(1.12);
+  box-shadow:0 1px 3px rgba(0,0,0,.6), 0 0 14px color-mix(in srgb,var(--accent) 70%,transparent), inset 0 1px 1px rgba(255,255,255,.5);}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:1px solid color-mix(in srgb,var(--accent) 30%,black);border-radius:50%;
+  background:var(--thumb-face);cursor:pointer;
+  box-shadow:0 2px 5px rgba(0,0,0,.55), 0 0 9px color-mix(in srgb,var(--accent) 40%,transparent), inset 0 1px 1px rgba(255,255,255,.45);}
+/* Vertical fader (envelopes, as on the Juno/Jupiter): the same <input range>
+   from sliders.js stood upright with writing-mode (Chrome 124+: bottom = minimum
+   with direction:rtl). Track filled from the bottom up to the cap (--pos) and a
+   rectangular fader cap with its index line. */
+.slider.fader{width:34px;align-items:center;gap:3px;}
+.slider.fader .lab,.slider.fader .val{font-size:10px;text-align:center;white-space:nowrap;}
+.slider.fader .lab{color:var(--dim);text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.slider.fader .val{color:var(--ink);min-height:12px;}
+.slider.fader input[type=range]{writing-mode:vertical-lr;direction:rtl;width:6px;height:96px;margin:0 0 4px;
+  background:linear-gradient(var(--track-fill),var(--track-fill)) 0 100% / 100% calc(var(--pos,0) * (100% - 12px) + 6px) no-repeat,var(--track-face);}
+.slider.fader input[type=range]::-webkit-slider-thumb{width:24px;height:12px;border-radius:3px;
+  background:linear-gradient(transparent 5px,var(--accent) 5px 6px,transparent 6px),var(--btn-face-hi);
+  border:1px solid var(--edge-hi);box-shadow:0 2px 3px rgba(0,0,0,.55);}
+.slider.fader input[type=range]:active::-webkit-slider-thumb{filter:brightness(1.15);box-shadow:0 1px 2px rgba(0,0,0,.6),0 0 8px color-mix(in srgb,var(--accent) 50%,transparent);}
+
+.seg{display:flex;border:1px solid var(--edge);border-radius:var(--r-ctl);overflow:hidden;   /* control radius, not a pill: its buttons are narrow (flex:1, no air) and a pill would eat the text */
+  background:var(--well);box-shadow:0 2px 4px rgba(0,0,0,.35);}
+.seg button{flex:1;background:var(--btn-face);border:none;color:var(--dim);
+  padding:5px 0;font-size:11px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(0,0,0,.4);
+  transition:background .1s,color .1s,box-shadow .1s;}
+.seg button + button{border-left:1px solid var(--line);}
+.seg button:hover{color:var(--ink);background:var(--btn-face-hi);}
+.seg button.active{background:var(--seg-on2);color:var(--ink-on-accent2);font-weight:600;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.35), inset 0 -1px 1px rgba(255,255,255,.3);
+  text-shadow:0 1px 1px rgba(255,255,255,.25);}
+.seg.waves button{font-size:9px;padding:5px 1px;}
+.panel:not(.osc) .seg button.active{background:var(--seg-on);color:var(--ink-on-accent);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.35), inset 0 -1px 1px rgba(255,255,255,.3);}
+/* Rotary selector (ui/rotary.js): the .seg loses its box and its buttons
+   become the positions screen-printed around a central knob (the
+   JS sets each button's left/top and creates the knob). No value arc: a
+   selector points, it doesn't «fill»; it carries a tick in every theme. */
+.seg.rot{display:block;position:relative;width:104px;height:80px;border:none;border-radius:0;background:none;box-shadow:none;overflow:visible;}
+.seg.rot button,.seg.rot button + button,.panel:not(.osc) .seg.rot button{position:absolute;transform:translate(-50%,-50%);flex:none;
+  padding:1px 2px;border:none;background:none;box-shadow:none;font-size:9px;line-height:1;color:var(--dim);white-space:nowrap;}
+.seg.rot button:hover{color:var(--ink);background:none;}
+.seg.rot button.active,.panel:not(.osc) .seg.rot button.active{background:none;box-shadow:none;text-shadow:none;font-weight:700;color:var(--accent);}
+.panel.osc .seg.rot button.active{color:var(--accent2);}
+.seg.rot button svg{display:block;width:13px;height:10px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
+.seg.rot .knob{position:absolute;left:30px;top:20px;--knob-arc:0px;--knob-line:9px;--knob-line-top:6px;--knob-dot:0px;}
+.ctl.rotc{width:auto;gap:0;}
+/* up to six positions print nothing under the knob (the arc ends above its base): the box ends WITH the knob and the
+   caption sits 4 px under it, exactly as under any other knob */
+.seg.rot.short{height:64px;margin-bottom:4px;}
+/* a row that mixes selectors and plain knobs (the oscillators): everything hangs from the top and the plain knobs drop the
+   20 px the selector spends on its positions, so all the knobs — and their captions — share a line */
+.hrow.rotrow{align-items:flex-start;}
+.hrow.rotrow > .ctl:not(.rotc){margin-top:20px;width:51px;}   /* 51 + 2 + 51 + 2 = a selector and its gap: Stack lands right under Octave */
+.ctl.rotc .rcap{font-size:9px;color:var(--dim);min-height:11px;margin-top:2px;}
+/* FM4 algorithm graph (ui/fm4Graph.js): carriers in the module's accent, modulators dimmed */
+.fm4g{margin-top:4px;line-height:0;}
+.fm4g svg{display:block;overflow:visible;}
+.fm4g rect{fill:var(--well);stroke:var(--dim);stroke-width:1;}
+.fm4g .car rect{stroke:var(--accent2);}
+.fm4g text{fill:var(--ink);font-size:8px;text-anchor:middle;dominant-baseline:central;}
+.fm4g path{fill:none;stroke:var(--dim);stroke-width:1;}
+.fm4g path.o{stroke:var(--accent2);}
+.fm4g path.fb{stroke:var(--edge-hi);stroke-dasharray:2 2;}
+.fm4g path.fb.on{stroke:var(--accent2);stroke-dasharray:none;}
+/* The FM4 panel (2026-11-02, ui/fm4Panel.js): left, the algorithm (‹ n › and its name, the graph
+   large — a box selects its operator — Feedback and Key time); right, the four operators at a glance
+   (ratio or Hz, level, the envelope as it runs) and the selected one in detail (A D S R | Vel Key
+   Detune | Fixed). The four detail rows are always in the DOM (MIDI learn, undo, presets); one shows. */
+#fm4Panel{position:relative;}
+.f4{display:flex;gap:7px;align-items:flex-start;}   /* 7: the Source band is full to the pixel (the old FM4 was 407 px; this one 409) */
+.f4-alg{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:104px;flex:none;}
+.f4-algsel{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.f4-step button.num{width:auto;min-width:18px;border:none;background:none;box-shadow:none;color:var(--accent2);font-size:13px;font-weight:600;padding:0 2px;}
+.f4-step button.num:hover{color:var(--ink);}
+.f4-algname{font-size:9px;color:var(--dim);white-space:nowrap;text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.f4-graph{line-height:0;height:100px;display:flex;align-items:center;justify-content:center;}
+.f4-graph svg{display:block;overflow:visible;}
+.f4-graph rect{fill:var(--well);stroke:var(--dim);stroke-width:1;}
+.f4-graph .car rect{stroke:var(--accent2);}
+/* selected = filled and a thicker line, in ITS ROLE's color (accent = carrier, ink = modulator): the legend stays true */
+.f4-graph .sel rect{fill:color-mix(in srgb,var(--ink) 20%,var(--well));stroke:var(--ink);stroke-width:1.5;}
+.f4-graph .car.sel rect{fill:color-mix(in srgb,var(--accent2) 30%,var(--well));stroke:var(--accent2);}
+.f4-graph .op{cursor:pointer;}
+.f4-graph .op:hover rect{stroke:var(--ink);}
+.f4-graph text{fill:var(--ink);font-size:9px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.f4-graph path{fill:none;stroke:var(--dim);stroke-width:1;}
+.f4-graph path.o{stroke:var(--accent2);}
+.f4-graph path.fb{stroke:var(--edge-hi);stroke-dasharray:2 2;}
+.f4-graph path.fb.on{stroke:var(--accent2);stroke-dasharray:none;}
+.f4-glob{display:flex;gap:2px;}
+/* a small knob with its label and value below (the detail row and the two globals) */
+.ctl.f4sk{width:34px;gap:2px;}
+.f4-glob .ctl.f4sk{width:48px;}
+.ctl.f4sk .knob{width:24px;height:24px;flex:none;--knob-disc-inset:2px;--knob-edge-w:1px;--knob-ring-r:5px;--knob-dot:3px;--knob-dot-top:4px;}
+.ctl.f4sk .lab{font-size:9px;line-height:11px;white-space:nowrap;}
+.ctl.f4sk .val{font-size:9px;min-height:0;line-height:11px;white-space:nowrap;}
+.f4-right{display:flex;flex-direction:column;gap:6px;}
+.f4-ops{display:grid;grid-template-columns:20px 60px 60px 116px;column-gap:6px;row-gap:1px;align-items:center;}
+.f4-ops .ks .val{width:32px;}
+.f4-rat .f4-hz,.f4-rat.fixed > .ctl:first-child{display:none;}   /* Fixed: the row shows its Hz instead of its ratio */
+.f4-rat.fixed .f4-hz{display:flex;}
+.f4-box{width:18px;height:14px;box-sizing:border-box;padding:0;border:1px solid var(--dim);border-radius:2px;background:var(--well);
+  font-family:inherit;font-size:9px;font-weight:600;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.f4-box.car{border-color:var(--accent2);}
+.f4-box.sel{background:color-mix(in srgb,var(--ink) 20%,var(--well));border-color:var(--ink);border-width:1.5px;}
+.f4-box.car.sel{background:color-mix(in srgb,var(--accent2) 30%,var(--well));border-color:var(--accent2);}
+.f4-env{display:block;width:116px;height:22px;padding:0;border:none;border-radius:3px;background:var(--well);cursor:pointer;line-height:0;}
+.f4-env svg{display:block;width:116px;height:22px;}
+.f4-env.sel{outline:1.5px solid var(--ink);outline-offset:0;}
+.f4-env.car.sel{outline-color:var(--accent2);}
+/* the legend, in the module's title: the two box outlines of the graph and what each one is */
+.f4-leg{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:400;color:var(--dim);
+  text-transform:var(--lab-case);letter-spacing:var(--lab-space);cursor:help;}
+.f4-leg i{width:11px;height:8px;box-sizing:border-box;border:1px solid var(--dim);border-radius:2px;background:var(--well);}
+.f4-leg i.car{border-color:var(--accent2);}
+.f4-leg i.mod{margin-left:6px;}
+.f4-leg + .qmark{margin-left:8px;}
+.f4-env path.f{fill:color-mix(in srgb,var(--dim) 18%,transparent);stroke:none;}
+.f4-env path.l{fill:none;stroke:var(--dim);stroke-width:1.2;}
+.f4-env path.amp{stroke-dasharray:2 2;opacity:.75;}
+.f4-env.car path.f{fill:color-mix(in srgb,var(--accent2) 18%,transparent);}
+.f4-env.car path.l{stroke:var(--accent2);}
+.f4-env line{stroke:var(--edge);stroke-width:1;stroke-dasharray:2 2;}
+.f4-det{border-top:1px solid var(--edge);padding-top:5px;display:flex;flex-direction:column;gap:3px;}
+.f4-dethead{display:flex;gap:8px;align-items:baseline;}
+.f4-detop{font-size:10px;font-weight:600;color:var(--accent2);text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.f4-detrole{font-size:9px;color:var(--dim);}
+.f4-detrow{display:flex;align-items:flex-start;}
+.f4-detrow[hidden]{display:none;}
+.f4-sep{width:1px;align-self:stretch;background:var(--edge);margin:2px 2px;}
+.swc.f4-fix{flex-direction:column;gap:2px;width:34px;}
+.swc.f4-fix .seg.sw{margin:4px 0;}
+.swc.f4-fix .lab{font-size:9px;line-height:11px;}
+/* the algorithm picker: the eight graphs at once (the .seg of fm4Alg, in a popover) */
+.f4-pick{top:20px;left:0;padding:6px;}
+.seg.f4-algs{display:grid;grid-template-columns:repeat(4,76px);gap:5px;border:none;background:none;box-shadow:none;overflow:visible;}
+.seg.f4-algs button,.seg.f4-algs button + button{display:block;text-align:center;padding:3px 2px;white-space:nowrap;
+  border:1px solid var(--edge);border-radius:var(--r-ctl);background:var(--well);box-shadow:none;color:var(--ink);font-size:8.5px;font-weight:600;}
+.seg.f4-algs button::after{content:attr(data-name);margin-left:3px;color:var(--dim);font-weight:400;}   /* the name: not in the text, so the display reads «3 · 2·3·4→1» */
+.seg.f4-algs button.active{background:var(--well);color:var(--accent2);border-color:var(--accent2);text-shadow:none;
+  box-shadow:0 0 8px color-mix(in srgb,var(--accent2) 35%,transparent);}
+.seg.f4-algs button:hover{border-color:var(--edge-hi);}
+.seg.f4-algs svg{display:block;margin:0 auto;width:60px;height:48px;pointer-events:none;}
+.seg.f4-algs .fm4g{display:block;margin:0 0 1px;}
+/* Switch with LED: the 2-3 option .seg as a list of LEDs with their
+   label (the hardware's Poly/Mono). Click on a label = pick it. */
+.seg.tog{display:flex;flex-direction:column;gap:4px;border:none;border-radius:0;background:none;box-shadow:none;overflow:visible;}
+.seg.tog button,.seg.tog button + button,.panel:not(.osc) .seg.tog button{flex:none;display:flex;align-items:center;gap:6px;padding:1px 0;
+  border:none;background:none;box-shadow:none;font-size:10px;color:var(--dim);text-align:left;white-space:nowrap;}
+.seg.tog button::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:var(--knob);border:1px solid var(--line);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.6);}
+.seg.tog button:hover{color:var(--ink);background:none;}
+.seg.tog button.active,.panel:not(.osc) .seg.tog button.active{background:none;box-shadow:none;text-shadow:none;font-weight:400;color:var(--ink);}
+.seg.tog button.active::before{background:var(--accent);box-shadow:0 0 5px var(--accent);}
+.panel.osc .seg.tog button.active::before{background:var(--accent2);box-shadow:0 0 5px var(--accent2);}
+.togc .fieldlab{margin-bottom:3px;}
+/* Toggle switch (on / off): a 2-button .seg (Off · On, in that order) drawn as a pill with a round
+   thumb. The buttons stay, so bindSeg, CONTROLS, MIDI learn and the presets don't notice: both
+   cover the whole switch and the INACTIVE one is on top, so a click always toggles. Off: the thumb
+   on the left, dimmed; on: on the right over the theme's accent (accent2 in the oscillator-colored
+   modules, like their LEDs). .swc = the switch with its label beside it (the label lights up with it) */
+.seg.sw{position:relative;display:block;width:28px;height:16px;flex:none;box-sizing:border-box;border:1px solid var(--edge);border-radius:999px;
+  background:var(--well);box-shadow:inset 0 1px 3px rgba(0,0,0,.55);overflow:visible;transition:background .15s,border-color .15s,box-shadow .15s;}
+.seg.sw::after{content:"";position:absolute;top:1px;left:1px;width:12px;height:12px;border-radius:50%;
+  background:var(--dim);box-shadow:0 1px 3px rgba(0,0,0,.5);transition:transform .15s ease,background .15s;pointer-events:none;}
+.seg.sw:has(button:last-child.active){background:var(--accent);border-color:var(--accent);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3),0 0 8px color-mix(in srgb,var(--accent) 35%,transparent);}
+.panel.osc .seg.sw:has(button:last-child.active){background:var(--accent2);border-color:var(--accent2);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3),0 0 8px color-mix(in srgb,var(--accent2) 35%,transparent);}
+.seg.sw:has(button:last-child.active)::after{transform:translateX(12px);background:var(--ink);}
+.seg.sw button,.seg.sw button + button,.panel:not(.osc) .seg.sw button{position:absolute;inset:0;opacity:0;margin:0;padding:0;border:0;
+  border-radius:999px;cursor:pointer;box-shadow:none;}
+.seg.sw button.active{pointer-events:none;}
+.swc{display:flex;align-items:center;gap:7px;}
+.swc .lab{font-size:10px;color:var(--dim);text-transform:var(--lab-case);letter-spacing:var(--lab-space);transition:color .15s;}
+.swc:has(.seg.sw button:last-child.active) .lab{color:var(--ink);}
+/* Arpeggiator / Sequencer: a 3 × 2 grid (Mode · switches · Direction / Division · Gate · Octaves)
+   beside the phrase editor; Steps sits with the phrase selectors (it is the phrase's length) */
+.as-grid{display:grid;grid-template-columns:auto auto auto;column-gap:10px;row-gap:12px;align-items:center;justify-items:center;align-self:flex-start;}
+.as-sws{display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:0 6px;}
+#seqLenCtl{margin-left:auto;flex:none;}
+.stepper{display:flex;align-items:center;gap:6px;}
+.stepper button{width:22px;height:22px;border-radius:5px;border:1px solid transparent;color:var(--ink);cursor:pointer;font-size:14px;line-height:1;
+  background:var(--btn-face) padding-box,var(--btn-bevel) border-box;
+  box-shadow:var(--btn-shadow);}
+.stepper button:hover{color:var(--accent);}
+.stepper button:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
+.stepper .num{min-width:14px;text-align:center;font-size:13px;}
+.fieldlab{font-size:10px;color:var(--dim);text-transform:var(--lab-case);letter-spacing:var(--lab-space);margin-bottom:4px;}
+/* Table banks (LFOs, FM4 operators): the label goes ONCE per column
+   (.th) and once per row (.rn), like a mixer. Each row of the LFO bank
+   is a .lfo-row with display:contents (its cells belong to the grid, but the
+   row still exists for the LED and the dimming). */
+.tbl{display:grid;gap:3px 8px;align-items:center;}
+.th{font-size:9px;color:var(--dim);text-transform:var(--lab-case);letter-spacing:var(--lab-space);}
+.rn{font-size:10px;color:var(--ink);display:flex;align-items:center;white-space:nowrap;}
+.lfo-bank{grid-template-columns:auto 40px auto auto auto;}
+.lfo-bank select,.lfo-foot select,.fx-lfo select{font-size:9px;line-height:1.2;padding:2px 3px;letter-spacing:.3px;}   /* at the scale of the shape buttons */
+.fx-lfo{align-items:center;gap:8px;}                    /* Dist · Flanger: its LFO's row (speed, shape, sync), like a row of the LFO bank */
+.seg.fx-type button{padding:3px 0;font-size:10px;}      /* Dist · Flanger: the type, lighter than a full-size segment */
+.lfo-row{display:contents;}
+/* Steps (Roadmap 7.0 · 2.3): one row per lane; canvas of FIXED width (32 steps) */
+.ps-grid{grid-template-columns:12px minmax(288px,1fr) auto auto auto auto auto;gap:2px 8px;}   /* 288: the Player needed the room (9 px per step with 32) */
+.ps-row{display:contents;}
+.ps-canvas{width:100%;height:52px;display:block;cursor:crosshair;touch-action:none;}
+.ps-grid select{font-size:9px;line-height:1.2;padding:2px 3px;}
+.ps-grid .stepper .num{min-width:16px;}
+.ps-head{gap:8px;align-items:center;margin-bottom:6px;}
+.ps-head select{font-size:10px;padding:2px 4px;}
+.ps-head .note{margin:0;}
+.lfoShape,.noshape{background:var(--well);border:1px solid var(--edge);border-radius:4px;color:var(--accent2);font-size:9px;
+  padding:2px 0;text-align:center;letter-spacing:.5px;line-height:1.2;font-family:inherit;}
+.lfoShape{cursor:pointer;}
+.lfoShape:hover{border-color:var(--accent2);}
+.noshape{color:var(--dim);border-style:dashed;}
+/* Label case (2026-11-02): every label AND option text on the panel follows --lab-case — Carbon shows
+   them as written («Capitalized»), Classic in UPPERCASE —: option buttons (segs, rotaries, LED and round
+   switches), row names, LFO shapes, the buttons and badges of a module, the meter's «Lim», the touch
+   selector. Names (presets, parts, phrases) and messages stay as they are. */
+.panel .seg button,.panel .rn,.lfoShape,.noshape,.panel .btn,.panel .badge,.panel .chk,#mtLed,#kbTouch button{
+  text-transform:var(--lab-case);}
+.lfo-foot,.mx-foot,.dly-foot{gap:14px;margin-top:8px;align-items:center;}
+.lfo-foot .seg.tog{gap:2px;}
+.note{font-size:9px;color:var(--dim);margin:2px 0 10px;}
+
+.panel h2{display:flex;align-items:center;height:16px;}   /* LED · title · «?» · «room» tag. A fixed height: a title with a button in it (Sync, Bow, Lock) used to sit 2 px lower than its neighbours */
+/* ---- ONE GRID PER BAND (2026-11-12): the knobs of neighbouring modules share their lines ----
+   A rotary selector spends 20 px on the positions printed over its knob, so a row that has one starts its plain
+   knobs 20 px down (.rotrow, or — bottom-aligned rows — the selector's own 18 px foot, which is the value line it
+   lacks). Source and Voice: knob tops at 20 and 114 in every module (the oscillators' rows set it: 94 px of Wave +
+   20). Mod·FX and the Room: 0 and 100 (the second row carries the selectors). Cutoff, the one big knob, grows UP
+   from the common caption line. */
+#bandSource .g,#bandVoice .g{padding-top:20px;row-gap:14px;}
+#bandSource .vcol{gap:20px;}                                   /* Unison: Voices (a full selector) over Detune */
+.hrow:not(.rotrow) > .ctl.rotc:has(> .seg.rot.short){margin-bottom:18px;}
+#bandVoice .hrow.narrow{margin-top:14px;}                      /* Filter, second row */
+[data-slot="cinta"] .vcol,.vcol:has([data-knob="chAmt"]){gap:20px;}   /* Chorus, like the Tape: one knob per line of the neighbours */
+.ch-mode{margin-top:10px;align-self:center;}                   /* Chorus: its mode, under the column */
+.rev-side{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 6px 4px;}   /* Reverb: Type over Freeze, a column at the end of the second row */
+#freezeBtn{padding:4px 9px;font-size:14px;line-height:1;}
+.rec-row2{margin-top:20px;}                                    /* Recycler: second row of knobs, on the neighbours' line */
+.rec-foot{gap:5px;margin-top:8px;align-items:center;}
+.rec-foot select{min-width:0;padding:2px 4px;font-size:10px;}
+.ks-col{display:flex;flex-direction:column;gap:8px;justify-content:center;align-self:stretch;margin-left:10px;padding-bottom:18px;}   /* Delay: Fdbk and Sat, small, beside the first row */
+
+/* The glass of every visualizer sits SUNK in the panel: the top lip shades it, the bottom lip catches the light */
+#adsrCanvas,#seqCanvas,#wsCanvas,#weCanvas,.readout,.vizrow canvas,.mt-bars{box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.055);
+  border-color:color-mix(in srgb,black 35%,var(--edge));}
+#adsrCanvas{display:block;width:250px;height:52px;background:var(--screen);border:1px solid var(--edge);border-radius:var(--r-ctl);margin-bottom:6px;}
+#seqCanvas,#wsCanvas{display:block;width:100%;flex:1;min-height:0;background:var(--screen);border:1px solid var(--edge);border-radius:var(--r-ctl);
+  touch-action:none;cursor:crosshair;}
+.seqlay{align-items:stretch;gap:14px;flex:1;min-height:0;}
+.seqcanvas{flex:none;width:340px;align-items:stretch;}
+.seq-sel{gap:6px;flex:none;}
+#seqPatSel{flex:1;min-width:0;width:auto;}
+/* the phrase's disk and bin are icons in the module's title (ui/seqControls.js); the disk's «save as»
+   popover hangs from the module's top right corner, under them */
+#arpSeq{position:relative;}
+#phrasePop{top:28px;left:auto;right:10px;}
+.h2tog.ico{display:inline-flex;align-items:center;padding:1px 4px;}
+.h2tog.ico svg{display:block;width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.h2tog[aria-disabled="true"],.h2tog[aria-disabled="true"]:hover{opacity:.35;cursor:default;color:var(--dim);border-color:var(--edge);}   /* nothing to do: still hoverable, so its tooltip says why */
+#phraseName{width:170px;background:var(--well);border:1px solid var(--edge);color:var(--ink);border-radius:var(--r-ctl);
+  padding:5px 8px;font-family:inherit;font-size:12px;line-height:16px;}
+#phraseName:focus{border-color:var(--accent);outline:none;}
+.h2tog + .h2tog{margin-left:6px;}
+#seqNotesSel{flex:none;width:116px;}   /* notes by degree (5.2) */
+#mxRows{display:flex;flex-direction:column;gap:4px;}
+
+/* Output: the instrument's display (ui/display.js) + the master's oscilloscope and spectrum (ui/scope.js) */
+#salida{min-width:420px;}
+/* Two lines, like a synth's LCD: on top the parameter and, to its right, what the option means
+   (or why it does nothing: .off); below, large, the value. What doesn't fit shrinks the font and, if
+   it still doesn't, scrolls back and forth (.scroll; ui/display.js computes --dx and --t). */
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:3px;padding:5px 12px;min-height:46px;background:var(--screen);border:1px solid var(--edge);border-radius:var(--r-ctl);}
+.readout .who{max-width:220px;font-size:10px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.readout .side{min-width:0;font-size:10px;color:var(--dim);text-align:right;white-space:nowrap;overflow:hidden;}
+.readout .side.off{color:var(--accent2);}
+.readout .v{grid-column:1 / -1;min-width:0;overflow:hidden;text-align:right;font:600 24px/1 Consolas,"Cascadia Mono",ui-monospace,monospace;color:var(--accent);white-space:nowrap;
+  text-shadow:0 0 10px color-mix(in srgb,var(--accent) 40%,transparent);}
+.readout .v > span,.readout .side > span{display:inline-block;}
+.readout .scroll{text-align:left;}
+.readout .scroll > span{animation:lcdScroll var(--t,6s) ease-in-out infinite alternate;}
+@keyframes lcdScroll{0%,12%{transform:translateX(0);}88%,100%{transform:translateX(var(--dx,0));}}
+.vizrow{display:flex;gap:8px;margin-top:8px;flex:1;min-height:0;}
+.vizrow canvas{flex:1;min-width:0;height:100%;display:block;background:var(--screen);border:1px solid var(--edge);border-radius:var(--r-ctl);}
+/* Output meter (ui/meter.js): two peak LED ladders (−48..0 dBFS in --mt-segs segments of 2 dB,
+   cut out by a mask; the zones, fixed in the background: yellow from −12 dBFS, the top segment
+   red) that a semi-transparent cover hides from the top in whole segments, the held peak (one
+   segment that stays lit, in the color of its zone), the limiter's reduction (violet, from the
+   top) and a dB scale. Transform only: no layout */
+.meter{flex:none;width:72px;display:flex;flex-direction:column;gap:4px;--mt-segs:24;--mt-seg:calc(100% / var(--mt-segs));--mt-gap:1.5px;}
+.mt-bars{flex:1;min-height:0;display:flex;gap:3px;padding:5px 4px;background:var(--screen);border:1px solid var(--edge);border-radius:var(--r-ctl);}
+.mt-ch,.mt-gr{position:relative;overflow:hidden;
+  -webkit-mask:repeating-linear-gradient(to top,var(--line) 0 calc(var(--mt-seg) - var(--mt-gap)),transparent 0 var(--mt-seg));
+  mask:repeating-linear-gradient(to top,var(--line) 0 calc(var(--mt-seg) - var(--mt-gap)),transparent 0 var(--mt-seg));}
+.mt-ch{flex:1;background:linear-gradient(to top,var(--accent) 0 75%,var(--star) 75% calc(100% - var(--mt-seg)),var(--hot) 0);}
+/* a LED's dome: lighter down the middle, darker at the sides (under the cover, so only the lit ones shine) */
+.mt-ch::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 45%,rgba(0,0,0,.28));}
+.mt-ch i{position:absolute;inset:0;background:color-mix(in srgb,var(--screen) 82%,transparent);transform-origin:top;transform:scaleY(1);}
+.mt-ch b{position:absolute;inset:0;--c:var(--accent);background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 70%,white) 0 var(--mt-seg),transparent 0);transform:translateY(100%);}
+.mt-ch b[data-z="warn"]{--c:var(--star);}
+.mt-ch b[data-z="hot"]{--c:var(--hot);}
+.mt-gr{flex:none;width:6px;background:color-mix(in srgb,var(--accent2) 16%,transparent);}
+.mt-gr i{position:absolute;inset:0;background:var(--accent2);transform-origin:top;transform:scaleY(0);}
+/* the scale: dBFS of the peak ladders, each number centered on its level */
+.mt-scale{position:relative;flex:none;width:11px;font:600 7px/1 Consolas,"Cascadia Mono",ui-monospace,monospace;color:var(--dim);}
+.mt-scale span{position:absolute;right:0;bottom:var(--at);transform:translateY(50%);}
+#scope,#spectrum{cursor:pointer;}
+.mt-foot{display:flex;align-items:center;justify-content:space-between;gap:2px;font:600 10px/1 Consolas,"Cascadia Mono",ui-monospace,monospace;
+  color:var(--dim);font-variant-numeric:tabular-nums;}
+#mtLed{padding:2px 4px;border:1px solid var(--edge);border-radius:4px;background:none;color:var(--dim);font:inherit;cursor:pointer;}
+#mtLed.on{color:var(--hot);border-color:var(--hot);box-shadow:0 0 6px color-mix(in srgb,var(--hot) 50%,transparent);}
+
+/* Keyboard: part of the instrument, scales with it */
+/* a module like the others: one band — the performance section on the left, the keys sunk in the rest */
+#kbWrap{flex:1;min-height:0;}
+#keyboard{flex:1;min-width:0;min-height:0;margin:8px 8px 8px 0;background:linear-gradient(180deg,var(--line),var(--screen));border:1px solid var(--edge);
+  border-radius:var(--r-panel);padding:8px;box-shadow:inset 0 2px 10px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05);border-color:color-mix(in srgb,black 35%,var(--edge));}
+#keyboard{display:flex;flex-direction:column;}
+#kbKeys{position:relative;flex:1;min-height:0;display:flex;touch-action:none;}   /* a finger on the keys plays, it doesn't scroll or zoom */
+/* Key zones (ui/zones.js): over the keys, one lane per part that has a zone — a bar from its lowest key to its
+   highest, aligned with them. The lanes take their height from the keys: the module does not grow (fixed panel).
+   Odd parts in the accent, even ones in the second accent; the part the rack edits, filled stronger. An end that
+   goes on beyond the keys on screen is dashed; a zone wholly outside them is a stub at that edge */
+#kbZones{flex:none;display:flex;flex-direction:column;gap:2px;margin-bottom:5px;touch-action:none;user-select:none;}
+#kbZones[hidden],.zlane[hidden]{display:none;}
+.zlane{position:relative;height:13px;border-radius:3px;background:color-mix(in srgb,var(--ink) 6%,transparent);--zc:var(--accent);}
+.zlane.alt{--zc:var(--accent2);}
+.zbar{position:absolute;top:0;bottom:0;box-sizing:border-box;display:flex;align-items:stretch;min-width:18px;border:1px solid var(--zc);border-radius:3px;
+  background:color-mix(in srgb,var(--zc) 22%,transparent);color:var(--ink);font-size:9px;line-height:11px;cursor:grab;transition:background .15s;}
+.zlane.cur .zbar{background:color-mix(in srgb,var(--zc) 45%,transparent);}
+.zlane.drag .zbar{cursor:grabbing;background:color-mix(in srgb,var(--zc) 60%,transparent);}
+.zbar .zt{flex:1;min-width:0;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;}
+.zbar .zh{flex:none;width:7px;background:var(--zc);opacity:.8;cursor:ew-resize;}
+.zbar .zh:hover{opacity:1;}
+.zbar.more-l{border-left-style:dashed;border-top-left-radius:0;border-bottom-left-radius:0;}
+.zbar.more-r{border-right-style:dashed;border-top-right-radius:0;border-bottom-right-radius:0;}
+.zbar.more-l .zh.l,.zbar.more-r .zh.r{opacity:.35;}
+.zbar.out{width:30px;border-style:dashed;cursor:default;color:var(--dim);}
+.zbar.out .zh{display:none;}
+#kbKeys::before{ /* red felt behind the keys */
+  content:'';position:absolute;left:0;right:0;top:0;height:4px;z-index:4;pointer-events:none;
+  background:linear-gradient(180deg,var(--felt),color-mix(in srgb,var(--felt) 60%,black));}
+.wkey{position:relative;flex:1;margin:0 1px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding-bottom:5px;
+  border:1px solid var(--key-w-edge);border-top:none;border-radius:0 0 4px 4px;
+  background:var(--key-w-face);
+  box-shadow:inset -2px 0 3px rgba(0,0,0,.10), inset 0 -3px 4px rgba(0,0,0,.14);
+  transition:transform .05s, filter .05s;}
+.wkey:hover{filter:brightness(.95);}
+.wkey.on{transform:translateY(2px);
+  background:var(--key-w-on);
+  box-shadow:inset 0 4px 8px rgba(0,0,0,.28), 0 0 14px color-mix(in srgb,var(--accent) calc(var(--vel,1) * 35%),transparent);}
+.bkey{position:absolute;top:0;height:62%;z-index:3;cursor:pointer;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;
+  border:1px solid var(--key-b-edge);border-top:none;border-radius:0 0 4px 4px;
+  background:var(--key-b-face);
+  box-shadow:inset 2px 0 3px rgba(255,255,255,.07), inset -2px 0 4px rgba(0,0,0,.65), 2px 3px 6px rgba(0,0,0,.55);
+  transition:transform .05s, filter .05s;}
+.bkey:hover{filter:brightness(1.25);}
+.bkey.on{transform:translateY(2px);
+  background:var(--key-b-on);
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.5), 0 0 14px color-mix(in srgb,var(--accent2) calc(var(--vel,1) * 40%),transparent);}
+.klab{pointer-events:none;min-width:14px;padding:2px 3px;border-radius:3px;text-align:center;
+  font-size:9px;font-weight:600;line-height:1;}
+.wkey .klab{color:var(--key-w-ink);background:rgba(255,255,255,.55);border:1px solid color-mix(in srgb,var(--key-w-edge) 69%,white);}
+.bkey .klab{color:var(--key-b-ink);background:rgba(0,0,0,.35);border:1px solid color-mix(in srgb,var(--key-b) 83%,white);}
+.wkey.on .klab{color:var(--ink-on-accent);background:rgba(255,255,255,.4);border-color:color-mix(in srgb,var(--ink-on-accent) 35%,transparent);}
+.bkey.on .klab{color:var(--ink-on-accent2);background:rgba(255,255,255,.3);border-color:color-mix(in srgb,var(--ink-on-accent2) 35%,transparent);}
+.kname{pointer-events:none;font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--dim);}
+.wkey.on .kname{color:var(--ink-on-accent);}
+/* Beside the keys, the PERFORMANCE section of the keyboard module (the hardware's left cheek): a column —
+   the octave, four icon buttons (touch, Seq Rec, click, tap), the bend range — and the two touch strips */
+#kbSide{flex:none;display:flex;gap:12px;padding:8px 12px 8px 10px;}
+.kb-col{display:flex;flex-direction:column;align-items:center;justify-content:space-between;}
+#kbSide .stepper .num{min-width:50px;}
+.kb-ico{display:grid;grid-template-columns:repeat(2,32px);gap:6px;}
+/* an icon button: either a real .btn.hico (touch, tap) or a switch — the Off · On .seg.sw laid invisible over an
+   icon, so whatever binds the switch never notices; lit = the icon in the accent, with its halo */
+.kb-btn{position:relative;display:flex;width:32px;height:28px;}
+.kb-btn > .btn{width:100%;height:100%;justify-content:center;padding:0;border-radius:var(--r-ctl);}
+.kb-btn.swc{align-items:center;justify-content:center;gap:0;box-sizing:border-box;background:var(--btn-face) padding-box,var(--btn-bevel) border-box;border:1px solid transparent;
+  border-radius:var(--r-ctl);color:var(--dim);box-shadow:var(--btn-shadow);transition:color .15s,border-color .15s,box-shadow .15s;}
+.kb-btn.swc:hover{color:var(--ink);}
+.kb-btn.swc > svg{display:block;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+.kb-btn svg .f{fill:currentColor;stroke:none;}
+.kb-btn .seg.sw,.kb-btn .seg.sw:has(button:last-child.active){position:absolute;inset:0;width:auto;height:auto;border:none;background:none;box-shadow:none;animation:none;}
+.kb-btn .seg.sw::after{display:none;}
+.kb-btn.swc:has(button:last-child.active){color:var(--accent);border-color:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 35%,transparent);}
+/* Seq Rec (ui/seqControls.js): armed, the button takes the alarm color and breathes */
+#kbRec > svg .f{fill:var(--hot);}
+#kbRec:has(button:last-child.active){color:var(--hot);border-color:var(--hot);animation:recArmed 1.2s ease-in-out infinite;}
+@keyframes recArmed{50%{box-shadow:0 0 12px color-mix(in srgb,var(--hot) 70%,transparent);}}
+/* Click (ui/tempo.js): the icon flashes on every beat, more on the 1 — a visual metronome with the sound down */
+#kbClick.beat > svg{animation:clickBeat .18s ease-out;}
+#kbClick.bar > svg{animation:clickBar .24s ease-out;}
+@keyframes clickBeat{from{color:var(--ink);filter:drop-shadow(0 0 4px var(--accent));}}
+@keyframes clickBar{from{color:var(--hot);filter:drop-shadow(0 0 6px var(--hot));}}
+/* Touch: the button draws the velocity curve in use (soft bulges up, hard sags); the three-option .seg stays in the DOM, unseen */
+#kbTouch{display:none;}
+#touchBtn svg path{display:none;}
+#touchBtn svg .ax{display:block;opacity:.35;}
+#touchBtn[data-touch="soft"] .c-soft,#touchBtn[data-touch="linear"] .c-linear,#touchBtn[data-touch="hard"] .c-hard{display:block;stroke:var(--accent);}
+#bendRangeSel{display:none;}   /* the range's VALUE (bound like any select: preset, undo, MIDI); its face is the stepper */
+/* Touch strips (ui/keyboard.js): a glass strip sunk in the panel, a ladder of chevrons printed on it. The chevrons
+   light up from the rest point to where the finger is (--p, 0..1 from the bottom) and a line of light marks the
+   spot. Bend (the oscillators' color) rests at the center and springs back; Mod (the rack's) rests at the bottom and stays */
+.tstrips{display:flex;gap:8px;}
+.tstrip{position:relative;width:32px;height:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,black 35%,var(--edge));border-radius:var(--r-ctl);
+  background:var(--screen);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.055);cursor:ns-resize;touch-action:none;overflow:hidden;--c:var(--accent);}
+.tstrip.bend{--c:var(--accent2);}
+.tstrip svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
+.tstrip svg path{fill:none;stroke:var(--edge-hi);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .12s;}
+.tstrip svg path.on{stroke:var(--c);filter:drop-shadow(0 0 2px var(--c));}
+.tstrip::after{content:"";position:absolute;left:3px;right:3px;height:2px;border-radius:1px;bottom:calc(6px + var(--p,0) * (100% - 14px));
+  background:var(--c);box-shadow:0 0 6px var(--c),0 0 14px color-mix(in srgb,var(--c) 60%,transparent);opacity:.9;pointer-events:none;}
+.tstrip:hover{border-color:var(--edge-hi);}
+
+/* MIDI learn */
+#midiBar[hidden]{display:none;}  /* the display:flex below would win over the hidden attribute */
+#midiBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;max-width:96vw;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:11px;
+  background:var(--panel-face);border:1px solid var(--accent2);
+  border-radius:var(--r-panel);padding:9px 14px;box-shadow:var(--shadow-pop);}
+#midiBar .mm-hint{color:var(--ink);}
+#midiBar .mm-hint b{color:var(--accent2);letter-spacing:1px;}
+#midiBar label{display:flex;align-items:center;gap:4px;color:var(--dim);cursor:pointer;}
+#midiBar kbd{background:var(--well);border:1px solid var(--edge);border-radius:3px;padding:1px 5px;font-size:10px;color:var(--ink);}
+#mmMsg{color:var(--accent);}
+.btn.on{border-color:var(--accent2);color:var(--accent2);box-shadow:0 0 8px color-mix(in srgb,var(--accent2) 35%,transparent);}
+body.midi-learn .mappable{position:relative;outline:1px dashed color-mix(in srgb,var(--accent2) 45%,transparent);outline-offset:2px;
+  border-radius:8px;cursor:copy;}
+body.midi-learn .mappable:hover{outline-color:var(--accent2);outline-style:solid;}
+body.midi-learn input[type=range]{pointer-events:none;}
+body.midi-learn [data-cc]::after{content:"CC" attr(data-cc);position:absolute;top:-7px;right:-4px;z-index:5;
+  background:var(--accent2);color:var(--ink-on-accent2);font-size:8px;font-weight:700;padding:1px 4px;border-radius:6px;
+  pointer-events:none;}
+.midi-wait{outline:2px solid var(--hot) !important;animation:mmPulse .8s infinite;}
+@keyframes mmPulse{50%{outline-color:transparent;}}
+.midi-hit{box-shadow:0 0 12px color-mix(in srgb,var(--accent2) 55%,transparent);border-radius:8px;}
+
+/* Self-test (?selftest=1) */
+#selftestPanel{position:fixed;top:12px;right:12px;width:360px;max-height:84vh;z-index:50;
+  display:flex;flex-direction:column;font-size:11px;
+  background:var(--panel-face);border:1px solid var(--edge);
+  border-radius:var(--r-panel);box-shadow:var(--shadow-pop);}
+#selftestPanel .st-head{display:flex;align-items:center;gap:8px;padding:8px 10px;
+  border-bottom:1px solid var(--edge);color:var(--accent);}
+#selftestPanel .st-head b{letter-spacing:1px;text-transform:uppercase;font-size:11px;}
+#selftestPanel .st-head button{margin-left:auto;background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;}
+#stSummary{color:var(--dim);}
+#stBody{overflow-y:auto;padding:6px 10px 10px;}
+.st-cat{margin:6px 0 2px;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;font-size:9px;}
+.st-row{display:flex;gap:6px;padding:2px 0;border-bottom:1px dashed color-mix(in srgb,var(--edge) 50%,transparent);}
+.st-row .st-name{flex:1;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.st-row .st-peak{color:var(--dim);min-width:64px;text-align:right;}
+.st-row.ok .st-mark{color:var(--accent);}
+.st-row.fail .st-mark,.st-row.fail .st-name{color:var(--hot);}
+.st-err{color:var(--hot);font-size:10px;padding:1px 0 3px 14px;}
+
+/* Wave Editor («user» table) */
+#weCanvas{width:100%;flex:1;min-height:0;min-width:150px;background:var(--screen);border:1px solid var(--edge);
+  border-radius:8px;margin-top:8px;cursor:crosshair;touch-action:none;display:block;}
+
+/* Per-module help: the text lives hidden (.help) and shows in the «?» tooltip */
+.panel .help{display:none;}
+/* Switch in a module's header (Osc A Sync): before the «?», which sticks to it */
+.h2tog{margin-left:auto;padding:1px 6px;border:1px solid var(--edge);border-radius:4px;background:none;color:var(--dim);
+  font-family:inherit;font-size:9px;font-weight:600;line-height:1.3;letter-spacing:.5px;text-transform:var(--lab-case);cursor:pointer;}
+.h2tog:hover{color:var(--ink);border-color:var(--edge-hi);}
+.h2tog.active{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);}
+.h2tog + .qmark{margin-left:6px;}
+.qmark{margin-left:auto;width:14px;height:14px;flex:none;border-radius:50%;
+  border:1px solid var(--edge);color:var(--dim);font-size:9px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;cursor:help;text-transform:none;}
+.qmark:hover{color:var(--accent);border-color:var(--accent);}
+#helpTip[hidden]{display:none;}
+
+/* Waveform icons (inline SVG with currentColor: immune to the theme) */
+.seg.waves button svg{display:block;margin:0 auto;width:17px;height:12px;
+  stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+
+/* Off (ui/deps.js): what does NOTHING with the current settings —
+   a whole section or a single control. Dimmed IN PLACE but touchable
+   (to prepare a setting before switching on what activates it, as on
+   hardware); the reason goes in data-off (tooltip and Output display). A switched-off
+   section dims everything but its title; what is inside something already off
+   isn't dimmed twice. */
+/* On ↔ off, softly (Sergio, 2026-10-27): a third of a second instead of a cut. Going off is a
+   transition declared in the off state (CSS reads the transition from the state it goes TO);
+   coming back is a one-shot animation on the transient .dep-on that deps.js adds for 400 ms,
+   so the controls' own hover transitions are never overridden while they are on. */
+.dep-off:not(.panel){opacity:.35;filter:saturate(.35);transition:opacity .35s ease,filter .35s ease;}
+.panel.dep-off > :not(h2){opacity:.35;filter:saturate(.35);transition:opacity .35s ease,filter .35s ease;}
+.panel.dep-off h2{opacity:.6;transition:opacity .35s ease;}
+@keyframes depOn{from{opacity:.35;filter:saturate(.35);}to{opacity:1;filter:none;}}
+@keyframes depOnH2{from{opacity:.6;}to{opacity:1;}}
+.dep-on:not(.panel){animation:depOn .35s ease both;}
+.panel.dep-on > :not(h2){animation:depOn .35s ease both;}
+.panel.dep-on h2{animation:depOnH2 .35s ease both;}
+.dep-off .dep-off,.panel.dep-off .dep-off{opacity:1;filter:none;}
+
+/* Activity LEDs (ui/activity.js): the section is DOING something.
+   In each section's h2; mini version in the rows of the LFO bank. */
+.led{width:7px;height:7px;border-radius:50%;background:var(--knob);border:1px solid var(--line);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.6);display:inline-block;margin-right:7px;flex:none;
+  transition:background .25s,box-shadow .25s;}
+.led.on{background:var(--accent);box-shadow:0 0 6px var(--accent),inset 0 1px 1px rgba(255,255,255,.25);}
+.panel.osc .led.on{background:var(--accent2);box-shadow:0 0 6px var(--accent2),inset 0 1px 1px rgba(255,255,255,.25);}
+.lfo-row .rn .led{width:5px;height:5px;margin-right:5px;}
+/* "Amount" knobs (act in PARAMS) at their inert value: indicator off, no halo */
+/* a knob at 0 («off») dims its tick, dot, arc and glow: the two colors are registered so they can FADE */
+@property --knob-ind{syntax:'<color>';inherits:true;initial-value:transparent;}   /* (every knob sets it: the initial value never shows) */
+@property --knob-glow{syntax:'<color>';inherits:true;initial-value:transparent;}
+.knob{transition:--knob-ind .3s ease,--knob-glow .3s ease;}
+.knob.off,.panel.osc .knob.off{--knob-ind:var(--edge-hi);--knob-glow:transparent;}
+
+/* Modulation matrix: rows [source ▾] → [destination ▾] × amount knob */
+/* the selectors measure their longest option (source «Expression (CC11)», destination «Bow pressure»), not the panel */
+.mx-row{display:grid;grid-template-columns:122px 12px 104px 62px 16px;align-items:center;gap:6px;}
+/* × frees the slot (ui/matrixControls.js): a bare glyph, red on hover; dimmed while the slot is free */
+.mx-clr{width:16px;height:16px;padding:0;border:0;background:none;box-shadow:none;color:var(--dim);font-size:14px;line-height:1;cursor:pointer;}
+.mx-clr:hover{color:var(--hot);}
+.mx-clr.free{opacity:.25;pointer-events:none;}
+.mx-row select{min-width:0;padding:4px 6px;font-size:11px;}
+.mx-arrow{color:var(--dim);font-size:11px;text-align:center;}
+
+/* Screen tabs (ui/screens.js): each one shows ITS fixed panel */
+#screenTabs{margin-left:4px;border-radius:var(--r-btn);}
+#screenTabs button.off{opacity:.38;cursor:default;}        /* a screen that has nothing to show right now (Pattern without Parts) */   /* the tabs are pills: they have air */
+#screenTabs button{flex:none;padding:6px 14px;font-size:11px;letter-spacing:var(--title-space);text-transform:var(--title-case);}
+
+/* Presets screen: the Library by sections, in columns (ui/libraryScreen.js) */
+#library{overflow-y:auto;}   /* the Library is the only thing that scrolls (vertically): the columns balance in height */
+#library .lib-bar{position:sticky;top:-8px;z-index:2;background:var(--panel-face);padding:6px 0;margin:-6px 0 4px;}
+#presetList{columns:220px;column-gap:16px;flex:none;}
+.pl-sec{break-inside:avoid;margin-bottom:12px;}
+.pl-sec.big{break-inside:auto;}   /* a 70-item section must not be a mile-long column */
+.pl-head{font-size:10px;color:var(--accent);text-transform:var(--title-case);letter-spacing:1px;margin:0 0 4px;
+  border-bottom:1px solid var(--edge);padding-bottom:3px;}
+.pl-item{display:flex;align-items:center;gap:6px;width:100%;background:none;border:1px solid transparent;color:var(--ink);
+  border-radius:5px;padding:2px 7px;font-size:12px;cursor:pointer;line-height:1.4;}
+.pl-item.drag{opacity:.4;}
+.pl-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pl-star{color:var(--edge-hi);font-size:12px;flex:none;cursor:pointer;}
+.pl-star:hover{color:var(--star);}
+.pl-star.on{color:var(--star);text-shadow:0 0 5px color-mix(in srgb,var(--star) 60%,transparent);}
+.pl-tag{font-size:9px;color:var(--accent2);border:1px solid var(--edge);border-radius:4px;padding:0 4px;flex:none;letter-spacing:.5px;}
+.pl-play{color:var(--accent2);cursor:pointer;flex:none;width:16px;text-align:center;font-size:11px;}
+.pl-play:hover{filter:brightness(1.35);}
+.pl-play.on{color:var(--hot);}
+.pl-tools{display:inline-flex;gap:2px;margin-left:auto;opacity:0;flex:none;}
+.pl-item:hover .pl-tools,.pl-head:hover .pl-tools{opacity:1;}
+.pl-btn{color:var(--dim);cursor:pointer;padding:0 4px;border-radius:4px;font-size:11px;line-height:1.3;}
+.pl-btn:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);}
+.pl-btn.del:hover{color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,transparent);}
+.pl-head{display:flex;align-items:center;gap:6px;}
+.pl-head .pl-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pl-head .pl-n{color:var(--dim);flex:none;}
+.pl-head .pl-tools{text-transform:none;letter-spacing:0;}
+.pl-sec.over{outline:1px dashed var(--accent);outline-offset:3px;border-radius:6px;}
+.pl-edit{width:100%;min-width:0;background:var(--well);border:1px solid var(--accent);color:var(--ink);border-radius:4px;padding:1px 5px;font-size:12px;}
+.lib-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.lib-bar .chk{margin-top:0;}
+#libSearch{background:var(--well);border:1px solid var(--edge);color:var(--ink);border-radius:var(--r-ctl);padding:5px 8px;font-size:12px;width:200px;}
+#libMsg{margin:0 0 0 auto;font-size:11px;}
+.pl-item:hover{border-color:var(--accent);color:var(--accent);}
+.pl-item.cur{background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:var(--accent);color:var(--accent);}
+/* what an item is: ● = factory preset modified in place (the header's dot; a click brings the factory values back),
+   old = copy of a previous bank, mine / imported out of their sections */
+.pl-dot{color:var(--accent2);cursor:pointer;flex:none;font-size:11px;line-height:1;text-shadow:0 0 5px color-mix(in srgb,var(--accent2) 60%,transparent);}
+.pl-dot:hover{filter:brightness(1.35);}
+.pl-tag.old{color:var(--dim);}
+/* drag and drop: the insertion line where the item will land; a section lit = it lands at its end */
+.pl-item.drop-before{box-shadow:0 -2px 0 0 var(--accent);}
+.pl-item.drop-after{box-shadow:0 2px 0 0 var(--accent);}
+.pl-sec.over .pl-head{background:color-mix(in srgb,var(--accent) 18%,transparent);border-radius:4px;}
+/* «Undo» after a deletion (no confirm dialogs) */
+.undo{color:var(--accent);cursor:pointer;text-decoration:underline;margin-left:6px;pointer-events:auto;}
+
+
+/* WELCOME WINDOW (ui/splash.js): a modal window centered over the
+   instrument, which shows behind it dimmed (darkened and desaturated). On top, the
+   small effect screen at double pixels (pixelated); below, ENTER and the footer.
+   It scales with the instrument (inline zoom from splash.js). Brand colors,
+   not theme colors: --sp-* tokens just below (and the canvas palettes). */
+:root{
+  --sp-dim:rgba(4,7,9,.6); --sp-card-top:#0f1b1d; --sp-card-bot:#091113; --sp-edge:rgba(63,214,190,.3); --sp-edge2:rgba(255,255,255,.06);
+  --sp-shadow:rgba(0,0,0,.7); --sp-halo:rgba(63,198,242,.12); --sp-ink:#cdeee6; --sp-soft:#7aa39a; --sp-meta:#8fd9c8; --sp-white:#fff;
+  --sp-green:#39d4a3; --sp-cyan:#3fc6f2; --sp-violet:#a78bfa; --sp-glow:rgba(63,198,242,.4);
+  --sp-btn-top:rgba(6,24,26,.96); --sp-btn-bot:rgba(2,10,12,.98); --sp-btn-top-on:rgba(12,52,56,.96); --sp-btn-bot-on:rgba(4,22,26,.98);
+  --sp-btn-ink:#d6fff6; --sp-btn-glow:rgba(63,214,242,.75); --sp-sweep:rgba(255,255,255,.2); --sp-well:rgba(0,0,0,.28);
+  /* canvas palettes (splash.js interpolates them to 256 colors): cyclic plasma and the name's copper */
+  --sp-plasma:#02090a,#041d1c,#08383a,#0d5752,#127a6c,#18a08a,#127a6c,#0d4f57,#132a4a,#08202a;
+  --sp-copper:#0e3b52,#3fc6f2,#e8fbff,#3fc6f2,#2a6f9e,#7d63d8,#d9ccff,#a78bfa,#3b2a78,#0e3b52;}
+#splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--sp-dim);
+  backdrop-filter:saturate(.45) brightness(.82);transition:opacity .4s ease;}
+#splash.out{opacity:0;pointer-events:none;}
+#splash[hidden]{display:none;}   /* closed: the display:grid above would override the browser's [hidden] */
+/* A QUESTION (ui/confirm.js): same dimming as the welcome, a plain card in the theme's colors */
+#confirm{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;background:var(--sp-dim);backdrop-filter:saturate(.45) brightness(.82);}
+#confirm[hidden]{display:none;}
+.cf-card{width:400px;box-sizing:border-box;padding:16px 18px 14px;background:var(--panel);border:1px solid var(--edge);border-radius:var(--r-panel);
+  box-shadow:var(--shadow-pop);animation:spIn .2s ease both;}
+.cf-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.cf-text{font-size:12px;line-height:1.5;color:var(--dim);white-space:pre-line;}
+.cf-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+.cf-btns .btn:focus-visible{outline:none;border-color:var(--accent);color:var(--accent);}
+#aboutBtn{cursor:pointer;}   /* the header title opens «About» */
+.sp-card{width:336px;overflow:hidden;border:1px solid var(--sp-edge);border-radius:10px;
+  background:linear-gradient(180deg,var(--sp-card-top),var(--sp-card-bot));
+  box-shadow:inset 0 0 0 1px var(--sp-edge2),0 24px 60px var(--sp-shadow),0 0 48px var(--sp-halo);
+  animation:spIn .45s cubic-bezier(.2,.8,.2,1) both;transition:transform .4s ease;}
+#splash.out .sp-card{transform:scale(.96);}
+#splashFx{display:block;width:336px;height:132px;image-rendering:pixelated;border-bottom:1px solid var(--sp-edge);}
+.sp-body{display:flex;flex-direction:column;align-items:center;gap:13px;padding:14px 24px 16px;}
+.sp-sub{font:600 10px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.32em;text-transform:uppercase;color:var(--sp-meta);}
+.sp-btn{filter:drop-shadow(0 0 10px var(--sp-glow));}
+#spEnter{--cut:11px;position:relative;width:196px;height:44px;padding:0;border:0;cursor:pointer;
+  background:linear-gradient(90deg,var(--sp-green),var(--sp-cyan),var(--sp-violet),var(--sp-cyan),var(--sp-green));background-size:300% 100%;
+  animation:spFlow 5s linear infinite;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  transition:transform .12s;}
+#spEnter span{position:absolute;inset:1.5px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:linear-gradient(180deg,var(--sp-btn-top),var(--sp-btn-bot));
+  clip-path:polygon(calc(var(--cut) - 1px) 0,100% 0,100% calc(100% - var(--cut) + 1px),calc(100% - var(--cut) + 1px) 100%,0 100%,0 calc(var(--cut) - 1px));
+  font:700 13px/1 system-ui,sans-serif;letter-spacing:.55em;text-indent:.55em;color:var(--sp-btn-ink);
+  text-shadow:0 0 8px var(--sp-btn-glow);transition:background .2s,color .2s;}
+#spEnter span::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;
+  background:linear-gradient(100deg,transparent,var(--sp-sweep),transparent);animation:spSweep 2.8s ease-in-out infinite;}
+#spEnter:hover span,#spEnter:focus-visible span{background:linear-gradient(180deg,var(--sp-btn-top-on),var(--sp-btn-bot-on));color:var(--sp-white);}
+#spEnter:active{transform:scale(.97);}
+#spEnter:focus{outline:none;}
+/* The question of the session (ui/session.js): what was left unsaved, and the way out under the big
+   button — CONTINUE is the button (and Enter, and Escape); starting from Init takes a deliberate click */
+.sp-session{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;box-sizing:border-box;padding:9px 10px;
+  border:1px solid var(--sp-edge);border-radius:6px;background:var(--sp-well);text-align:center;
+  font:500 11px/1.35 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--sp-ink);overflow-wrap:anywhere;}
+.sp-session[hidden],.sp-fresh[hidden]{display:none;}
+.sp-session b{font-weight:600;font-size:10px;line-height:1;letter-spacing:.28em;text-indent:.28em;text-transform:uppercase;color:var(--sp-meta);}
+.sp-session .sp-when{font-size:10px;color:var(--sp-soft);}
+.sp-fresh{margin-top:-5px;padding:3px 6px;border:0;background:none;cursor:pointer;
+  font:500 11px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.06em;color:var(--sp-soft);
+  text-decoration:underline;text-underline-offset:3px;}
+.sp-fresh:hover,.sp-fresh:focus-visible{color:var(--sp-white);outline:none;}
+.sp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid var(--sp-edge2);
+  font:500 10px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.04em;color:var(--sp-soft);}
+.sp-foot b{color:var(--sp-ink);font-weight:600;}
+.sp-foot a{display:inline-flex;align-items:center;gap:5px;color:var(--sp-meta);text-decoration:none;}
+.sp-gh{display:block;width:12px;height:12px;flex:none;margin-top:-1px;}   /* 12 px next to 11 px text: half a pixel up to center it */
+.sp-links{display:flex;align-items:center;gap:6px;}   /* centered by boxes: the icon doesn't push the text line */
+.sp-foot a:hover{color:var(--sp-white);text-decoration:underline;}
+@keyframes spIn{from{opacity:0;transform:translateY(8px) scale(.97);}to{opacity:1;transform:none;}}
+@keyframes spFlow{to{background-position:300% 0;}}
+@keyframes spSweep{0%{left:-60%;}60%,100%{left:120%;}}
+
+/* =====================================================================
+   LAYOUT «AS HARDWARE» (branch layout, 2026-11-27): one place per thing.
+   TOP: two rows — the header and, under it, the parts' handles — and at
+   their right the output's visualization, as tall as both and there on
+   every screen. DESIGN holds everything a preset owns and scrolls (four
+   bands). SEQUENCING is the scene: the mixer, tall, and the scene's band.
+   ===================================================================== */
+#top{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:46px 46px;gap:8px;position:relative;z-index:6;}
+#top > header{grid-column:1;grid-row:1;gap:14px;min-width:0;}
+#partsRow,#viz{background:var(--panel-face) padding-box,var(--panel-bevel) border-box;border:1px solid transparent;border-radius:var(--r-panel);box-shadow:var(--shadow-panel);}
+#partsRow{grid-column:1;grid-row:2;min-width:0;display:flex;align-items:center;gap:12px;padding:0 12px;}
+#viz{grid-column:2;grid-row:1 / span 2;min-width:0;display:flex;padding:7px 8px;}
+#viz .vizrow{margin-top:0;flex:1;min-width:0;gap:6px;}
+#viz .meter{width:64px;--mt-gap:1px;}
+.brand{flex-direction:column;align-items:flex-start;gap:3px;}   /* the name and, right under it at the left, the version */
+h1{font-weight:400;} h1 strong{font-weight:700;}   /* 700, not 800: the UI font has no ExtraBold and the face the browser picks instead is smaller */
+#hdrVer{font-size:9px;line-height:1;color:var(--dim);letter-spacing:.5px;}
+
+/* The display IS the preset picker: an LCD in the header. Idle, the preset; while a control is touched, the
+   control and its value (ui/display.js); a click opens the picker as before. */
+#presetPick{width:300px;min-width:190px;height:36px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:2px;
+  padding:4px 10px;background:var(--screen);border-color:color-mix(in srgb,black 35%,var(--edge));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.055);}
+#presetPick.on{border-color:var(--accent);}
+#presetPick .who{max-width:170px;font-size:9px;line-height:1;color:var(--dim);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#presetPick .side{min-width:0;font-size:9px;line-height:1;color:var(--dim);text-align:right;white-space:nowrap;overflow:hidden;}
+#presetPick .side.off{color:var(--accent2);}
+#presetPick .v{grid-column:1 / -1;min-width:0;overflow:hidden;text-align:left;font:600 15px/1 Consolas,"Cascadia Mono",ui-monospace,monospace;color:var(--accent);white-space:nowrap;
+  text-shadow:0 0 8px color-mix(in srgb,var(--accent) 40%,transparent);}
+#presetPick .v > span,#presetPick .side > span{display:inline-block;}
+#presetPick .scroll > span{animation:lcdScroll var(--t,6s) ease-in-out infinite alternate;}
+
+/* The parts' handles: number and name; the × shows under the pointer. Past 16 parts, numbers only. */
+#partsBar{flex:1;min-width:0;}
+#partSel{flex:0 1 auto;min-width:0;display:flex;}
+#partSel[hidden]{display:none;}
+#partSel button{flex:1 1 130px;min-width:0;max-width:150px;display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:11px;position:relative;overflow:hidden;}
+#partSel button b{flex:none;font-weight:700;}
+#partSel button .hn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;}
+#partSel button .pdel{flex:none;width:12px;font-style:normal;font-size:12px;line-height:1;text-align:center;opacity:0;transition:opacity .15s ease;}
+#partSel button:hover .pdel{opacity:.65;}
+#partSel button .pdel:hover{opacity:1;color:var(--hot);}
+#partSel.many button{justify-content:center;gap:0;padding:5px 2px;}
+#partSel.many .hn{display:none;}
+#partSel.many .pdel{position:absolute;top:1px;right:1px;width:9px;font-size:9px;}
+#partAdd{flex:none;padding:4px 11px;font-size:14px;line-height:1;}
+#partAdd[aria-disabled="true"]{opacity:.35;cursor:default;}
+body:not(.parts) #partAdd,body.parts #partsHint{display:none;}
+#partsHint{white-space:nowrap;}
+
+/* Design scrolls: its four bands are taller than the body */
+.screen[data-screen-body="design"]{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;}
+
+/* PART MIXER as a mixing desk: one tall strip per part — the name written down its side, the knobs in a column
+   (sends on top, Level at the bottom, where a fader's hand rests), K · M at the foot. Every knob of every part in
+   sight at once. The strips share the width; past 16 parts they go dense. The Room's strip, last, at the right. */
+#mixer{min-width:0;}
+#mixer .mix{flex:1;min-height:0;gap:6px;align-items:stretch;}
+#mixer .strip{flex:1 1 0;min-width:0;max-width:112px;flex-direction:row;gap:4px;padding:6px 5px 6px 3px;}
+#mixer .strip .pname{flex:none;width:20px;padding:6px 0;writing-mode:vertical-rl;text-align:left;line-height:18px;}
+#mixer .strip .scol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;}
+#mixer .strip .row.tight{flex:1;min-height:0;width:100%;flex-direction:column;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:2px;}
+#mixer .strip .row.tight .ctl{flex:none;min-width:0;width:100%;gap:2px;overflow:hidden;}
+#mixer .strip .ctl .lab,#mixer .strip .ctl .val{white-space:nowrap;}
+#mixer .strip .sbtn{flex:none;display:flex;gap:3px;justify-content:center;}
+#mixer .strip .mute{padding:2px 6px;}
+#mixer .strip.room{flex:0 0 104px;max-width:none;margin-left:auto;}
+#mixer .keysel{flex:none;width:100%;flex-direction:column;gap:3px;margin-top:0;}
+#mixer .keysel .seg{flex:none;width:100%;flex-direction:column;}
+#mixer .mix.dense{gap:3px;}
+#mixer .mix.dense .strip:not(.room){gap:1px;padding:5px 2px 5px 1px;}
+#mixer .mix.dense .strip:not(.room) .pname{width:15px;font-size:10px;line-height:13px;}
+#mixer .mix.dense .strip:not(.room) .knob{width:28px;height:28px;}
+#mixer .mix.dense .strip:not(.room) .ctl .lab,#mixer .mix.dense .strip:not(.room) .ctl .val{font-size:8px;letter-spacing:0;}
+#mixer .mix.dense .strip:not(.room) .sbtn{flex-direction:column;gap:2px;}
+#mixer .mix.dense .strip:not(.room) .mute{padding:1px 4px;font-size:8px;}
+/* the header at 1492 px (the visualization took 400): tighter air between its groups */
+#presetPick::after{content:none;}
+#top > header{gap:10px;}
+#top #presetBar{gap:10px;}
+#top #screenTabs{margin-left:0;}
+#top #screenTabs button{padding:6px 10px;}
+#presetPick{width:270px;}
+#partSel button{width:130px;flex:0 1 130px;}
+#partSel.many button{width:40px;flex:0 1 40px;}
+body:not(.parts) #partsBar{flex:none;}
+#top{grid-template-columns:minmax(0,1fr) 360px;}
+#top #presetNav{flex:none;}
+#presetPick{width:250px;}
+
+/* A COLOUR PER PART: the hue comes from the part's place (--ph, set by the UI); --pc is that colour. On <body> it is
+   the part the rack edits, so everything that belongs to «this part» wears it: the handles, the strips' names, the key zones and every «Part N» label. Quiet on purpose: the modules carry no mark. */
+body.parts,#partSel button,#mixer .strip:not(.room),.zlane{--pc:hsl(var(--ph,190) var(--part-s) var(--part-l));}
+#partSel button{box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--pc) 55%,transparent);}
+#partSel button b{color:var(--pc);}
+#partSel button.active{background:color-mix(in srgb,var(--pc) 16%,var(--well));border-color:var(--pc);color:var(--ink);}
+#mixer .strip:not(.room) .pname,#mixer .strip.cur:not(.room) .pname{color:var(--pc);}
+#mixer .strip.cur:not(.room){border-color:var(--pc);box-shadow:none;}
+.zlane,.zlane.alt{--zc:var(--pc);}
+body.parts #playerWho,body.parts #arrPartWho,body.parts .pat-top .pat-who{color:var(--pc);}
+/* Design, band 3: the Room's modules stand apart from the part's */
+#bandModFx .panel[data-slot="delay"]{margin-left:22px;}
+/* Sequencing: the Player keeps one width; the Arrangement takes the rest (a row per part is coming) */
+#player{width:600px;}
+/* Steps: the lanes take the width the panel has (the drawing is the module) */
+#stepsPanel .ps-grid{display:grid;width:100%;grid-template-columns:12px minmax(288px,1fr) repeat(5,max-content);justify-content:stretch;}
+#playerMode{margin:0 26px;}   /* its words grow away from the knob (data-anchor="out"): room at both sides */
+/* THE SCENE'S ROOM (Sequencing): the Delay and the Reverb the mixer's sends go to (ui/partsControls.js · buildRoom) */
+#roomDelay,#roomReverb{width:232px;}
+#player{width:500px;}
+.rbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;}
+.rbody .row.tight{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:4px;}
+.rbody .ctl{flex:1 1 0;min-width:0;}
+.rbody .ctl .lab{white-space:nowrap;}
+.rbody .hrow{gap:8px;align-items:center;}
+.rbody .rsel{display:flex;align-items:center;gap:6px;}
+.rbody .rsel select{font-size:10px;padding:2px 4px;}
+.rbody .rcol{flex:2 1 0;display:flex;flex-direction:column;gap:6px;align-items:flex-end;padding-top:6px;}
+.rbody .btn{padding:3px 9px;font-size:10px;}
+#roomDelay.parts-off .rbody,#roomReverb.parts-off .rbody{display:none;}
+#mixer .strip .mute.solo.on{background:var(--star);border-color:var(--star);color:var(--ink-on-accent);}
