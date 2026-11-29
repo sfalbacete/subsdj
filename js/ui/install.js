@@ -1,4 +1,4 @@
-/* SubSDJ · «Install as an app»: a button of our own for what Chrome and Edge hide in the address bar.
+/* SUBSDJ · «Install as an app»: a button of our own for what Chrome and Edge hide in the address bar.
    When the browser finds the page installable (manifest.webmanifest) it fires `beforeinstallprompt`;
    holding on to that event is what lets a button of the page open the browser's own dialog later,
    with prompt() — it must come from a gesture, and each event serves once. So the buttons

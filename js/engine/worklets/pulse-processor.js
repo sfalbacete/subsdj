@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · pulse-processor (AudioWorklet)
+   SUBSDJ · pulse-processor (AudioWorklet)
    Band-limited oscillator (PolyBLEP). Types (processorOptions.type):
      sawtooth | square | sine | triangle | supersaw | wavetable | fm4 | string
    FM4: 4-operator FM synthesis à la DX7/TX81Z. An ALGORITHM is just a

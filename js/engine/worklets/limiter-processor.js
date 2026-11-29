@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · limiter-processor (AudioWorklet) — the Room's output limiter.
+   SUBSDJ · limiter-processor (AudioWorklet) — the Room's output limiter.
    Replaces the DynamicsCompressorNode (threshold −3 dB, ratio 20, attack 2 ms):
    it was not a real limiter — it let peaks through and, when pushed hard (four
    parts layered, +9 dB of input), it sounded like harsh saturation.

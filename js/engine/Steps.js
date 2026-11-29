@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Steps (Roadmap 7.0 · 2.3) — the timbre moving in STEPS.
+   SUBSDJ · Steps (Roadmap 7.0 · 2.3) — the timbre moving in STEPS.
    Four lanes; each one, a row of values −1..+1 (st{i}Pat, «0.5 -1 0
    …», up to 32) with its own division, smoothing, rotation and rotation drift.
    Lanes of different lengths only line up again after many steps

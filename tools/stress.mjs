@@ -1,4 +1,4 @@
-// SubSDJ · stress test: how the instrument holds up under extreme loads (CDP, no dependencies).
+// SUBSDJ · stress test: how the instrument holds up under extreme loads (CDP, no dependencies).
 // Usage:  node tools/stress.mjs [scene.json …]
 // Plays a few built-in extreme cases — and the scenes given (files exported with the Library's Export,
 // or a scene's JSON) — LIVE in headless Chrome and counts the audio thread's dropouts with
@@ -96,7 +96,7 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.se
 const ev = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.value;
 await send('Runtime.enable'); await send('Page.enable');
 
-console.log('SubSDJ stress · ' + RUNS + ' run(s) × ' + SECS + ' s per case · underruns = audio dropouts (0 = clean)\n');
+console.log('SUBSDJ stress · ' + RUNS + ' run(s) × ' + SECS + ' s per case · underruns = audio dropouts (0 = clean)\n');
 for (const c of CASES.filter(c => !process.env.ONLY || c.name.includes(process.env.ONLY))) {
   const rows = [];
   for (let r = 0; r < RUNS; r++) {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · what was saved up to 1.3.0, Spanish → English (1.4.0).
+   SUBSDJ · what was saved up to 1.3.0, Spanish → English (1.4.0).
    Presets, scenes, libraries and MIDI maps stored keys and
    values in Spanish ('placa', 'tocar', vocVida…), and the factory had
    Spanish names. From 1.4.0 on, everything that is written is in
@@ -168,9 +168,9 @@ export function migrateScene(j) {
 }
 
 // ---------- format version (7.4): what a file's «format» says before anything is read from it ----------
-// Everything SubSDJ writes carries 'subsdj-<kind>-v<N>'. The kinds this version reads and the
+// Everything SUBSDJ writes carries 'subsdj-<kind>-v<N>'. The kinds this version reads and the
 // highest N it understands; the Spanish v1 kinds are translated above. A file with a higher N
-// was written by a NEWER SubSDJ: it is refused whole (never half loaded, never sounding like
+// was written by a NEWER SUBSDJ: it is refused whole (never half loaded, never sounding like
 // something else) and the message says to update. An unknown kind is not a preset file at all.
 export const KNOWN_FORMATS = { library: 2, scene: 2, presets: 2, biblioteca: 1, escena: 1 };
 export function describeFormat(j) {
@@ -184,7 +184,7 @@ export function describeFormat(j) {
 export function unreadableReason(j) {
   const d = describeFormat(j);
   if (!d || d.known) return null;
-  return d.newer ? 'made by a newer SubSDJ (' + d.format + '): update the synth to read it' : 'not a SubSDJ preset, library or scene file (' + d.format + ')';
+  return d.newer ? 'made by a newer SUBSDJ (' + d.format + '): update the synth to read it' : 'not a SUBSDJ preset, library or scene file (' + d.format + ')';
 }
 
 // ---------- library: subsdj-biblioteca-v1 → subsdj-library-v2 ----------

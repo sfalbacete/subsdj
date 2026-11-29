@@ -1,4 +1,4 @@
-/* SubSDJ · skin: tokens for the canvases + theme selector.
+/* SUBSDJ · skin: tokens for the canvases + theme selector.
 
    TOKENS. The CSS is the ONLY source of color: here the variables of the
    token block (css/style.css) are only READ and served the way Canvas2D

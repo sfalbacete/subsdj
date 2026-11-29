@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · auxiliary nodes of the graph: noise and drift buffers, reverb
+   SUBSDJ · auxiliary nodes of the graph: noise and drift buffers, reverb
    IR, distortion curve and LFOs (used by AudioEngine.js and Room.js).
    ===================================================================== */
 import { mulberry32 } from './Harmony.js';

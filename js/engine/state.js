@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · the synthesizer's runtime state (engine space).
+   SUBSDJ · the synthesizer's runtime state (engine space).
    It is DERIVED from the single PARAMS table (params.js): there are no
    defaults of its own here, so engine and UI cannot diverge.
    ===================================================================== */

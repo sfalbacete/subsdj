@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Harmony — the scene's key: root + scale + progression.
+   SUBSDJ · Harmony — the scene's key: root + scale + progression.
    Everything the players emit goes through here: that is why the randomness
    sounds musical — the set of pitches is BOUNDED (scale) and so are each bar's
    «resting» notes (current chord); density, register and

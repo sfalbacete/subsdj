@@ -1,6 +1,6 @@
 {
-  "name": "SubSDJ",
-  "short_name": "SubSDJ",
+  "name": "SUBSDJ",
+  "short_name": "SUBSDJ",
   "description": "A synthesizer in your browser, built with the Web Audio API: subtractive, FM, wavetables, formants, resonators, effects, parts and generative music. Nothing to install.",
   "start_url": "./",
   "scope": "./",

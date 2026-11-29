@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · arpeggiator.
+   SUBSDJ · arpeggiator.
    When arpMode != 'off', the engine's noteOn/noteOff divert the
    notes here (hold/unhold). A 25 ms setInterval only WAKES the
    scheduler: fine timing comes from the 120 ms look-ahead on the

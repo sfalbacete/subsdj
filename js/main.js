@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · entry point. Serve over HTTP (ES modules + AudioWorklet).
+   SUBSDJ · entry point. Serve over HTTP (ES modules + AudioWorklet).
    ===================================================================== */
 import { engine } from './engine/AudioEngine.js';
 import { bindKnobs } from './ui/knobs.js';
@@ -100,7 +100,7 @@ audioReady
     if (!isStatus('powerInfo', 'on')) setStatus('powerInfo', 'wait', 'audio ready: press a key or a note to play');
   })
   .catch(err => {
-    console.error('SubSDJ: could not start the audio', err);
+    console.error('SUBSDJ: could not start the audio', err);
     setStatus('powerInfo', 'err', 'error starting the audio (see the console)');
   });
 
@@ -113,5 +113,5 @@ initSession(audioReady);
 if (new URLSearchParams(location.search).has('selftest')) {
   import('./selftest.js')
     .then(m => m.runSelfTest())
-    .catch(err => console.error('SubSDJ selftest:', err));
+    .catch(err => console.error('SUBSDJ selftest:', err));
 }

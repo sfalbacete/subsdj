@@ -1,4 +1,4 @@
-/* SubSDJ · «Steps» panel (Roadmap 7.0 · 2.3): four lanes of −1..+1 values
+/* SUBSDJ · «Steps» panel (Roadmap 7.0 · 2.3): four lanes of −1..+1 values
    that the matrix uses as sources («Steps i» and «Steps i · note»).
    Each lane: a canvas where the steps are DRAWN by dragging (the height is
    the value; near the center it snaps to 0), a length stepper (1..32), the

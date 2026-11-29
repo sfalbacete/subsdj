@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · the Pattern screen's editor (2026-11-12) — the loop of the
+   SUBSDJ · the Pattern screen's editor (2026-11-12) — the loop of the
    Pattern player (engine/Player.js: cfg.pat) of the part the rack edits,
    as a grid: time across (bars · beats · the Quantize grid), pitch down
    (one row per semitone, a strip of piano keys on the left). It is there

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · AudioEngine — the graph of ONE instrument: LFOs, voice management,
+   SUBSDJ · AudioEngine — the graph of ONE instrument: LFOs, voice management,
    inserts. Chain:
      voicesBus(auto-gain) -> amp(+tremolo LFO) -> distortion -> flanger
        -> chorus|ensemble -> level -> [dry + delay send + reverb send]
@@ -296,7 +296,7 @@ export class AudioEngine {
     if (S.dist > 0 || S.crushBits > 0 || S.crushRate > 0 || S.flAmt > 0) this._ensureFx(true);
     for (let i = 1; i <= MX_SLOTS; i++) this.fxRewire(i, new Set(), true);
     this._wheelVibSync();                // a wheel already up before init()
-    if (!this.offline) console.info('SubSDJ · note look-ahead', (this.mod.lookahead * 1000).toFixed(1), 'ms (baseLatency', ((ctx.baseLatency || 0) * 1000).toFixed(1), 'ms · outputLatency', ((ctx.outputLatency || 0) * 1000).toFixed(1), 'ms)');
+    if (!this.offline) console.info('SUBSDJ · note look-ahead', (this.mod.lookahead * 1000).toFixed(1), 'ms (baseLatency', ((ctx.baseLatency || 0) * 1000).toFixed(1), 'ms · outputLatency', ((ctx.outputLatency || 0) * 1000).toFixed(1), 'ms)');
 
     this.ready = true;
     this._chUpdate();                    // Parts: the channel's sends, for the space it is born in

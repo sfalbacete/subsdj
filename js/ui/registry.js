@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · control registry.
+   SUBSDJ · control registry.
    Every UI control registers in CONTROLS with {get, set, def} + `el` (its
    DOM node, for MIDI learn) and optionally `opts` (discrete values:
    midimap splits the controller's travel into N zones). On top of this are

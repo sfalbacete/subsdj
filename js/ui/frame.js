@@ -1,4 +1,4 @@
-/* SubSDJ · the instrument is a fixed-size OBJECT (FRAME_W × FRAME_H CSS px)
+/* SUBSDJ · the instrument is a fixed-size OBJECT (FRAME_W × FRAME_H CSS px)
    that is scaled as a whole to fit the window: zoom = min(width/W,
    height/H). Nothing reflows: every module is ALWAYS in the same place, as on
    a physical synth (you move closer or further away; it never rearranges). Below

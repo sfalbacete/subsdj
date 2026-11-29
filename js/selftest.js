@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · self-test (?selftest=1)
+   SUBSDJ · self-test (?selftest=1)
    Regression net with no external tools: renders every factory preset
    in an OfflineAudioContext (C3 at t=0, +G3 at t=0.5, releases both
    at t=1.0, tail = the preset's release) and checks:
@@ -1917,8 +1917,8 @@ export async function runSelfTest() {
     push({ name: 'bank sync: a 1.4 library follows the new bank, keeping what the user touched or starred', peak: 0, ok: !problems.length, problems });
   }
   {
-    // Format version (7.4): everything SubSDJ writes says 'subsdj-<kind>-v<N>'. A stored library a
-    // NEWER SubSDJ wrote (or junk) is never overwritten: it is kept aside under key.unreadable, reported
+    // Format version (7.4): everything SUBSDJ writes says 'subsdj-<kind>-v<N>'. A stored library a
+    // NEWER SUBSDJ wrote (or junk) is never overwritten: it is kept aside under key.unreadable, reported
     // (unreadable.reason), can be exported raw and discarded, and a fresh library is seeded; a second
     // load still reports it. Importing such a file throws and brings nothing in; a scene too. A file from
     // a newer version with settings this one does not know: the cleaner counts what it drops (the UI
@@ -1933,7 +1933,7 @@ export async function runSelfTest() {
       const L = new Library({ key: KEY, storage: store });
       const isNew = L.load();
       if (!isNew) problems.push('a newer library was taken as readable');
-      if (!L.unreadable || !/newer SubSDJ/.test(L.unreadable.reason)) problems.push('unreadable not reported: ' + JSON.stringify(L.unreadable));
+      if (!L.unreadable || !/newer SUBSDJ/.test(L.unreadable.reason)) problems.push('unreadable not reported: ' + JSON.stringify(L.unreadable));
       if (!(L.unreadableRaw() || '').includes('hyperdrive')) problems.push('the newer library was not kept aside as it was');
       if (!L.presets().find(p => p.name === 'Warm Pad')) problems.push('no fresh library seeded beside it');
       if ((store.getItem(KEY) || '').includes('hyperdrive')) problems.push('the newer library was overwritten');
@@ -1947,13 +1947,13 @@ export async function runSelfTest() {
       if (!L3.unreadable || !(L3.unreadableRaw() || '').includes('hello')) problems.push('junk in the key was not kept aside');
       // importing a newer file: refused whole; an unknown kind: refused; nothing comes in
       const n0 = L.items().length;
-      for (const [j, re] of [[newer, /newer SubSDJ/], [{ format: 'subsdj-fingerprints-v1', presets: { X: { cutoff: 1 } } }, /not a SubSDJ/], [{ format: 'subsdj-scene-v9', parts: [] }, /newer SubSDJ/]]) {
+      for (const [j, re] of [[newer, /newer SUBSDJ/], [{ format: 'subsdj-fingerprints-v1', presets: { X: { cutoff: 1 } } }, /not a SUBSDJ/], [{ format: 'subsdj-scene-v9', parts: [] }, /newer SUBSDJ/]]) {
         let msg = ''; try { L.importData(j); } catch (e) { msg = (e && e.message) || ''; }
         if (!re.test(msg)) problems.push('import of ' + j.format + ' not refused as expected: «' + msg + '»');
       }
       if (L.items().length !== n0) problems.push('a refused import added items');
       let sceneMsg = ''; try { applySceneJSON(null, { format: 'subsdj-scene-v9', parts: [] }); } catch (e) { sceneMsg = (e && e.message) || ''; }
-      if (!/newer SubSDJ/.test(sceneMsg)) problems.push('a newer scene is not refused with the right message: «' + sceneMsg + '»');
+      if (!/newer SUBSDJ/.test(sceneMsg)) problems.push('a newer scene is not refused with the right message: «' + sceneMsg + '»');
       // a v2 file with settings we do not know: counted by the cleaner, the preset comes in without them
       let dropped = 0;
       const clean = d => { const c = {}; for (const k in d) if (k in CONTROLS) c[k] = d[k]; dropped += Object.keys(d).length - Object.keys(c).length; return c; };
@@ -7511,7 +7511,7 @@ export async function runSelfTest() {
   const fails = results.length - ok;
   const secs = ((performance.now() - t0) / 1000).toFixed(1);
   summary.textContent = ok + '/' + results.length + ' ok · ' + secs + ' s';
-  document.title = (fails || dups.length ? '✗' : '✓') + ' SELFTEST ' + ok + '/' + results.length + ' · SubSDJ';
+  document.title = (fails || dups.length ? '✗' : '✓') + ' SELFTEST ' + ok + '/' + results.length + ' · SUBSDJ';
   console.table(results.map(r => ({ preset: r.name, ok: r.ok, peak: dB(r.peak), problems: r.problems.join(' · ') || '—' })));
   ping('done=1&ok=' + ok + '&total=' + results.length + '&dups=' + dups.length + '&secs=' + secs);
   return { ok, total: results.length, fails, dups, results };

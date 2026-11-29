@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · reson — bank of modal RESONATORS per voice (Roadmap 5.0 · block 5).
+   SUBSDJ · reson — bank of modal RESONATORS per voice (Roadmap 5.0 · block 5).
    What: six 2-pole resonators (biquad bandpass) tuned to the NOTE,
    f_i = f0·ratio_i, in parallel, between the Vocal and the filter (dry/wet).
    «Lite» modal synthesis: a vibrating body is its modes; each biquad is

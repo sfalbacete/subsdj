@@ -1,4 +1,4 @@
-/* SubSDJ · screens: Design / Sequencing / Pattern / Presets. Each tab is its own
+/* SUBSDJ · screens: Design / Sequencing / Pattern / Presets. Each tab is its own
    FIXED panel (<div class="screen" data-screen-body="…">): one is shown
    and the others hidden, with no reflow — every module has its place.
    SHARED modules (data-slot="delay"…): Output, Delay, Reverb and Tape

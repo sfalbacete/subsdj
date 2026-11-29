@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · wave sequence (wave sequencing, à la Korg Wavestation).
+   SUBSDJ · wave sequence (wave sequencing, à la Korg Wavestation).
    The table morph stops being a knob and becomes a PHRASE: steps
    of frames (0..7, '.' = hold) at a musical division, with a crossfade between
    steps. It generates no new spectrum — it arranges IN TIME the frames that

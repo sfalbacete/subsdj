@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · plate-processor (AudioWorklet) — algorithmic PLATE reverb.
+   SUBSDJ · plate-processor (AudioWorklet) — algorithmic PLATE reverb.
    Dattorro's topology («Effect Design Part 1», JAES 1997): the lineage of the
    Lexicon 224. Why it sounds better than a noise IR: the echo density
    GROWS over time (each allpass multiplies the reflections) and the tank

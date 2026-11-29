@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · the harmony FROM a pattern (2026-11-12) — given the loops of
+   SUBSDJ · the harmony FROM a pattern (2026-11-12) — given the loops of
    the Pattern players, guess what the Harmony module should say so that
    the generative players (Pulse, Chord, Melody, Root) play in the key of
    what you played: tonic, scale, progression and bars per chord.

@@ -1,4 +1,4 @@
-/* SubSDJ · wave, octave and stack selectors + segments (voice mode,
+/* SUBSDJ · wave, octave and stack selectors + segments (voice mode,
    filter envelope…) + wavetable selector. Defaults from PARAMS
    (the HTML marks no .active). A seg can look like a row of buttons, a
    rotary selector (.rot, ui/rotary.js) or a switch with LED (.tog):

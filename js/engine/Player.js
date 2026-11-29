@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Player — the «virtual fingers» of a part. It decides WHICH notes
+   SUBSDJ · Player — the «virtual fingers» of a part. It decides WHICH notes
    to play and WHEN; the engine is none the wiser: it only receives noteOn/noteOff with
    audio time (same path as the arpeggiator). Everything goes through the
    conductor's harmony (scale + current chord) and through the arrangement (does

@@ -1,4 +1,4 @@
-/* SubSDJ · the tempo on the keyboard bar (2026-11-08): the «Click» switch — a metronome
+/* SUBSDJ · the tempo on the keyboard bar (2026-11-08): the «Click» switch — a metronome
    (engine/Metronome.js) — and the «Tap» button (TapTempo). Both are of whoever PLAYS, not
    of the preset: nothing of them goes into presets, scenes or MIDI learn, and the click is
    not an undo step. The BPM the tap writes is a BPM like any other: it goes through the

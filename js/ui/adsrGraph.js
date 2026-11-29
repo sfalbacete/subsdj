@@ -1,4 +1,4 @@
-/* SubSDJ · ADSR envelope graph (amp + filter share A/D/S/R) */
+/* SUBSDJ · ADSR envelope graph (amp + filter share A/D/S/R) */
 import { part } from '../engine/parts.js';
 import { token, tint } from './theme.js';
 import { fitCanvas } from './frame.js';

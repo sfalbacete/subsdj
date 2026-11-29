@@ -1,4 +1,4 @@
-// SubSDJ · renders preset candidates to WAV, headless (CDP, no dependencies): the tool of the
+// SUBSDJ · renders preset candidates to WAV, headless (CDP, no dependencies): the tool of the
 // ear sessions — several variants of a sound, rendered the same way, listened A/B.
 // Usage:  node tools/render.mjs candidates.json outdir
 //   candidates.json = { "secs": 3.2, "notes": [{ "m": 60, "t": 0, "d": 0.5, "v": 1 }, …],

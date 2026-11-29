@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- SubSDJ · the icon: the Cinescapes knob (disc, arc and dot) on a charcoal plate.
+  <!-- SUBSDJ · the icon: the Cinescapes knob (disc, arc and dot) on a charcoal plate.
        THE source: the tab uses this file as it is, and tools/icons.mjs renders from it the PNGs the
        manifest lists (icon-192, icon-512 and the maskable one, for which it extends #bg to the whole
        square and shrinks the rest into the inner 80 %). Colors = the Cinescapes tokens, written out:

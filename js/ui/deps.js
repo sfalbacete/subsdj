@@ -1,4 +1,4 @@
-/* SubSDJ · dependencies: which part of the instrument DOES NOTHING with the
+/* SUBSDJ · dependencies: which part of the instrument DOES NOTHING with the
    current settings — and is switched off (dimmed IN PLACE).
    Each rule is [what, when]: WHAT is a section (by its h2 title:
    'sec:FM'), a registry control (by its key: 'fmRatio') or a CSS

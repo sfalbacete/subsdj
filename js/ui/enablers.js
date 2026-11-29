@@ -1,4 +1,4 @@
-/* SubSDJ · who turns it on. With the pointer on something DIMMED (ui/deps.js:
+/* SUBSDJ · who turns it on. With the pointer on something DIMMED (ui/deps.js:
    it does nothing with the current settings), a tooltip says at once why, and
    the control(s) that would turn it on PULSE — a breathing ring in the theme's
    accent — for as long as the pointer stays; several triggers, all of them. One

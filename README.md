@@ -4,7 +4,7 @@ A synthesizer for the browser, built on the Web Audio API. No install, no depend
 
 **▶ <https://sfalbacete.github.io/subsdj/>**
 
-![SubSDJ](img/subsdj.png)
+![SUBSDJ](img/subsdj.png)
 
 ## Play
 

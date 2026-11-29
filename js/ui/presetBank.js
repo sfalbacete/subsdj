@@ -1,4 +1,4 @@
-/* SubSDJ · preset bank on top of the LIBRARY (engine/library.js). Here
+/* SUBSDJ · preset bank on top of the LIBRARY (engine/library.js). Here
    lives the CURRENT preset (its id) and the path to load it; the header's
    quick picker is ui/presetPicker.js (search, categories) and the
    large view, ui/libraryScreen.js. Presets only: scenes live on the
@@ -23,7 +23,7 @@ export function undoable(el, text, fn) {
   el.appendChild(u);
 }
 // The library as exported (Export, and the copy before a Wipe): plus your sequencer phrases, an optional field
-// an older SubSDJ ignores (ui/phraseBank.js)
+// an older SUBSDJ ignores (ui/phraseBank.js)
 export function libraryExport() { const j = library.exportData(), ph = userPhrases(); if (ph.length) j.phrases = ph; return j; }
 export const cleanPreset = d => { const c = {}; for (const k in d) if (k in CONTROLS && !CONTROLS[k].virtual) c[k] = d[k]; return c; };   // drops unknown keys (and virtual ones: they are no preset key)
 export function presetBankReady() { return ready; }   // seeding the repo banks is asynchronous
@@ -185,7 +185,7 @@ export function initPresetBank() {
           : r.type === 'scene' ? (r.n ? 'Scene added to «Scenes».' : 'That scene was already there.')
           : (r.n ? 'Imported ' + r.n + ' presets (into «Imported»).' : 'The file had no new presets.'))
           + (np ? ' ' + np + (np > 1 ? ' sequencer phrases' : ' sequencer phrase') + ' too.' : '')
-          + (dropped ? ' ' + dropped + ' settings this version does not know were left out' + (data.app ? ' (file from SubSDJ ' + data.app + ')' : '') + '.' : ''));
+          + (dropped ? ' ' + dropped + ' settings this version does not know were left out' + (data.app ? ' (file from SUBSDJ ' + data.app + ')' : '') + '.' : ''));
       } catch (err) { msg('Could not import: ' + (err.message || err)); }
       impFile.value = '';
     });

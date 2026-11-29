@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · step sequencer with keyboard transposition.
+   SUBSDJ · step sequencer with keyboard transposition.
    When seqOn == 'on', the engine's noteOn/noteOff divert the notes here:
    the held key does NOT sound — it is the ROOT that transposes the phrase (seqPat,
    offsets in semitones, '.' = rest). The loop does not restart when the

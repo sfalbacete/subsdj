@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · generative scene UI: «Harmony» module (root, scale,
+   SUBSDJ · generative scene UI: «Harmony» module (root, scale,
    progression, list/functions mode, seed, ▶ Play), «Player» (the one of the
    part the rack is editing: mode + its knobs; its arrangement,
    Enters / Drift, is a row of the Arrangement module)

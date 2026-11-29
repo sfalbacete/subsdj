@@ -1,4 +1,4 @@
-/* SubSDJ · modulation rings: around a knob, the RANGE its value travels under the modulations,
+/* SUBSDJ · modulation rings: around a knob, the RANGE its value travels under the modulations,
    and the POINT where it is right now.
    The knob shows the base the hand sets; the ring, what the modulations do with it — the matrix
    slots aimed at it, the LFO bank's Level of that LFO and the filter env's Amount.

@@ -1,4 +1,4 @@
-/* SubSDJ · «Modulation matrix» panel: MX_SLOTS rows [source ▾] → [destination ▾] × knob.
+/* SUBSDJ · «Modulation matrix» panel: MX_SLOTS rows [source ▾] → [destination ▾] × knob.
    The rows are GENERATED here from MX_SOURCES/MX_DESTS (params.js, single table):
    the HTML only provides the #mxRows container. MIND the startup order: this
    creates the amount .knob elements, so in main.js it goes BEFORE bindKnobs().

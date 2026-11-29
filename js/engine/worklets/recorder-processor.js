@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · recorder-processor: captures its (stereo) input and sends the
+   SUBSDJ · recorder-processor: captures its (stereo) input and sends the
    blocks to the main thread while recording ('start' / 'stop' through the port).
    The node is unique and permanent: process always returns true.
    ===================================================================== */

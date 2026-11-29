@@ -1,4 +1,4 @@
-/* SubSDJ · oscilloscope (time domain) + spectrum analyzer of the
+/* SUBSDJ · oscilloscope (time domain) + spectrum analyzer of the
    master, on the «Output» screen (what is sounding: all parts). Canvases at
    physical resolution (devicePixelRatio × instrument zoom).
 

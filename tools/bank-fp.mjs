@@ -1,4 +1,4 @@
-// SubSDJ · renews the sound-fingerprint reference of the factory bank (7.2): subsdj-fingerprints.json.
+// SUBSDJ · renews the sound-fingerprint reference of the factory bank (7.2): subsdj-fingerprints.json.
 // Usage:  BANK_OUT=bank.json node tools/run-selftest.mjs "selftest=1&batch=factory"
 //         node tools/bank-fp.mjs bank.json [--all]
 // The factory batch renders every preset in its use and pings its spectral fingerprint (24 third-octave

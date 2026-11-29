@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Parts — several COMPLETE engines (AudioEngine) on the same
+   SUBSDJ · Parts — several COMPLETE engines (AudioEngine) on the same
    AudioContext, mixed by the scene's MIXER — the model of the multitimbral
    synths (Roland Studio Sets, Korg Combis, Yamaha Performances): what is the
    SOUND travels with the preset — voices, Arp/Seq/WaveSeq, Dist · Flanger,
@@ -40,7 +40,7 @@ export { SCENE_FORMAT };   // 'subsdj-scene-v2' (the v1 ones, in Spanish, are tr
 // How many parts a scene may have, and how many it is born with. The ceiling is the audio thread: Web Audio
 // renders a whole context on ONE thread, and every engine of it draws on one CPU budget (AudioEngine ·
 // VOICE_BUDGET) — its voices, the engine with no notes (one voice) and its Room (Room.cost: a long hall weighs
-// five). 16 parts with their own Rooms saturated the thread (render capacity 99.98 %, 2026-11-28): SubSDJ is an
+// five). 16 parts with their own Rooms saturated the thread (render capacity 99.98 %, 2026-11-28): SUBSDJ is an
 // instrument to design and improvise with, not a multitrack; 8 parts. (More would take another voice engine —
 // one worklet per part, as Windsor does — or a context per group of parts: see docs/PLAN.md.)
 export const MAX_PARTS = 8, DEF_PARTS = 4;
@@ -287,7 +287,7 @@ function migrateMix(j) {
 export function applySceneJSON(sc, j) {
   j = migrateScene(j);   // those up to 1.3.0, in Spanish
   if (j && j.format === SCENE_FORMAT) j = migrateMix(j);
-  if (!j || j.format !== SCENE_FORMAT) throw new Error(unreadableReason(j) || 'not a SubSDJ scene (' + SCENE_FORMAT + ')');
+  if (!j || j.format !== SCENE_FORMAT) throw new Error(unreadableReason(j) || 'not a SUBSDJ scene (' + SCENE_FORMAT + ')');
   if (typeof j.name === 'string' && j.name) sc.name = j.name;
   const s = j.room || {};
   for (const k of SCENE_ROOM) if (k in s) sc.room.set(k, s[k]);

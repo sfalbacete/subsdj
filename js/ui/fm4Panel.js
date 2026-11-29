@@ -1,4 +1,4 @@
-/* SubSDJ · the FM4 panel (2026-11-02). What it adds to the knobs (ui/knobs.js binds those):
+/* SUBSDJ · the FM4 panel (2026-11-02). What it adds to the knobs (ui/knobs.js binds those):
    - the algorithm: ‹ › step through the eight; the number opens a popover with all eight drawn
      (it IS the .seg of fm4Alg: MIDI, undo and the display see a normal selector); the graph,
      large, with the selected operator filled — clicking one of its boxes selects it;

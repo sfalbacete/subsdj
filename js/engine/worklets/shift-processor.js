@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · shift-processor (AudioWorklet) — GRANULAR pitch shifter for
+   SUBSDJ · shift-processor (AudioWorklet) — GRANULAR pitch shifter for
    the Room's shimmer (Roadmap 5.0 · block 3).
    The idea (Eno/Lanois 1983, Eventide H3000): inside the reverb's feedback,
    whatever re-enters goes up an octave on every pass → the tail

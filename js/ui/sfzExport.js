@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · SFZ exporter (🎹 SFZ button in the preset bar).
+   SUBSDJ · SFZ exporter (🎹 SFZ button in the preset bar).
    Freezes the CURRENT preset as a multisample instrument reusable in
    any sampler (Sforzando, Renoise, TAL-Sampler…): renders a
    grid of notes in OfflineAudioContext —the same real path as the
@@ -190,7 +190,7 @@ export async function makeSfzKit(state, name, opts = {}, onProgress = null) {
   }
   const rel = Math.min(8, Math.max(0.03, S.r || 0.3));
   const lines = [
-    '// SubSDJ · ' + name,
+    '// SUBSDJ · ' + name,
     '// Multisample of the preset (grid of ' + o.step + ' st, ' + layers.length + ' velocity layer(s)).',
     '// Reverb and delay are NOT baked in: add them in the DAW/tracker.',
     '// No loop points: notes sustain ~' + hold.toFixed(1) + ' s + release.',
@@ -289,7 +289,7 @@ export function initSfzExport() {
         (i, n) => say('SFZ: render ' + i + '/' + n + '…'));
       say('SFZ exported: ' + kit.samples.length + ' samples · load it in Sforzando/Renoise.');
     } catch (e) {
-      console.error('SubSDJ sfz:', e);
+      console.error('SUBSDJ sfz:', e);
       say('Error exporting SFZ (see the console).');
     } finally { btn.disabled = false; }
   });

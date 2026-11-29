@@ -1,4 +1,4 @@
-/* SubSDJ · quick preset picker (header). Replaces the <select>:
+/* SUBSDJ · quick preset picker (header). Replaces the <select>:
    with 300 presets in 16 sections, a long dropdown can't be browsed.
    The button shows the current preset; opening it, a panel with a search box
    (accent- and case-insensitive), the categories on the left (All,

@@ -1,4 +1,4 @@
-// SubSDJ · the PNG icons of the manifest, rendered from icons/icon.svg in headless Chrome (CDP, no dependencies).
+// SUBSDJ · the PNG icons of the manifest, rendered from icons/icon.svg in headless Chrome (CDP, no dependencies).
 // Usage:  node tools/icons.mjs
 // Run it again whenever icons/icon.svg changes: the tab reads the SVG itself, but an installed app
 // (manifest.webmanifest) wants PNGs — 192 and 512 px, and a «maskable» 512 that launchers crop to

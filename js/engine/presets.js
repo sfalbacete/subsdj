@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · the FACTORY BANK (1.5.0, docs/BANK.md): one consolidated bank,
+   SUBSDJ · the FACTORY BANK (1.5.0, docs/BANK.md): one consolidated bank,
    by use, with each preset's metadata next to its sound.
      name   unique, ≤ 32 chars, in the language of the classic banks
      tags   from TAGS (engine/bankCheck.js checks them): character, motion, use, style

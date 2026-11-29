@@ -1,4 +1,4 @@
-// SubSDJ · selftest in headless Chrome via CDP, no dependencies (only Node ≥ 22 and Chrome).
+// SUBSDJ · selftest in headless Chrome via CDP, no dependencies (only Node ≥ 22 and Chrome).
 // Usage:  node tools/run-selftest.mjs ["selftest=1&demos=DLY"] ["<extra JS expression to evaluate at the end>"]
 // Starts its own static server (8001; 8000 is usually the dev one) that also
 // collects the selftest pings (selftest.ping?done=1…), launches Chrome with a temporary profile,
@@ -103,7 +103,7 @@ const parts = res.map(r => {
   ok += +m[2]; total += +m[3]; if (m[1] !== '✓') allOk = false;
   return batchName(r) + ' ' + m[2] + '/' + m[3];
 });
-console.log('title:', (allOk ? '✓' : '✗') + ' SELFTEST ' + ok + '/' + total + ' · SubSDJ' + (res.length > 1 ? ' (' + parts.join(' · ') + ')' : ''));
+console.log('title:', (allOk ? '✓' : '✗') + ' SELFTEST ' + ok + '/' + total + ' · SUBSDJ' + (res.length > 1 ? ' (' + parts.join(' · ') + ')' : ''));
 for (const r of res) console.log('done:', JSON.stringify(r.done), 'in', r.secs.toFixed(1), 's', r.lastNote ? '· ' + r.lastNote : '');
 for (const r of res) for (const p of r.demos)
   console.log('demo:', p.demo || ('ERROR ' + p.demo_error), '| diff', p.diff, '| peaks', p.peakA, p.peakB, p.bad ? '| BAD' : '');

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Parts UI: «Parts» button and 1-N selector in the header +
+   SUBSDJ · Parts UI: «Parts» button and 1-N selector in the header +
    «Part Mixer» module. Switching the scene on creates 4 engines on the same
    context, each with its whole preset (engine/parts.js); the rack then
    edits the chosen part (syncControls dumps its state without cutting its

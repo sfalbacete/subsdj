@@ -1,4 +1,4 @@
-/* SubSDJ · sliders (range): the vertical faders of the two envelopes
+/* SUBSDJ · sliders (range): the vertical faders of the two envelopes
    (.slider.fader: the same <input> standing upright, via CSS). Config in PARAMS (single table);
    the HTML carries no min/max/step/value: they are set here. The `log` params (cutoff, A/D/R) use
    the slider as a 0..1 position, but CONTROLS get/set ALWAYS speak in

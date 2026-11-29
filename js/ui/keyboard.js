@@ -1,4 +1,4 @@
-/* SubSDJ · on-screen keyboard + PC keyboard (polyphonic) */
+/* SUBSDJ · on-screen keyboard + PC keyboard (polyphonic) */
 import { part, playOn, playOff, eachPart, forgetSounding, setPerf } from '../engine/parts.js';
 import { setStatus } from './status.js';
 import { bindSelect, CONTROLS } from './registry.js';

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · key zones over the keyboard (engine/parts.js: keyMode, zone).
+   SUBSDJ · key zones over the keyboard (engine/parts.js: keyMode, zone).
    With «Keys · Zones» (the Room column of the Part Mixer) each part plays
    the keys inside its zone. Here the zones are DRAWN and MOVED: one lane
    per part that has a zone, over the keys and aligned with them — a bar

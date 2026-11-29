@@ -1,4 +1,4 @@
-/* SubSDJ · Wave Editor: draws freehand the A/B frames of the «user»
+/* SUBSDJ · Wave Editor: draws freehand the A/B frames of the «user»
    table (it appears in the Oscillators' table selector; Morph = A→B).
    The RECIPE is stored (the points, localStorage) and wavetable.js turns it
    into a spectrum + band-limited mips. «Smooth» attenuates high harmonics IN THE

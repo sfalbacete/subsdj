@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · the SESSION: unsaved work survives closing the page.
+   SUBSDJ · the SESSION: unsaved work survives closing the page.
    Every EVERY_MS (and at once when the page is hidden or closed) the
    instrument is written to localStorage:
      · the rack — every control of the Design and Sequencing screens: the
@@ -236,7 +236,7 @@ export function initSession(audioReady) {
       say('Back where you left off: ' + what + '.');
       arm();
     } catch (err) {
-      console.error('SubSDJ: could not restore the session', err);
+      console.error('SUBSDJ: could not restore the session', err);
       say('Could not bring back the last session (' + ((err && err.message) || err) + '): it stays stored for the next visit.');
     }
   });

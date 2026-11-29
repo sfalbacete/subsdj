@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · undo, redo and compare (Roadmap 7.0 · 1.1 and 1.2).
+   SUBSDJ · undo, redo and compare (Roadmap 7.0 · 1.1 and 1.2).
    UNDO stores GESTURES, not loose changes: when you start touching a control
    (mouse, keyboard on it, a MIDI controller) a snapshot of the state is taken; when
    the gesture ends —release plus a QUIET_MS silence with no changes; on a selector,

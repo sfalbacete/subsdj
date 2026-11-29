@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · destroy-processor (AudioWorklet) — the part's Dist · Flanger insert.
+   SUBSDJ · destroy-processor (AudioWorklet) — the part's Dist · Flanger insert.
    One node per part, born on demand (AudioEngine._ensureFx). Chain:
      in ─┬─ Lows: LR4 low-pass at `keep` ──────────────────────────────────┐ (clean, delayed LAT)
          └─ LR4 high-pass ─┬─ Drive by type, ×2 oversampled ─┐               │

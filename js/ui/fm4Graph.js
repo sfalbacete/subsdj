@@ -1,4 +1,4 @@
-/* SubSDJ · FM4 algorithm graph, Yamaha style. The DX7 box diagram
+/* SUBSDJ · FM4 algorithm graph, Yamaha style. The DX7 box diagram
    is the common language of FM: the CARRIERS (what sounds) in the bottom
    row, above the output line; each MODULATOR above the operator it
    modulates, joined by its wire; the feedback, a loop over op 4. It reads at a

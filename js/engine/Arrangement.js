@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Arrangement — form at the scale of minutes (that is what ambient is:
+   SUBSDJ · Arrangement — form at the scale of minutes (that is what ambient is:
    slow change, long tails, sparse events). All deterministic with the
    scene's seed: same seed, same session.
    · ENERGY E(bar) ∈ [0,1]: the Energy knob is the center and Sway the

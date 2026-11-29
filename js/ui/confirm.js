@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · a small QUESTION over the instrument (dimmed behind it), for the
+   SUBSDJ · a small QUESTION over the instrument (dimmed behind it), for the
    few gestures that throw work away with no undo: turning Parts off, a new
    scene (ui/partsControls.js).
      askConfirm({ title, text, buttons: [{ id, label, title? }] }) → Promise

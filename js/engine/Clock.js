@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · shared clock (Roadmap 7.0 · 0.4) — one grid for everything that
+   SUBSDJ · shared clock (Roadmap 7.0 · 0.4) — one grid for everything that
    runs in tempo within an audio context: the conductor (Parts), and the
    arpeggiator and sequencer of each engine (and whatever comes: tempo LFO,
    Steps, swing).

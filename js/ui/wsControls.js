@@ -1,4 +1,4 @@
-/* SubSDJ · Wave Sequence panel (wave sequencing): segs + canvas step
+/* SUBSDJ · Wave Sequence panel (wave sequencing): segs + canvas step
    editor (edits the string param wsPat) + length stepper.
    The phrase is FRAMES of the table (0..7); '.' = hold the previous frame
    (that is how long steps are made: uneven rhythm). Adapted clone of the

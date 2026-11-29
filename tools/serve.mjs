@@ -1,4 +1,4 @@
-// SubSDJ · NO-CACHE static dev server (Cache-Control: no-store), no dependencies.
+// SUBSDJ · NO-CACHE static dev server (Cache-Control: no-store), no dependencies.
 // Usage:  node tools/serve.mjs [port]      (default 8000)  →  http://127.0.0.1:8000/
 // Why: `python -m http.server` sends no Cache-Control and the browser applies HEURISTIC caching to
 // ES modules (fresh for 10 % of the time elapsed since Last-Modified): after editing the engine
@@ -19,4 +19,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(p).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(PORT, '127.0.0.1', () => console.log('SubSDJ · http://127.0.0.1:' + PORT + '/  (no cache · Ctrl+C to stop)'));
+}).listen(PORT, '127.0.0.1', () => console.log('SUBSDJ · http://127.0.0.1:' + PORT + '/  (no cache · Ctrl+C to stop)'));

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · preset library (13b). ONE source of truth for all of
+   SUBSDJ · preset library (13b). ONE source of truth for all of
    the synth's presets and scenes: ordered sections that the user
    creates, renames, reorders and deletes, with items (preset or scene) that are
    moved, renamed, marked as favorites and deleted. It lives entirely in
@@ -72,7 +72,7 @@ export class Library {
   // the factory and the old user presets. A library from another bank revision is synced
   // with the code (syncBank). Returns whether it was new.
   // The repo files are seeded separately (seedRepoFiles: asynchronous).
-  // A stored library this version cannot read — written by a NEWER SubSDJ, or not a library at all —
+  // A stored library this version cannot read — written by a NEWER SUBSDJ, or not a library at all —
   // is never overwritten: it is moved aside (keyUnreadable) and reported (this.unreadable), the UI
   // offers to export or discard it, and a fresh library is seeded (7.4: reject without destroying).
   load({ user, seed = true } = {}) {
@@ -85,7 +85,7 @@ export class Library {
       if (s && s !== 'null') { try { this.storage.setItem(this.keyUnreadable, s); this.storage.removeItem(this.key); } catch (e) { /* no persistence */ } }
     }
     const kept = raw(this.keyUnreadable);
-    this.unreadable = kept ? { reason: unreadableReason(read(this.keyUnreadable)) || 'not a readable SubSDJ library', size: kept.length } : null;
+    this.unreadable = kept ? { reason: unreadableReason(read(this.keyUnreadable)) || 'not a readable SUBSDJ library', size: kept.length } : null;
     const isNew = !isV2(d);
     this.data = isNew ? this.empty() : d;
     if (typeof this.data.next !== 'number') this.data.next = 1;
@@ -292,7 +292,7 @@ export class Library {
   // `clean(data)` is supplied by the UI to discard keys the rack does not know.
   // Returns { type: 'library' | 'scene' | 'bank', n }.
   importData(json, { clean } = {}) {
-    if (!json || typeof json !== 'object') throw new Error('not a SubSDJ JSON');
+    if (!json || typeof json !== 'object') throw new Error('not a SUBSDJ JSON');
     const cl = clean || (d => d);
     json = migrateLibrary(migrateScene(json));   // if it is from before, in Spanish
     const why = unreadableReason(json); if (why) throw new Error(why);   // a newer format, or not ours: nothing comes in (7.4)

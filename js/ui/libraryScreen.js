@@ -1,4 +1,4 @@
-/* SubSDJ · Presets screen (13b): the whole Library in view and at
+/* SUBSDJ · Presets screen (13b): the whole Library in view and at
    hand. Sections in columns (create, rename, reorder ‹ ›, delete) with
    items (preset or scene) that load with a click, get marked ★, are
    renamed inline, dragged to another section or position and

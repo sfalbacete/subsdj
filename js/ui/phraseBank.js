@@ -1,9 +1,9 @@
-/* SubSDJ · YOUR sequencer phrases (2026-11-02). A phrase is the sequencer's
+/* SUBSDJ · YOUR sequencer phrases (2026-11-02). A phrase is the sequencer's
    material, not an instrument's: its steps, division and UNITS (semitones or a
    scale — degrees read as semitones would be another melody). Saving it here lets
    you load it on any preset (and with the module's lock, keep it while browsing).
    Stored in this browser (localStorage, PHRASE_LS) and carried by the library's
-   export as an optional `phrases` field — an older SubSDJ ignores the field, so
+   export as an optional `phrases` field — an older SUBSDJ ignores the field, so
    the library format does not change. Names share the library's limit (MAX_NAME).
    Every change emits 'phrases-changed' (the phrase selector rebuilds). */
 import { MAX_NAME } from '../engine/library.js';

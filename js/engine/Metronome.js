@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Metronome and tap tempo (2026-11-08) — the tempo tools of the
+   SUBSDJ · Metronome and tap tempo (2026-11-08) — the tempo tools of the
    keyboard bar, for playing and recording in time with nothing else running.
    METRONOME: a click on every beat of the COMMON CLOCK (engine/Clock.js),
    the first of each bar accented (bar = 4 beats, as the conductor and the

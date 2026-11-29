@@ -1,4 +1,4 @@
-/* SubSDJ · rotary selector: a .seg with class .rot is drawn like the
+/* SUBSDJ · rotary selector: a .seg with class .rot is drawn like the
    hardware rotary switch — a knob in the center and the positions
    screen-printed around it. The buttons ARE the positions (the same
    <button data-…> of the usual seg), so bindSeg, CONTROLS, MIDI learn

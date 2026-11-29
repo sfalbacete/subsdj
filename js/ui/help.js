@@ -1,4 +1,4 @@
-/* SubSDJ · per-module help: the explanations no longer take up panel
+/* SUBSDJ · per-module help: the explanations no longer take up panel
    surface — they live in a hidden <div class="help"> inside the module and are
    shown with the «?» icon in the h2 (pattern from the modular synth). The tooltip
    is a single fixed div repositioned next to the icon. */

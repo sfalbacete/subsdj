@@ -81,7 +81,7 @@
   color-scheme:dark;   /* native widgets (popups, unstyled scrollbars) in dark */
 }
 
-/* «Classic» THEME: the original SubSDJ look (green and cyan, gradients,
+/* «Classic» THEME: the original SUBSDJ look (green and cyan, gradients,
    relief, spaced CAPITALS). It is also the proof that the tokens
    cover everything: if something can't be brought back from here, it is hard-coded. */
 :root[data-theme="clasico"]{

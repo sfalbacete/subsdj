@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · recycle-processor (AudioWorklet) — the Room's RECYCLER: an
+   SUBSDJ · recycle-processor (AudioWorklet) — the Room's RECYCLER: an
    accompaniment made of pieces of what was just played.
    Not an echo: an echo repeats the past whole, in order, at its pitch. Here the
    last seconds are kept in a circular buffer and GRAINS are cut from it — from any

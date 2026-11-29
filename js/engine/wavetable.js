@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · wavetable — band-limited wavetables with morph.
+   SUBSDJ · wavetable — band-limited wavetables with morph.
    A SET = F frames; each frame is defined by its SPECTRUM (signed amplitudes
    of harmonics 1..H; the sign encodes phase 0/π, enough for
    the classics: the triangle is alternating odd harmonics). From each spectrum

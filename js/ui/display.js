@@ -1,4 +1,4 @@
-/* SubSDJ · «Output» display and header.
+/* SUBSDJ · «Output» display and header.
    DISPLAY: the multiplexed display of the hardware. It shows large the last
    parameter you TOUCH (mouse, or a MIDI controller via midimap's 'ctl-touch') with
    its value already formatted. Everything is read from the control itself — its label (.lab

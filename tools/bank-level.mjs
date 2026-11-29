@@ -1,4 +1,4 @@
-// SubSDJ · writes the Masters suggested by the factory batch into js/engine/presets.js.
+// SUBSDJ · writes the Masters suggested by the factory batch into js/engine/presets.js.
 // Usage:  BANK_OUT=bank.json node tools/run-selftest.mjs "selftest=1&batch=factory"
 //         node tools/bank-level.mjs bank.json [--all]
 // By default only the presets the batch flagged (ok=0) are touched; --all moves every preset

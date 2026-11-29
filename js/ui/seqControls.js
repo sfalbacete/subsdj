@@ -1,4 +1,4 @@
-/* SubSDJ · the Arpeggiator / Sequencer module: the Mode, the shared controls,
+/* SUBSDJ · the Arpeggiator / Sequencer module: the Mode, the shared controls,
    the canvas step editor (edits the string param seqPat), the length stepper and
    the mutual exclusion of arp and seq. The phrase is offsets in semitones over the
    held key ('.' = rest).

@@ -1,4 +1,4 @@
-/* SubSDJ · status in the header: two symbols (audio and MIDI) without text. The
+/* SUBSDJ · status in the header: two symbols (audio and MIDI) without text. The
    state is told by color (a class) and explained in the tooltip:
      ''    off / no device (dimmed ink)
      wait  waiting for a user gesture (pulses slowly)

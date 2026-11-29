@@ -1,4 +1,4 @@
-/* SubSDJ · ONE tooltip for everything that carries a title (2026-11-12). The browser's own takes about a
+/* SUBSDJ · ONE tooltip for everything that carries a title (2026-11-12). The browser's own takes about a
    second, can't be styled and looked nothing like the modules' «?» or the dimmed controls' one; this
    one is the same glass as those two, with the same reading: the text before the first «: », « (» or
    « · » is the NAME (in ink), the rest the detail.

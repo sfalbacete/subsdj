@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · vocal — formant bank (the vocal tract as a filter).
+   SUBSDJ · vocal — formant bank (the vocal tract as a filter).
    Source-filter model of speech: the glottis is a pulse train rich in
    harmonics (≈ saw) and the vocal tract a filter with 3-5 resonances,
    the FORMANTS. The identity of a vowel is the position of F1/F2

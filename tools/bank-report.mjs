@@ -1,4 +1,4 @@
-// SubSDJ · report on the factory bank from Node (no browser): metadata problems,
+// SUBSDJ · report on the factory bank from Node (no browser): metadata problems,
 // presets per category, tag counts, and the coverage table of engine/bankCheck.js
 // (which presets show each feature, and the holes). Usage: node tools/bank-report.mjs [--full]
 import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { fileURLToPath } from 'node:url';

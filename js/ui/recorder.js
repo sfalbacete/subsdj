@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · WAV recorder.
+   SUBSDJ · WAV recorder.
    A permanent worklet hangs off the analyser (the same signal that goes to the
    speakers) and accumulates blocks while recording; on stop a 16-bit stereo
    WAV is encoded and downloaded.

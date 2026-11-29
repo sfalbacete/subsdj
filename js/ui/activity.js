@@ -1,4 +1,4 @@
-/* SubSDJ · activity LEDs: which parts of the synth are DOING something.
+/* SUBSDJ · activity LEDs: which parts of the synth are DOING something.
    "Active" is computable: almost every amount has 0 as its inert value
    (those params carry act:true in PARAMS, which also dims their knob).
    One LED per section (in the h2) and another per row of the LFO bank. NOTE: an LFO counts

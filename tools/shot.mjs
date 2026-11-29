@@ -1,4 +1,4 @@
-// SubSDJ · headless PNG capture of a module or of a whole screen (CDP, no dependencies).
+// SUBSDJ · headless PNG capture of a module or of a whole screen (CDP, no dependencies).
 // Usage:  node tools/shot.mjs "<h2 text>"               out.png [width] ["<pre JS>"]   → crop of the module (×2)
 //         node tools/shot.mjs "screen:sequencing" out.png [width] ["<pre JS>"]   → the whole page on that tab
 // The pre JS is evaluated (with await if it returns a promise) before capturing: e.g. switching

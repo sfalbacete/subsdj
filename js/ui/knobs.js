@@ -1,4 +1,4 @@
-/* SubSDJ · rotary knobs (vertical drag). Config in PARAMS (single table).
+/* SUBSDJ · rotary knobs (vertical drag). Config in PARAMS (single table).
    They support `log` (cutoff: the drag works on a 0..1 position with exponential
    mapping, as the sliders used to) and `fmt` (specific display formatting).
    attachKnob() is the bare knob — drag, double click = default, formatting,

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Conductor — the scene's master clock: it keeps the musical
+   SUBSDJ · Conductor — the scene's master clock: it keeps the musical
    position (in beats; bar = 4), the harmony, the arrangement and one player per
    part. Same pattern as Arp/Seq: a 25 ms setInterval that only
    WAKES the scheduler; each player schedules its notes on the audio

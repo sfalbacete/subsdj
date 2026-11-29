@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · welcome window — a modal window over the instrument
+   SUBSDJ · welcome window — a modal window over the instrument
    (visible behind it, dimmed). On top, a small old-school demoscene
    screen at low resolution (BW × BH, scaled to double pixels):
      · background: PLASMA (a sum of moving sines) with a cyclic palette, plus
@@ -155,9 +155,9 @@ export class SplashFx {
     g.fillStyle = 'white'; g.textAlign = 'center'; g.textBaseline = 'middle';   // it is only a mask
     const font = sz => `900 ${sz}px "Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif`;
     let sz = Math.round(H * 0.46); g.font = font(sz);
-    const w = g.measureText('SubSDJ').width, avail = W * 0.84;
+    const w = g.measureText('SUBSDJ').width, avail = W * 0.84;
     if (w > avail) { sz = Math.floor(sz * avail / w); g.font = font(sz); }
-    g.fillText('SubSDJ', W / 2, H * 0.5);
+    g.fillText('SUBSDJ', W / 2, H * 0.5);
     const a = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
     let x0 = W, x1 = 0, y0 = H, y1 = 0;
     for (let i = 0; i < W * H; i++) if (a[i * 4 + 3] > 110) { m[i] = 1; const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }

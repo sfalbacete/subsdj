@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · checks on the factory bank (docs/BANK.md). No DOM and no engine:
+   SUBSDJ · checks on the factory bank (docs/BANK.md). No DOM and no engine:
    the selftest runs them in the browser and tools/bank-report.mjs from Node.
      validateBank()  metadata: unique short names, a `play` line, tags from
                      TAGS, a valid `use`, keys the registry knows, the Ring and

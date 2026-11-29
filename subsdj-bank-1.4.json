@@ -1,6 +1,6 @@
 {
  "format": "subsdj-library-v2",
- "bank": "SubSDJ 1.4 factory bank (archive)",
+ "bank": "SUBSDJ 1.4 factory bank (archive)",
  "date": "2026-10-26",
  "note": "The factory bank up to 1.4.0 (124 presets), the «Presets 2.0» repo bank (36) and the four 1.4 scenes with their presets inlined. Retired by the 1.5.0 bank; import it with File ▾ → Import to get any of them back (untouched copies already in your library are not duplicated).",
  "sections": [

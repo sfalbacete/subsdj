@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · PARAMS — the SINGLE parameter table (source of truth).
+   SUBSDJ · PARAMS — the SINGLE parameter table (source of truth).
    Key = canonical name (it is the key of CONTROLS and of v2 presets).
    Values ALWAYS in engine space (Hz, seconds, cents, 0..1…).
    Fields:

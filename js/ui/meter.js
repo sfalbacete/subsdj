@@ -1,4 +1,4 @@
-/* SubSDJ · output meter (Roadmap 7.0 · 1.3), in the Output module next to the
+/* SUBSDJ · output meter (Roadmap 7.0 · 1.3), in the Output module next to the
    oscilloscope: L/R peaks of what comes out (after the limiter), the limiter's gain
    reduction and an LED that stays lit if it has been working.
    The data is sent by the limiter itself (worklets/limiter-processor.js) every

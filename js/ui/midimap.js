@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · MIDI learn — CC → UI control mapping.
+   SUBSDJ · MIDI learn — CC → UI control mapping.
    Learn mode (🎛 MIDI map button in the header): click a control on
    screen and turn the hardware knob → the pair (CC → control) is bound;
    right click unbinds. The map is stored only in localStorage PER

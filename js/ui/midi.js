@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Web MIDI input.
+   SUBSDJ · Web MIDI input.
    Notes with velocity -> pressNote/releaseNote (shares ids and visuals with
    the on-screen keyboard), passed through the touch curve (keyboard.js).
    Normalized pitch bend (−1..1) -> setBend of each part, which scales it by

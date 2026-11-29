@@ -1,4 +1,4 @@
-/* SubSDJ · the header CLOCK: tempo (BPM) and swing, the two GLOBAL timing
+/* SUBSDJ · the header CLOCK: tempo (BPM) and swing, the two GLOBAL timing
    settings. They used to be knobs in the Delay and Arpeggiator modules, but they
    drive much more than either (the sequencers, the Steps, the synced delay and
    LFOs, the players) and with Parts on they belong to every part (Room keys), so

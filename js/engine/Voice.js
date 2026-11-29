@@ -1,5 +1,5 @@
 /* =====================================================================
-   SubSDJ · Voice — one polyphonic note.
+   SUBSDJ · Voice — one polyphonic note.
    Per-voice chain:
      osc A/B (worklet; each at freq·2^oct — Octave ±2), A×B, noise --Mixer (one level each)--> preFilter --> drive(tanh | fold, bias, dry/wet)
         --> VOCAL (formant bank, dry/wet; the noise already summed in = breath)
