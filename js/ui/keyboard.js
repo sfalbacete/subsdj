@@ -1,5 +1,6 @@
 /* SUBSDJ · on-screen keyboard + PC keyboard (polyphonic) */
-import { part, playOn, playOff, eachPart, forgetSounding, setPerf } from '../engine/parts.js';
+import { part, playOn, playOff, eachPart, forgetSounding, setPerf, getScene } from '../engine/parts.js';
+import { SCALES, stackThirds, voiceChord } from '../engine/Harmony.js';
 import { setStatus } from './status.js';
 import { bindSelect, CONTROLS } from './registry.js';
 import { BEND_RANGES } from '../engine/params.js';
@@ -140,12 +141,80 @@ function buildKeyboard() {
     if (d) d.classList.add('on');
     active.set(midi, d);
   });
+  chordLit.forEach((c, midi) => row.querySelector(`[data-midi="${midi}"]`)?.classList.add('cn'));
   document.dispatchEvent(new CustomEvent('kb-built'));   // other keys on screen: the zone bars follow
+}
+
+// CHORD (2026-12-01): one key plays a whole chord, and no key is wrong. With a key chosen — a root and a scale,
+// here on the keyboard bar; or «Harmony», the scene's (Parts) — the key you press goes to the nearest note of
+// the scale and sounds with the two notes a third and a fifth above it IN THE SCALE (Harmony.stackThirds): in C
+// major, C gives C-E-G (major), D gives D-F-A (minor), B gives B-D-F (diminished) — the chord's kind comes from
+// the key, you never choose it. Then the chord is laid out around your key so that it moves as little as it can
+// from the one before (Harmony.voiceChord): that is what makes a run of one-finger chords sound played.
+// It is of whoever PLAYS, like the touch: remembered in this browser, in no preset or scene. Everything after
+// the keys still works on the chord's notes: the Arp arpeggiates them, Seq Rec writes a step, a take records them.
+const CHORD_NOTES = 3;          // notes per chord: 3 = triads; 4 = sevenths (jazzier, muddier in the low octaves)
+const CHORD_MEMORY_MS = 4000;   // after this long in silence the next chord forgets the last one: it starts with your key at the bottom
+const CHORD_KEY = 'subsdj.chord.v1';
+// lead: the voice leading. Off, the chord is FIXED: your key at the bottom and the rest above it, so a key always
+// plays the same notes whatever came before (and a run of chords jumps as a block: the parallel «stab»)
+const chord = { scale: 'off', root: 0, lead: true };   // scale: 'off' | 'harmony' (the scene's key) | a name in SCALES
+const CHORD_SAVED = !new URLSearchParams(location.search).has('selftest');   // the selftest plays single keys, and leaves yours alone
+try { const c = CHORD_SAVED ? JSON.parse(localStorage.getItem(CHORD_KEY) || 'null') : null;
+  if (c && (c.scale === 'off' || c.scale === 'harmony' || c.scale in SCALES)) chord.scale = c.scale;
+  if (c && c.root >= 0 && c.root < 12) chord.root = c.root | 0;
+  if (c && typeof c.lead === 'boolean') chord.lead = c.lead; } catch (_) {}
+export const getChord = () => ({ ...chord });
+let lastChord = null, lastChordT = 0;       // the chord before (its MIDI notes) and when its last key was let go
+const chordOf = new Map();                  // key (midi) → the notes it is sounding
+const chordLit = new Map();                 // note (midi) → how many chords hold it lit
+// The key in force: { root, notes } or null (off — or «Harmony» with no scene: plain notes)
+function chordKey() {
+  if (chord.scale === 'off') return null;
+  if (chord.scale !== 'harmony') return { root: chord.root, notes: SCALES[chord.scale] };
+  const sc = getScene(), h = sc && sc.conductor && sc.conductor.harmony;
+  return h ? { root: h.root, notes: h.notes } : null;
+}
+// The notes a key plays (null: just itself)
+export function chordFor(midi, now = performance.now()) {
+  const k = chordKey(); if (!k) return null;
+  let q = midi;                                              // the key → the nearest note of the scale (tie: downward)
+  for (let d = 0; d <= 6; d++) {
+    if (k.notes.includes((((midi - d - k.root) % 12) + 12) % 12)) { q = midi - d; break; }
+    if (k.notes.includes((((midi + d - k.root) % 12) + 12) % 12)) { q = midi + d; break; }
+  }
+  const deg0 = k.notes.indexOf((((q - k.root) % 12) + 12) % 12);
+  const fresh = !chordOf.size && now - lastChordT > CHORD_MEMORY_MS;
+  const notes = voiceChord(q, stackThirds(k.root, k.notes, deg0, CHORD_NOTES), fresh || !chord.lead ? null : lastChord).filter(m => m >= 0 && m <= 127);
+  lastChord = notes;
+  return notes;
+}
+// The chord's other keys light up too, softer than the one you press: you SEE what one key plays
+function lightChord(notes, d) {
+  for (const m of notes) {
+    const c = (chordLit.get(m) || 0) + d;
+    if (c > 0) chordLit.set(m, c); else chordLit.delete(m);
+    const el = kb.querySelector(`[data-midi="${m}"]`); if (el) el.classList.toggle('cn', c > 0);
+  }
+}
+export function setChord(c) {
+  if (c.scale !== undefined && (c.scale === 'off' || c.scale === 'harmony' || c.scale in SCALES)) chord.scale = c.scale;
+  if (c.root !== undefined && c.root >= 0 && c.root < 12) chord.root = c.root | 0;
+  if (typeof c.lead === 'boolean') chord.lead = c.lead;
+  lastChord = null;                                          // another key: nothing to lead the voices from
+  if (CHORD_SAVED) try { localStorage.setItem(CHORD_KEY, JSON.stringify(chord)); } catch (_) {}
+  const box = document.getElementById('kbChord'), sc = document.getElementById('chordScale'), rt = document.getElementById('chordRoot');
+  if (sc) sc.value = chord.scale;
+  if (rt) { rt.value = chord.root; rt.disabled = chord.scale === 'off' || chord.scale === 'harmony'; }   // «Harmony» brings its own root
+  if (box) box.classList.toggle('on', !!chordKey());         // lit while it makes chords: «Harmony» with Parts off is dim
+  document.querySelectorAll('#leadSw button').forEach((b, i) => b.classList.toggle('active', !!i === chord.lead));
 }
 
 function press(midi, vel = 1) {
   if (active.has(midi)) return;
-  playOn('m' + midi, midiToFreq(midi), vel);
+  const notes = chordFor(midi);
+  if (notes) { chordOf.set(midi, notes); notes.forEach((n, j) => playOn('m' + midi + 'c' + j, midiToFreq(n), vel, midi)); lightChord(notes, 1); }
+  else playOn('m' + midi, midiToFreq(midi), vel);
   const el = kb.querySelector(`[data-midi="${midi}"]`);
   if (el) { el.classList.add('on'); el.style.setProperty('--vel', vel.toFixed(2)); }   // the key's glow follows the force
   active.set(midi, el || null);
@@ -153,7 +222,9 @@ function press(midi, vel = 1) {
 }
 function release(midi) {
   if (!active.has(midi)) return;
-  playOff('m' + midi);
+  const notes = chordOf.get(midi);                 // what THIS key set sounding (the Chord may have changed since)
+  if (notes) { notes.forEach((n, j) => playOff('m' + midi + 'c' + j)); lightChord(notes, -1); chordOf.delete(midi); lastChordT = performance.now(); }
+  else playOff('m' + midi);
   const el = active.get(midi); if (el) el.classList.remove('on');
   active.delete(midi);
 }
@@ -211,6 +282,7 @@ function bindPointer() {
 export function panic() {
   held.clear(); holders.clear(); pointers.clear();
   eachPart(e => e.allNotesOff()); forgetSounding(); active.forEach(el => el && el.classList.remove('on')); active.clear();
+  chordOf.clear(); chordLit.clear(); kb.querySelectorAll('.cn').forEach(el => el.classList.remove('cn'));
   // and releases the frozen reverb (❄ Freeze of the Room): «cut everything» means that too
   const rooms = new Set(); eachPart(e => { if (e.room) rooms.add(e.room); if (e.bus) rooms.add(e.bus); });   // every part's own, and the scene's
   let thawed = false;
@@ -325,6 +397,21 @@ export function initKeyboard() {
   if (tb) tb.addEventListener('click', () => { tb.blur(); setTouch(order[(order.indexOf(touch) + 1) % order.length]);
     say('Touch', touch); });
   setTouch(touch);
+
+  // Chord: the scale (Off · Harmony · the scales) and its root. Changing either lets go of what the keys hold
+  const cs = document.getElementById('chordScale'), cr = document.getElementById('chordRoot');
+  if (cs && cr) {
+    cs.innerHTML = '<option value="off">Chord off</option><option value="harmony">Harmony</option>' + Object.keys(SCALES).map(k => `<option value="${k}">${k}</option>`).join('');
+    cr.innerHTML = NOTE_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+    const tell = () => say('Chord', chord.scale === 'off' ? 'off' : chord.scale === 'harmony' ? 'the Harmony\'s key (Parts)' : NOTE_NAMES[chord.root] + ' ' + chord.scale);
+    cs.addEventListener('change', () => { releaseHeldKeys(); setChord({ scale: cs.value }); cs.blur(); tell(); });
+    cr.addEventListener('change', () => { releaseHeldKeys(); setChord({ root: +cr.value }); cr.blur(); tell(); });
+    // Lead: the inactive button lies on top (the .seg.sw switch), so any click toggles. What sounds stays as it was struck
+    document.querySelectorAll('#leadSw button').forEach(b => b.addEventListener('click', () => { b.blur(); setChord({ lead: !chord.lead });
+      say('Chord · Lead', chord.lead ? 'on: each chord stays close to the last' : 'off: fixed, your key at the bottom'); }));
+    setChord({});
+    document.addEventListener('scene-changed', () => setChord({}));   // Parts on / off: «Harmony» lights up or goes dim
+  }
 
   // When the width changes, recompute how many octaves fit and rebuild.
   let rszT;

@@ -36,6 +36,34 @@ export const SCALES = {
 export const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
+// A chord of n notes in thirds over a scale, from its degree `deg0` (0 = the scale's first note): every other
+// note of the scale, as pitch classes (0..11) from the chord's root up
+export const stackThirds = (root, notes, deg0, n = 4) =>
+  Array.from({ length: n }, (_, j) => (((root + notes[(deg0 + 2 * j) % notes.length]) % 12) + 12) % 12);
+
+// VOICE LEADING for a chord played by ONE key (the keyboard's Chord, ui/keyboard.js). `key` (a MIDI note whose
+// pitch class is one of `pcs`) ALWAYS sounds; the chord's other notes go in close position around it — the key
+// at the bottom (root position, if it is the root), in the middle or on top: one candidate per place. Of those,
+// the one that MOVES LEAST from the chord before: the sum, over its notes, of the distance in semitones to the
+// nearest note of `prev`. So the notes two chords share stay where they were and the rest step to a neighbour
+// (C-E-G → F: C stays, E-G go up to F-A) instead of the whole hand jumping. No `prev`, or a tie: the key at the
+// bottom. → MIDI notes, low to high.
+export function voiceChord(key, pcs, prev = null) {
+  const pc = m => ((m % 12) + 12) % 12;
+  pcs = [...new Set(pcs)];
+  const n = pcs.length, at = pcs.indexOf(pc(key));
+  if (at < 0) return [key];
+  let best = null, bestCost = Infinity;
+  for (let k = 0; k < n; k++) {                              // k = the key's place in the chord, from the bottom
+    const v = new Array(n); v[k] = key;
+    for (let j = k + 1, m = key; j < n; j++) { do m++; while (pc(m) !== pcs[(at + j - k) % n]); v[j] = m; }
+    for (let j = k - 1, m = key; j >= 0; j--) { do m--; while (pc(m) !== pcs[(((at + j - k) % n) + n) % n]); v[j] = m; }
+    const cost = prev && prev.length ? v.reduce((s, x) => s + Math.min(...prev.map(p => Math.abs(x - p))), 0) : k;
+    if (cost < bestCost) { best = v; bestCost = cost; }
+  }
+  return best;
+}
+
 // Seeded PRNG (mulberry32, 32 bits): same seed ⇒ same sequence.
 // Each player and the harmony carry their OWN stream: changing one player does not
 // alter what the others do.
@@ -131,8 +159,7 @@ export class Harmony {
   }
   // The bar's chord: {degree, rootPc, tones:[4 pitch classes 0..11]}
   chordAt(bar) {
-    const deg = this.degreeAt(bar), n = this.notes, len = n.length;
-    const tones = [0, 1, 2, 3].map(j => (this.root + n[(deg - 1 + 2 * j) % len]) % 12);
+    const deg = this.degreeAt(bar), tones = stackThirds(this.root, this.notes, deg - 1);
     return { degree: deg, rootPc: tones[0], tones, bar };
   }
   scaleSet() { return new Set(this.notes.map(n => (this.root + n) % 12)); }

@@ -37,12 +37,12 @@ import { keyTargets, keyMode, setKeyMode, setPartZone, zoneDef, NOTE_MAX } from 
 import { addPart, removePart, resizeScene, scenePartCount, MAX_PARTS, DEF_PARTS, setPartSpace, setPartSend } from './engine/parts.js';
 import { Metronome, TapTempo } from './engine/Metronome.js';
 import { metronome } from './ui/tempo.js';
-import { velFromY, getTouch, setTouch } from './ui/keyboard.js';
+import { velFromY, getTouch, setTouch, getChord, setChord } from './ui/keyboard.js';
 import { feedMeter, meterLedOn } from './ui/meter.js';
 import { PANELS as LED_PANELS } from './ui/activity.js';
 import { lfoBuffers, makeIR, mkLFO, setLfoShape, seedRender, ctxRandom } from './engine/nodes.js';
 import { Arrangement } from './engine/Arrangement.js';
-import { Harmony, SCALES } from './engine/Harmony.js';
+import { Harmony, SCALES, stackThirds, voiceChord } from './engine/Harmony.js';
 import { euclid, Player, PLAYER_DEF, patStart, AHEAD_MAX, autoAhead } from './engine/Player.js';
 import { patRecording, patArmed, harmonyFromPattern, setHarmonyFromAll, saveSceneToLibrary } from './ui/playerControls.js';
 import { inferHarmony } from './engine/inferHarmony.js';
@@ -3324,6 +3324,67 @@ export async function runSelfTest() {
       if (!lo.disp.includes(eLo.toFixed(2))) problems.push('the Output display does not show the velocity («' + lo.disp + '»)');
       part().allNotesOff();
       loadState(keep); setTouch(tk);
+      r = { name: NAME, peak: 0, ok: !problems.length, problems };
+    } catch (e2) { r = { name: NAME, peak: 0, ok: false, problems: ['exception: ' + ((e2 && e2.message) || e2)] }; }
+    push(r);
+  }
+
+  {
+    // The keyboard's CHORD (2026-12-01): one key = a chord of the chosen key, led from the chord before.
+    // (1) Pure: thirds over the scale give each degree its own kind of chord (C major: C-E-G, D-F-A, B-D-F) and never
+    // a note outside it, pentatonics included; voiceChord always keeps the key, starts with it at the bottom and
+    // then moves as little as it can (C-E-G → F = C-F-A → G = B-D-G).
+    // (2) Through the real path: with C major on the bar, a pointerdown on a key sounds three voices and lights the
+    // chord's keys; a key outside the scale plays its neighbour's chord; letting go leaves nothing sounding or lit;
+    // «Harmony» with no scene, and Off, play the key alone.
+    const NAME = 'keyboard Chord: one key plays a chord of the key (thirds over the scale · voice leading · real path)';
+    let r;
+    try {
+      const problems = [], same = (a, b) => a.join(' ') === b.join(' '), was = getChord();
+      const tri = (root, scale, d) => stackThirds(root, SCALES[scale], d, 3);
+      if (!same(tri(0, 'major', 0), [0, 4, 7]) || !same(tri(0, 'major', 1), [2, 5, 9]) || !same(tri(0, 'major', 6), [11, 2, 5]) || !same(tri(9, 'minor', 0), [9, 0, 4]))
+        problems.push('thirds: I ' + tri(0, 'major', 0) + ' · ii ' + tri(0, 'major', 1) + ' · vii ' + tri(0, 'major', 6) + ' · A minor i ' + tri(9, 'minor', 0));
+      for (const [name, sc] of Object.entries(SCALES)) for (let d = 0; d < sc.length; d++) {
+        const t = stackThirds(3, sc, d, 3);
+        if (new Set(t).size !== 3 || t.some(pc => !sc.includes((pc - 3 + 12) % 12))) problems.push(name + ' degree ' + (d + 1) + ': ' + t);
+      }
+      const c1 = voiceChord(60, [0, 4, 7]), c2 = voiceChord(65, [5, 9, 0], c1), c3 = voiceChord(67, [7, 11, 2], c2);
+      if (!same(c1, [60, 64, 67]) || !same(c2, [60, 65, 69]) || !same(c3, [59, 62, 67])) problems.push('voice leading: ' + [c1, c2, c3].join(' | '));
+      const keep = snapshot(), sel = document.getElementById('chordScale'), root = document.getElementById('chordRoot');
+      loadState({});
+      const choose = (el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+      const tap = midi => {
+        const key = document.querySelector('#keyboard [data-midi="' + midi + '"]'), rc = key.getBoundingClientRect();
+        const opt = { bubbles: true, pointerId: 78, clientX: rc.left + rc.width / 2, clientY: rc.top + rc.height / 2, buttons: 1 };
+        key.dispatchEvent(new PointerEvent('pointerdown', opt));
+        const res = { ids: [...part().voices.keys()].filter(k => k.startsWith('m' + midi)).sort().join(' '),
+          lit: [...document.querySelectorAll('#keyboard .cn')].map(e => +e.dataset.midi).sort((a, b) => a - b).join(' ') };
+        key.dispatchEvent(new PointerEvent('pointerup', { ...opt, buttons: 0 }));
+        return res;
+      };
+      const m = +document.querySelector('#keyboard .wkey').dataset.midi;   // the first key on screen: a C
+      choose(sel, 'major'); choose(root, '0');
+      const a = tap(m), b = tap(m + 1);
+      if (a.ids !== `m${m}c0 m${m}c1 m${m}c2` || a.lit !== [m, m + 4, m + 7].join(' ')) problems.push('C major, the C key: voices «' + a.ids + '», lit «' + a.lit + '»');
+      if (b.lit !== a.lit) problems.push('C#, outside the scale, should play the chord of C: lit «' + b.lit + '»');
+      if (document.querySelector('#keyboard .cn, #keyboard .on')) problems.push('keys still lit after letting go');
+      if (!document.getElementById('kbChord').classList.contains('on') || root.disabled) problems.push('the control is not lit with a scale chosen');
+      // Lead: on, F after C keeps the C (C-F-A, the F key in the middle); off, the key is always at the bottom (F-A-C)
+      const lead = () => document.querySelector('#leadSw button:not(.active)').click();
+      if (!getChord().lead) lead();
+      tap(m); const led = tap(m + 5);
+      lead(); tap(m); const fixed = tap(m + 5), again = tap(m + 5);
+      lead();
+      if (led.lit !== [m, m + 5, m + 9].join(' ')) problems.push('Lead on, F after C: lit «' + led.lit + '»');
+      if (fixed.lit !== [m + 5, m + 9, m + 12].join(' ') || again.lit !== fixed.lit || !getChord().lead) problems.push('Lead off, F after C: lit «' + fixed.lit + '», again «' + again.lit + '»');
+      choose(sel, 'harmony');
+      const h = tap(m);
+      if (h.ids !== 'm' + m || h.lit || !root.disabled || document.getElementById('kbChord').classList.contains('on')) problems.push('«Harmony» with no scene should play the key alone: voices «' + h.ids + '», lit «' + h.lit + '»');
+      choose(sel, 'off');
+      const o = tap(m);
+      if (o.ids !== 'm' + m || document.getElementById('kbChord').classList.contains('on')) problems.push('off: voices «' + o.ids + '»');
+      part().allNotesOff();
+      setChord(was); loadState(keep);
       r = { name: NAME, peak: 0, ok: !problems.length, problems };
     } catch (e2) { r = { name: NAME, peak: 0, ok: false, problems: ['exception: ' + ((e2 && e2.message) || e2)] }; }
     push(r);

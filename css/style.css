@@ -1003,6 +1003,19 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:1px solid colo
 #touchBtn svg path{display:none;}
 #touchBtn svg .ax{display:block;opacity:.35;}
 #touchBtn[data-touch="soft"] .c-soft,#touchBtn[data-touch="linear"] .c-linear,#touchBtn[data-touch="hard"] .c-hard{display:block;stroke:var(--accent);}
+/* Chord (ui/keyboard.js): the key one-finger chords are played in — root + scale, the column's width. Off, it is
+   as dim as an unlit switch; on, both take the accent. The chord's other keys light up softer than the pressed one */
+.kb-chord{display:flex;gap:4px;width:106px;}
+.kb-chord:not(.on) #chordRoot,.kb-chord:not(.on) #kbLead{display:none;}   /* off: just «Chord off», the whole row */
+#kbLead{flex:none;width:22px;height:24px;}
+.kb-chord select{height:24px;padding:0 3px;font-size:11px;line-height:20px;color:var(--dim);}
+.kb-chord select::picker-icon{display:none;}
+#chordRoot{flex:none;width:28px;text-align:center;}
+#chordScale{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}   /* the long names are cut here; the Output display says them whole */
+.kb-chord #chordRoot:disabled{display:none;}   /* «Harmony» brings its own root: the scale takes its room */
+.kb-chord.on select{color:var(--accent);border-color:var(--accent);}
+.wkey.cn:not(.on){background:color-mix(in srgb,var(--accent) 38%,var(--key-w-edge));}
+.bkey.cn:not(.on){background:color-mix(in srgb,var(--accent2) 55%,var(--key-b));}
 #bendRangeSel{display:none;}   /* the range's VALUE (bound like any select: preset, undo, MIDI); its face is the stepper */
 /* Touch strips (ui/keyboard.js): a glass strip sunk in the panel, a ladder of chevrons printed on it. The chevrons
    light up from the rest point to where the finger is (--p, 0..1 from the bottom) and a line of light marks the

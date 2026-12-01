@@ -120,7 +120,9 @@ export const keyTargets = (midi, sc = scene) => sc && sc.keyMode === 'zones' ? s
 // goes to (its zone's), so a take can write it down for each of them. It only listens: the note goes its usual way.
 let noteTap = null;
 export function setNoteTap(fn) { noteTap = fn; }
-export function playOn(id, freq, vel = 1) { const to = keyTargets(midiOf(freq)); if (noteTap) noteTap(true, id, freq, vel, to); router.on(id, to, freq, vel); }
+// `key`: the KEY that was pressed, when it is not the note that sounds (the keyboard's Chord: a key plays several
+// notes, and all of them go where the key goes — a chord does not split across two zones)
+export function playOn(id, freq, vel = 1, key = midiOf(freq)) { const to = keyTargets(key); if (noteTap) noteTap(true, id, freq, vel, to); router.on(id, to, freq, vel); }
 export function playOff(id) { if (noteTap) noteTap(false, id); router.off(id, [current]); }
 export function forgetSounding() { router.clear(); }   // after a general allNotesOff (panic): nothing is sounding any more
 
