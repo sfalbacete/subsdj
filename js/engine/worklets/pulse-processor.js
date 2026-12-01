@@ -545,7 +545,7 @@ class PulseProcessor extends AudioWorkletProcessor {
     this.gph = g;
     if (!this.pend) this.pend = new Float32Array(oct * 7);
     // 2) the wave: naive value w(p) and natural edges [phase, height]
-    let duty = params.pulseWidth[0]; if (duty < 0.01) duty = 0.01; else if (duty > 0.99) duty = 0.99;
+    let duty = params.pulseWidth ? params.pulseWidth[0] : 0.5; if (duty < 0.01) duty = 0.01; else if (duty > 0.99) duty = 0.99;   // only the square declares it
     // and its slope per unit of phase, s(p)
     let w = null, s = null, edges = [], amp = lvl, wt = null;
     if (type === 'sawtooth') { w = p => 2 * p - 1; s = () => 2; edges = [[1, -2]]; }
@@ -924,4 +924,23 @@ class PulseProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('pulse-processor', PulseProcessor);
+registerProcessor('pulse-processor', PulseProcessor);   // every param: direct use (selftest) and any wave not listed below
+
+// The same processor under one name per wave, each declaring ONLY the params that wave reads. The
+// browser computes every declared AudioParam and hands it to process() on every block, read or not:
+// measured (12 voices offline), each param costs ~0.017 % of a core per node, and a saw + square voice
+// with the 37 of the full set cost 1.88 % against 0.88 % with its own 8. 'pulse-<wave>-a' adds the
+// two of the sync slave (syncRatio, slave): only oscillator A is ever one. Voice picks the name.
+const P_COMMON = ['frequency', 'detune', 'drift', 'uniVoices', 'uniDetune'], P_SYNC = ['syncRatio', 'slave'];
+const P_WAVE = {
+  sawtooth: [], triangle: [], square: ['pulseWidth'], supersaw: ['spread'], sine: ['fmRatio', 'fmIndex', 'fmFb'], wavetable: ['wtPos'],
+  fm4: PulseProcessor.parameterDescriptors.map(d => d.name).filter(n => n.startsWith('fm4')),
+  string: PulseProcessor.parameterDescriptors.map(d => d.name).filter(n => n.startsWith('str') || n.startsWith('exc')),
+};
+for (const wave in P_WAVE) {
+  for (const sync of [false, true]) {
+    const names = new Set([...P_COMMON, ...P_WAVE[wave], ...(sync ? P_SYNC : [])]);
+    const list = PulseProcessor.parameterDescriptors.filter(d => names.has(d.name));
+    registerProcessor('pulse-' + wave + (sync ? '-a' : ''), class extends PulseProcessor { static get parameterDescriptors() { return list; } });
+  }
+}

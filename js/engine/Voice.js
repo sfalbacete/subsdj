@@ -79,25 +79,29 @@ function envmCycle(ctx, fa, curve) {
 // or the decay left the voice hanging. Ramps can be cut without trouble.
 const ENV_K = 6, ENV_SEG = 12;
 
-// Weights for Voice.cost, in «simple voices» (two saws with a static filter =
-// 1 ≈ 1.6 % of a core on the reference PC, offline render). Measured with
-// 12 voices per variant (2026-10-12). What weighs most is the NUMBER OF NODES of
-// the voice, not the oscillator's math: one more unison copy or a Supersaw
-// barely adds (copy); what runs per sample in JS with sines does (FM, FM4).
+// Weights for Voice.cost. The UNIT is the «simple voice» of the shared budget (AudioEngine.VOICE_BUDGET,
+// and ENGINE_COST and Room's ROOM_COST with it): what two saws with a static filter cost BEFORE the
+// 2026-11-30 pass — ≈1.9 % of a core in an offline render at 48 kHz. That voice now costs a third
+// (docs/DESIGN.md «Second pass»), so the unit no longer is a voice: it is that much CPU.
+// MEASURED (10 held voices × 10 s offline per variant, the engine alone subtracted).
+const LEAN_WAVES = new Set(['sawtooth', 'triangle', 'square', 'supersaw', 'sine', 'wavetable', 'fm4', 'string']);   // the waves with a processor of their own (worklets/pulse-processor.js P_WAVE)
 const COST = {
-  base: 1,            // the voice: ~30 nodes (mixer, noise, filter, VCA, pan) + 2 worklets
-  copy: 0.005,        // each oscillator copy (unison, Supersaw = 7, stacked octaves): PolyBLEP, cheap
-  sine: 0.06, sineFm: 0.18, fm4: 0.47,   // per copy: sines per sample (FM with index: two; FM4: four)
-  filterMod: 0.07, filterMod24: 0.16,     // modulated filter (env, LFO, matrix): coefficients per sample
-  // drive: with its clean branch aligned (a second, straight shaper with the same oversampling) since
-  // 2026-11-07: ×1.7 the old 0.15 (soft) and ×1.95 the fold's 0.28, measured on 10 voices × 20 s
+  base: 0.32,         // the voice with nothing on: mixer, one still biquad, VCA, pan and its two worklets
+  // per oscillator, by what it plays — node: what its own params and per-block work add to a plain
+  // one; copy: each copy (unison, Supersaw = 7, stacked octaves), what is computed per sample
+  node: { square: 0.013, sine: 0.025, sineFm: 0.027, wavetable: 0.01, fm4: 0.15, string: 0.07, bow: 0.086 },
+  copy: { plain: 0.007, sine: 0.064, sineFm: 0.15, wavetable: 0.027, fm4: 0.4, string: 0.016, bow: 0.12 },   // FM with index: two sines; FM4: four and their envelopes; bow / breath: two lines, the table, the noise
+  sync: 0.011, syncRel: 0.4,   // A with Sync, more per copy: the saw's 0.011, or 0.4 of the copy's own (the sine)
+  biquad: 0.016,      // each filter stage beyond the first: the 2nd of 24 dB, the other skirt (Morph in between, BP, Notch)
+  biquadMod: 0.023,   // each stage when the cutoff moves (env, LFO, matrix): coefficients per sample
+  noise: 0.05, ring: 0.01,   // plugged in only when they sound (ensureNoise, ensureRing)
+  // what follows is native nodes this pass did not touch: the weights of before (drive: with its clean
+  // branch aligned since 2026-11-07, measured on 10 voices × 20 s)
   drive: 0.25, fold: 0.3, vocal: 0.25, reson: 0.24,  // fold: what the fold adds (4x oversampling; Asym adds nothing)
   vocDyn: 0.26,       // Vocal made dynamic by Bite: 10 WaveShapers (biquads still k-rate)
   vocMx: 0.8,         // Vocal moved by the matrix: WaveShapers + a-rate biquads (measured on «Madrigal»)
-  bow: 0.02,          // a bowed copy: two lines, the friction table and the noise per sample (estimate)
-  string: 0.01,       // each copy in String: the line, two filters and, with Stiffness, four allpasses (×1.2-1.8 a saw; measured 2026-10-25)
-  syncMul: 2,         // A with Sync: each copy ×1.3-1.9 (saw-square) and ×1.4 on sine (measured 2026-10-25)
 };
+const SYNC_WAVES = new Set(['sawtooth', 'square', 'triangle', 'sine', 'wavetable']);   // the worklet's SYNC_TYPES
 const mxDst = (S, d) => { for (let i = 1; i <= MX_SLOTS; i++) if (S['mx' + i + 'src'] !== 'off' && S['mx' + i + 'dst'] === d) return true; return false; };
 
 export class Voice {
@@ -181,7 +185,10 @@ export class Voice {
 
     // --- Pre-filter sum ---
     const preFilter = ctx.createGain();
-    gA.connect(preFilter); gB.connect(preFilter); ringX.connect(preFilter); noiseGain.connect(preFilter);
+    // The ring and the noise are plugged in only when they sound (ensureRing, ensureNoise: at birth, with
+    // their knob or a matrix slot): a branch connected at level 0 adds exact zeros, yet the browser still
+    // runs it on every block — the noise source and its two filters, the ring's audio-rate product.
+    gA.connect(preFilter); gB.connect(preFilter);
 
     // --- Pre-filter drive (per-voice tanh saturation, dry/wet). Only the dry
     // path always exists: at 0 it passes at gain 1 (EXACTLY transparent). The wet
@@ -243,8 +250,13 @@ export class Voice {
     const filterOut = ctx.createGain();
     if (ft === 'bp') { resOut.connect(lpIn); lp.connect(hpIn); hp.connect(filterOut); }   // series
     else {                                                                                  // parallel (morph / notch)
-      resOut.connect(lpIn); lp.connect(lpMix); lpMix.connect(filterOut);
-      resOut.connect(hpIn); hp.connect(hpMix); hpMix.connect(filterOut);
+      if (ft === 'notch') {
+        resOut.connect(lpIn); lp.connect(lpMix); lpMix.connect(filterOut);
+        resOut.connect(hpIn); hp.connect(hpMix); hpMix.connect(filterOut);
+      }
+      // morph: each skirt is plugged in only while its mix can be above 0 (ensureSkirts, below and in
+      // setMorph): at Low the HP — and at Hi the LP — was filtering into a gain of 0, the costliest
+      // node of the voice when the cutoff is modulated, for nothing.
     }
 
     // Filter modulation — cutoff LFO (all stages) and reso LFO (the
@@ -300,7 +312,10 @@ export class Voice {
     // keep refs for live updates and cleanup
     Object.assign(this, { busA, busB, gA, gB, ringX, noiseGain, noiseSrc, nLP, nHP,
       filterType: ft, lp, hp, lp2, hp2, lpMix, hpMix, fenv, fenvGain, vca, ampMod, panner,
-      preFilter, dvDry, dvOut, vocDry, vocOut, resDry, resOut });
+      preFilter, dvDry, dvOut, vocDry, vocOut, resDry, resOut, filterOut, _lpIn: lpIn, _hpIn: hpIn });
+    if (ft === 'morph') this.ensureSkirts(S.morph);
+    if (S.ring) this.ensureRing();
+    if (S.noise > 0) this.ensureNoise();
     if (S.filterDrive > 0) this.ensureDrive();  // the drive's wet (2x WaveShaper) only if it bites
     if (S.cutLfoLvl > 0) this.ensureCutLfo();   // filter modulation: only what moves something (see above)
     if (S.resLfoLvl > 0) this.ensureResLfo();
@@ -324,14 +339,21 @@ export class Voice {
   // variant; see docs/DESIGN.md): what's expensive is what is computed per sample.
   static cost(S) {
     const c = COST;
-    const osc = o => {
+    const osc = (o, isA) => {
       const copies = (o.wave === 'supersaw' ? 7 : (+S.uniVoices || 1)) * Math.max(1, o.octaves || 1);
-      const w = o.wave === 'sine' ? (S.fmIndex > 0 ? c.sineFm : c.sine) : o.wave === 'fm4' ? c.fm4 : o.wave === 'string' ? (S.excMode === 'bow' || S.excMode === 'breath' ? c.bow : c.string) : c.copy;
-      return copies * w;
+      const kind = o.wave === 'sine' ? (S.fmIndex > 0 ? 'sineFm' : 'sine') : o.wave === 'string' ? (S.excMode === 'bow' || S.excMode === 'breath' ? 'bow' : 'string')
+        : o.wave === 'fm4' || o.wave === 'wavetable' || o.wave === 'square' ? o.wave : 'plain';
+      const per = c.copy[kind] || c.copy.plain;
+      return (c.node[kind] || 0) + copies * (per + (isA && S.syncA === 'on' && SYNC_WAVES.has(o.wave) ? Math.max(c.sync, c.syncRel * per) : 0));
     };
-    let k = c.base + osc(S.oscA) * (S.syncA === 'on' ? c.syncMul : 1) + osc(S.oscB);
+    let k = c.base + osc(S.oscA, true) + osc(S.oscB, false);
+    // filter stages running: the skirts (one at either end of the Morph, both in between and in BP / Notch) × the slope
+    const ft = S.filterType || 'morph', skirts = ft === 'morph' && !(S.morph > 0 && S.morph < 1) ? 1 : 2;
+    const stages = skirts * (S.filterSlope === '24' && ft !== 'notch' ? 2 : 1);
     const fmod = S.filterEnvAmt || S.cutLfoLvl > 0 || S.resLfoLvl > 0 || mxDst(S, 'cutoff') || mxDst(S, 'reso');
-    if (fmod) k += S.filterSlope === '24' && S.filterType !== 'notch' ? c.filterMod24 : c.filterMod;
+    k += (stages - 1) * c.biquad + (fmod ? stages * c.biquadMod : 0);
+    if (S.noise > 0 || mxDst(S, 'lvlNoise')) k += c.noise;
+    if (S.ring || mxDst(S, 'lvlRing')) k += c.ring;
     if (S.filterDrive > 0) k += c.drive + (S.driveChar === 'fold' ? c.fold : 0);
     if (S.vocAmt > 0) k += c.vocal + (mxDst(S, 'vow') ? c.vocMx : S.vocAtk > 0 ? c.vocDyn : 0);   // Life, measured, adds nothing
     if (S.resAmt > 0) k += c.reson;
@@ -341,7 +363,10 @@ export class Voice {
   _buildOscGroup(cfg, dest, freq, startFreq, glide, t) {
     // ONE node per group: the octaves are stacked INSIDE the processor (before,
     // one AudioWorkletNode per octave: up to 8 worklets per voice; now 2).
-    const node = new AudioWorkletNode(this.ctx, 'pulse-processor', {
+    // The processor's name carries the wave: each declares only the params its wave reads, since every
+    // declared param costs CPU on every block (worklets/pulse-processor.js). A is the only sync slave: '-a'.
+    // So a param of ANOTHER wave is missing here (pw on a saw, the FM ones on a string…): all of them optional below.
+    const node = new AudioWorkletNode(this.ctx, (LEAN_WAVES.has(cfg.wave) ? 'pulse-' + cfg.wave + (this.oscs.length === 0 ? '-a' : '') : 'pulse-processor'), {
       numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1],
       processorOptions: {
         type: cfg.wave, phase: (cfg.phase || 0) / 360, octaves: cfg.octaves,
@@ -359,17 +384,16 @@ export class Voice {
     const dParam = node.parameters.get('detune');
     const pParam = node.parameters.get('pulseWidth');
     const sParam = node.parameters.get('spread');
-    sParam.value = this.S.spread;
+    if (sParam) sParam.value = this.S.spread;
     const drParam = node.parameters.get('drift'); drParam.value = this.S.drift;
     const uvParam = node.parameters.get('uniVoices'); uvParam.value = +this.S.uniVoices || 1;
     const udParam = node.parameters.get('uniDetune'); udParam.value = this.S.uniDetune;
-    const fmRParam = node.parameters.get('fmRatio'); fmRParam.value = this.S.fmRatio;
-    const fmIParam = node.parameters.get('fmIndex'); fmIParam.value = this.S.fmIndex;
-    const fmFParam = node.parameters.get('fmFb'); if (fmFParam) fmFParam.value = this.S.fmFb;   // may be missing (old cached worklet)
+    const fmRParam = node.parameters.get('fmRatio'); if (fmRParam) fmRParam.value = this.S.fmRatio;
+    const fmIParam = node.parameters.get('fmIndex'); if (fmIParam) fmIParam.value = this.S.fmIndex;
+    const fmFParam = node.parameters.get('fmFb'); if (fmFParam) fmFParam.value = this.S.fmFb;
     // FM4: algorithm + ratio/level/decay × 4 + feedback, set at birth and live by name (setFm4)
     const fm4P = {};
     for (const k of FM4_KEYS) { const ap = node.parameters.get(k); if (ap) { ap.value = /^fm4L\d$/.test(k) ? this._fm4Lvl(+k[4]) : +this.S[k]; fm4P[k] = ap; } }
-    // may be missing if the browser served an old worklet from cache: degrade without crashing
     const wtParam = node.parameters.get('wtPos'); if (wtParam) wtParam.value = this.S.wtPos;
     const syncParam = node.parameters.get('syncRatio'), slaveParam = node.parameters.get('slave');   // sync (only A uses them)
     const strP = {};   // string: Bright, Decay, Position and Stiffness, at birth and live (setStr)
@@ -398,7 +422,7 @@ export class Voice {
       dParam.setValueAtTime(cfg.detune + this.S.pitchEnvAmt, t);
       dParam.setTargetAtTime(cfg.detune, t, Math.max(0.001, this.S.pitchEnvDec) / 4);
     }
-    pParam.value = this._clampPW(this.S.pulseWidth);
+    if (pParam) pParam.value = this._clampPW(this.S.pulseWidth);
 
     node.connect(dest);
     this.oscs.push({ node, freq: fParam, detune: dParam, pw: pParam, sp: sParam, dr: drParam,
@@ -413,7 +437,7 @@ export class Voice {
   // rest (vibrato, pitch env, glide, bend, the matrix's «Pitch») moves both
   // at once and doesn't change the ratio. 0 = free. Live: the Sync button.
   setSync(on) {
-    const a = this.oscs[0]; if (!a || !a.syncR) return;   // old cached worklet: no sync
+    const a = this.oscs[0]; if (!a || !a.syncR) return;
     const { oscA, oscB } = this.S;
     a.syncR.value = on ? Math.pow(2, (oscB.oct || 0) - (oscA.oct || 0) + ((oscB.detune || 0) - (oscA.detune || 0)) / 1200) : 0;
   }
@@ -517,7 +541,16 @@ export class Voice {
     if (this._connPwm || this.disposed) return; this._connPwm = true;
     this.pwmFade = this._lfoFadeGain();
     this.pwmG = this._lfoGain('pwm'); this.pwmG.connect(this.pwmFade);
-    this.oscs.forEach(o => this.pwmFade.connect(o.pw));
+    this.oscs.forEach(o => o.pw && this.pwmFade.connect(o.pw));
+  }
+  // Mixer and filter branches on demand (the reason why, in the constructor). Never unplugged again:
+  // the branch's own gain takes it back to 0.
+  ensureRing()  { if (this._connRing  || this.disposed) return; this._connRing  = true; this.ringX.connect(this.preFilter); }
+  ensureNoise() { if (this._connNoise || this.disposed) return; this._connNoise = true; this.noiseGain.connect(this.preFilter); }
+  ensureSkirts(m) {
+    if (this.filterType !== 'morph' || this.disposed) return;
+    if (m < 1 && !this._connLp) { this._connLp = true; this.resOut.connect(this._lpIn); this.lp.connect(this.lpMix); this.lpMix.connect(this.filterOut); }
+    if (m > 0 && !this._connHp) { this._connHp = true; this.resOut.connect(this._hpIn); this.hp.connect(this.hpMix); this.hpMix.connect(this.filterOut); }
   }
   ensurePan()   { if (this._connPan   || this.disposed) return; this._connPan   = true; this.panG = this._lfoGain('pan'); this.panG.connect(this.panner.pan); }
   // Filter and drive modulation, on demand (the reason why, in the constructor)
@@ -822,7 +855,7 @@ export class Voice {
   _mxDestParams(dst, i = 0) {   // i: the slot asking (an «Amount i» from slot i is ignored)
     switch (dst) {
       case 'pitch':  return this.oscs.map(o => o.detune);
-      case 'pw':     return this.oscs.map(o => o.pw);
+      case 'pw':     return this.oscs.map(o => o.pw).filter(Boolean);
       // cutoff through the biquad's DETUNE (cents): computedFreq = freq·2^(det/1200),
       // exponential and never crossing 0 Hz. All the stages, like the cutLFO.
       case 'cutoff': return [this.lp, this.hp, this.lp2, this.hp2].filter(Boolean).map(f => f.detune);
@@ -830,12 +863,12 @@ export class Voice {
       case 'amp':    return [this.ampMod.gain];
       case 'pan':    return [this.panner.pan];
       case 'wt':     return this.oscs.map(o => o.wt).filter(Boolean);
-      case 'fm':     return this.oscs.map(o => o.fmI);           // FM index (k-rate; its min 0 clips)
+      case 'fm':     return this.oscs.map(o => o.fmI).filter(Boolean);           // FM index (k-rate; its min 0 clips)
       // Roadmap 7.0 · 2.4 — Mixer: the gain of each source (below 0, inverted phase)
       case 'lvlA':   return [this.gA.gain];
       case 'lvlB':   return [this.gB.gain];
-      case 'lvlRing':return [this.ringX.gain];
-      case 'lvlNoise': return [this.noiseGain.gain];
+      case 'lvlRing':this.ensureRing(); return [this.ringX.gain];
+      case 'lvlNoise': this.ensureNoise(); return [this.noiseGain.gain];
       case 'pitchA': return [this.oscs[0].slave || this.oscs[0].detune];   // only A, and only as SLAVE: the sync sweep doesn't move the master
       case 'drive':  this.ensureDrive(); return [this.dvMod];    // input gain of the curve (audible with Drive > 0)
       case 'resMat': this.ensureReson(); return this._resMatMods();
@@ -891,8 +924,8 @@ export class Voice {
 
   // ---------- live updates (called by the engine when knobs are turned) ----------
   setLevel(o, v) { (o === 'A' ? this.gA : this.gB).gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
-  setRing(r)   { this.ringX.gain.setTargetAtTime(r, this.ctx.currentTime, 0.02); }
-  setNoise(n)  { this.noiseGain.gain.setTargetAtTime(n * Voice._noiseColorCfg(this.S.noiseColor).mk, this.ctx.currentTime, 0.02); }
+  setRing(r)   { if (r) this.ensureRing(); this.ringX.gain.setTargetAtTime(r, this.ctx.currentTime, 0.02); }
+  setNoise(n)  { if (n > 0) this.ensureNoise(); this.noiseGain.gain.setTargetAtTime(n * Voice._noiseColorCfg(this.S.noiseColor).mk, this.ctx.currentTime, 0.02); }
   setNoiseColor(c) {
     const tc = this.ctx.currentTime, nf = Voice._noiseColorCfg(c);
     this.nLP.frequency.setTargetAtTime(nf.lp, tc, 0.02);
@@ -903,7 +936,7 @@ export class Voice {
     [this.lp, this.hp, this.lp2, this.hp2].forEach(f => f && f.frequency.setTargetAtTime(v, tc, 0.02)); }
   setKeytrack(kt, cutoffHz) { this.ktMul = kt ? Math.pow(this.noteFreq / 261.63, kt) : 1; this.setCutoff(cutoffHz); }
   setReso(q)   { const tc = this.ctx.currentTime, v = this.filterType === 'bp' ? q / 2 : q; this.lp.Q.setTargetAtTime(v, tc, 0.02); this.hp.Q.setTargetAtTime(v, tc, 0.02); }
-  setMorph(m)  { if (this.filterType !== 'morph') return; const tc = this.ctx.currentTime; this.lpMix.gain.setTargetAtTime(1 - m, tc, 0.02); this.hpMix.gain.setTargetAtTime(m, tc, 0.02); }
+  setMorph(m)  { if (this.filterType !== 'morph') return; this.ensureSkirts(m); const tc = this.ctx.currentTime; this.lpMix.gain.setTargetAtTime(1 - m, tc, 0.02); this.hpMix.gain.setTargetAtTime(m, tc, 0.02); }
   setFilterEnvAmt(hz) { if (hz) this.ensureFenv(); this.fenvGain.gain.setTargetAtTime(hz, this.ctx.currentTime, 0.02); }
   setFilterDrive(v) {
     if (v > 0) this.ensureDrive();
@@ -914,11 +947,11 @@ export class Voice {
     this._driveApply();
     this.dvWet.gain.setTargetAtTime(v, tc, 0.02);
   }
-  setPulseWidth(pw)   { const tc = this.ctx.currentTime, v = this._clampPW(pw); this.oscs.forEach(o => o.pw.setTargetAtTime(v, tc, 0.02)); }
-  setSpread(v)        { const tc = this.ctx.currentTime; this.oscs.forEach(o => o.sp.setTargetAtTime(v, tc, 0.02)); }
+  setPulseWidth(pw)   { const tc = this.ctx.currentTime, v = this._clampPW(pw); this.oscs.forEach(o => o.pw && o.pw.setTargetAtTime(v, tc, 0.02)); }
+  setSpread(v)        { const tc = this.ctx.currentTime; this.oscs.forEach(o => o.sp && o.sp.setTargetAtTime(v, tc, 0.02)); }
   setDrift(v)         { const tc = this.ctx.currentTime; this.oscs.forEach(o => o.dr.setTargetAtTime(v, tc, 0.02)); }
   setUnison(n, ct)    { const tc = this.ctx.currentTime; this.oscs.forEach(o => { o.uv.setValueAtTime(+n || 1, tc); o.ud.setTargetAtTime(ct, tc, 0.02); }); }
-  setFM(ratio, index, fb = 0) { const tc = this.ctx.currentTime; this.oscs.forEach(o => { o.fmR.setValueAtTime(ratio, tc); o.fmI.setTargetAtTime(index, tc, 0.02); if (o.fmF) o.fmF.setTargetAtTime(fb, tc, 0.02); }); }
+  setFM(ratio, index, fb = 0) { const tc = this.ctx.currentTime; this.oscs.forEach(o => { if (!o.fmR) return; o.fmR.setValueAtTime(ratio, tc); o.fmI.setTargetAtTime(index, tc, 0.02); o.fmF.setTargetAtTime(fb, tc, 0.02); }); }
   // Level of operator i with its velocity sensitivity (fm4V, the DX7's «key velocity
   // sensitivity»): at 0 the level doesn't depend on how hard you hit; at 1 it is
   // proportional to velocity. In a modulator the level IS the index: hitting
@@ -1202,7 +1235,7 @@ export class Voice {
       try { this._mxConsts[k].disconnect(); } catch (e) {}
     }
     [this.busA, this.busB, this.gA, this.gB, this.ringX, this.noiseGain, this.nLP, this.nHP,
-     this.lp, this.hp, this.lp2, this.hp2, this.lpMix, this.hpMix, this.fenvGain, this.vca, this.ampMod, this.panner,
+     this.lp, this.hp, this.lp2, this.hp2, this.lpMix, this.hpMix, this.filterOut, this.fenvGain, this.vca, this.ampMod, this.panner,
      this.dvDry, this.dvLinIn, this.dvLin, this.dvDryL, this.dvPre, this.dvShaper, this.dvPost, this.dvWet, this.dvOut, this.dvBias, this.dvComp, this.dvDC, this.dvMod, ...(this.resMatG || []),
      this.vocDry, this.vocOut, this.vocWet, this.vocCtl, this.vocWanderGain, this.vocBurstGain, this.vocBurstBp,
      ...(this.vocBqs || []), ...(this.vocGains || []), ...(this.vocShapers || []),

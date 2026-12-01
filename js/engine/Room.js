@@ -29,8 +29,8 @@ export const LIM_LOOKAHEAD = 0.006, LIM_CEIL_DB = -1, LIM_MAKEUP_DB = 1.71, LIM_
 // With this headroom a four-note pad chord doesn't touch it: the limiter is a
 // safety net again. Calibrated by measuring the factory presets.
 export const HEADROOM_DB = -9;
-// Audio CPU of what is PLUGGED IN in a Room, in «simple voices» (Voice.cost's unit: 1 ≈ 1.6 % of a core,
-// offline render), for AudioEngine's shared budget (Room.cost). Measured 2026-11-28 on 8-16 Rooms per variant,
+// Audio CPU of what is PLUGGED IN in a Room, in «simple voices» (Voice.cost's unit: 1 ≈ 1.6-1.9 % of a core,
+// offline render — what a simple voice cost until 2026-11-30; see Voice.js COST), for AudioEngine's shared budget (Room.cost). Measured 2026-11-28 on 8-16 Rooms per variant,
 // one note per part: the convolution costs in proportion to its IR (1.8 s → 1.1, 5 s → 1.9, 12 s → 3.5,
 // 20 s → 5.5: a part with a long hall weighs five voices); the plate does not depend on Size.
 // Before, the budget did not see them — with a Room per part, 16 parts saturated the audio thread.

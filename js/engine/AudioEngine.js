@@ -46,8 +46,8 @@ const MONO_XF = 0.005;
 // Audio CPU budget (live only). All the engines of the SAME context — the
 // 4 parts of a scene — render on the same audio thread, so the limit is
 // SHARED: it is kept per context (budgetOf), not per engine. Each voice weighs
-// what the things it has switched on cost (Voice.cost, in «simple voices»: two
-// saws with a static filter = 1). When over, it frees from what is heard least
+// what the things it has switched on cost (Voice.cost, in «simple voices»: the unit is what two
+// saws with a static filter cost until 2026-11-30 — that voice is now 0.33 of it). When over, it frees from what is heard least
 // to what is heard most: (1) the oldest release tail of ANY part, faded out in
 // TAIL_FADE; (2) the oldest held voice of the part asking for the note — never
 // a sustained note of another instrument.
@@ -58,6 +58,9 @@ const MONO_XF = 0.005;
 // 8-104 underruns in 10 s with 36, 1-9 with 28, 0-5 with 22 (2026-11-28, headless
 // Chrome, scene's space). 28 keeps that extreme case at a click or so; alone, an
 // engine with a hall and a delay keeps ~25 voices (MAX_POLY 10 held + tails).
+// 2026-11-30: the voice got three times cheaper (Voice.js COST) and the unit and the 28 stayed, so the
+// same CPU now holds more of them — in the stress test, «eight parts» 20 → 28 voices alive and the
+// long pad chords 21 → 52, with 0 underruns in three runs of each and the thread 64-68 % busy.
 // Offline (selftest, SFZ) there are no deadlines and no limit.
 export const VOICE_BUDGET = 28;
 // Fixed cost of an engine with no notes, in the same «simple voices» (measured: 2.5 %
@@ -72,6 +75,18 @@ const DIST_TYPES = ['soft', 'hard', 'fuzz', 'rect'];
 const FX_XF = 0.01;   // s: time constant of the crossfade from the bypass to the worklet when it is born live
 const budgets = new WeakMap();
 export const budgetOf = ctx => { let s = budgets.get(ctx); if (!s) budgets.set(ctx, (s = new Set())); return s; };
+// What a context is spending of the budget right now: its engines (with their Rooms) and every voice and
+// tail still rendering. _makeRoom decides with it; the output meter shows it (ui/meter.js).
+const budgetLive = v => v && !v.disposed && !v._going;
+export function budgetUse(ctx) {
+  let used = 0;
+  for (const e of budgetOf(ctx)) {
+    used += e.engineCost();
+    for (const v of e.voices.values()) if (budgetLive(v)) used += v.cost || 1;
+    for (const v of e.tails) if (budgetLive(v)) used += v.cost || 1;
+  }
+  return used;
+}
 // Performance sources (wheel, aftertouch, expression): smoothing of MIDI's 1/127 jumps
 const PERF_TAU = 0.02;
 // The wheel's DEFAULT job (2026-11-11): while no matrix row takes «Wheel (CC1)» as its source, the wheel
@@ -94,7 +109,7 @@ const MACROS = [['mac1', 'macro1'], ['mac2', 'macro2']];   // matrix source ← 
 // The ?v=N breaks the browser's heuristic cache: BUMP IT when worklet code
 // changes (otherwise the browser may pair new modules with an old processor
 // and the new parameters arrive undefined -> crash when creating voices).
-const WK_V = '?v=23';  // v23: the Recycler's Color (a band-pass per grain; its feedback is gone); v22: the Recycler's Hold; v21: recycle-processor (the Room's Recycler); v20: destroy-processor (the part's Dist · Flanger: drive types, crush, lows, flanger with feedback and splices); v19: the FM4's operators get a shape (ADSR, key scaling, detune, fixed Hz) and their own feedback (fm4Fb); v18: the breath (a jet into the bore); v17: the String's exciter (bow): excPress/excSpeed/excNoise + the 'lift' message; v16: waves 'wavetable' and 'string' (formerly 'tabla' and 'cuerda'); v15: the pulse comes out centred (without the DC of its width); v14: «string» wave (Karplus-Strong); v13: hard sync (syncRatio, slave) in the oscillator; v12: the limiter sends peaks and reduction to the meter; v11: seeded randomness + key sync of the 2-op FM modulator; v10: shift-processor (shimmer) + plate decay up to 1 (freeze); v9: start gate at t0 + FM4 clock
+const WK_V = '?v=24';  // v24: pulse-processor under one name per wave, each with only its params (CPU per voice); v23: the Recycler's Color (a band-pass per grain; its feedback is gone); v22: the Recycler's Hold; v21: recycle-processor (the Room's Recycler); v20: destroy-processor (the part's Dist · Flanger: drive types, crush, lows, flanger with feedback and splices); v19: the FM4's operators get a shape (ADSR, key scaling, detune, fixed Hz) and their own feedback (fm4Fb); v18: the breath (a jet into the bore); v17: the String's exciter (bow): excPress/excSpeed/excNoise + the 'lift' message; v16: waves 'wavetable' and 'string' (formerly 'tabla' and 'cuerda'); v15: the pulse comes out centred (without the DC of its width); v14: «string» wave (Karplus-Strong); v13: hard sync (syncRatio, slave) in the oscillator; v12: the limiter sends peaks and reduction to the meter; v11: seeded randomness + key sync of the 2-op FM modulator; v10: shift-processor (shimmer) + plate decay up to 1 (freeze); v9: start gate at t0 + FM4 clock
 const workletsLoaded = new WeakSet();
 export async function loadWorklets(ctx) {
   if (workletsLoaded.has(ctx)) return;
@@ -625,13 +640,8 @@ export class AudioEngine {
   _makeRoom(cost) {
     if (this.offline) return;
     const now = this.ctx.currentTime;
-    const live = v => v && !v.disposed && !v._going;
-    let used = 0;
-    for (const e of this.budget) {
-      used += e.engineCost();
-      for (const v of e.voices.values()) if (live(v)) used += v.cost || 1;
-      for (const v of e.tails) if (live(v)) used += v.cost || 1;
-    }
+    const live = budgetLive;
+    let used = budgetUse(this.ctx);
     while (used + cost > VOICE_BUDGET + 1e-9) {          // (margin: so that rounding in the sum doesn't fade out one tail too many)
       let old = null, owner = null;
       for (const e of this.budget) for (const v of e.tails) if (live(v) && v._relAt <= now + 0.005 && (!old || v._relAt < old._relAt)) { old = v; owner = e; }

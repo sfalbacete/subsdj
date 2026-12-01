@@ -96,7 +96,7 @@ const audioReady = engine.init();
 audioReady
   .then(() => {
     initScope(document.getElementById('scope'), document.getElementById('spectrum'));
-    initMeter();         // output meter: L/R peaks and limiter reduction
+    initMeter();         // output meter: L/R peaks, limiter reduction and voice budget in use
     if (!isStatus('powerInfo', 'on')) setStatus('powerInfo', 'wait', 'audio ready: press a key or a note to play');
   })
   .catch(err => {

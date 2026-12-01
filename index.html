@@ -173,8 +173,8 @@
 <!-- THE OUTPUT, always in sight (every screen): oscilloscope, spectrum and meter of the master -->
 <div id="viz">
       <div class="vizrow"><canvas id="scope" title="Oscilloscope. Click: scope / single cycle"></canvas><canvas id="spectrum" title="Spectrum of the output. Click: detail / smooth / polar"></canvas>
-        <div class="meter" id="meter" title="Output meter: L/R peaks and limiter gain reduction (violet)">
-          <div class="mt-bars"><div class="mt-scale"><span style="--at:100%">0</span><span style="--at:87.5%">6</span><span style="--at:75%">12</span><span style="--at:50%">24</span><span style="--at:0%">48</span></div><div class="mt-ch"><i></i><b></b></div><div class="mt-ch"><i></i><b></b></div><div class="mt-gr"><i></i></div></div>
+        <div class="meter" id="meter" title="Output meter: L/R peaks, limiter gain reduction (violet) and, on the right, how much of the voice budget is in use">
+          <div class="mt-bars"><div class="mt-scale"><span style="--at:100%">0</span><span style="--at:87.5%">6</span><span style="--at:75%">12</span><span style="--at:50%">24</span><span style="--at:0%">48</span></div><div class="mt-ch"><i></i><b></b></div><div class="mt-ch"><i></i><b></b></div><div class="mt-gr"><i></i></div><div class="mt-use"><i></i></div></div>
           <div class="mt-foot"><span id="mtPk">−∞</span><button type="button" id="mtLed" title="Lights up when the limiter works and stays lit: click to clear it">Lim</button></div>
         </div>
       </div>
