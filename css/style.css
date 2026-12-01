@@ -1146,8 +1146,9 @@ body.midi-learn [data-cc]::after{content:"CC" attr(data-cc);position:absolute;to
 #screenTabs button{flex:none;padding:6px 14px;font-size:11px;letter-spacing:var(--title-space);text-transform:var(--title-case);}
 
 /* Presets screen: the Library by sections, in columns (ui/libraryScreen.js) */
-#library{overflow-y:auto;}   /* the Library is the only thing that scrolls (vertically): the columns balance in height */
-#library .lib-bar{position:sticky;top:-8px;z-index:2;background:var(--panel-face);padding:6px 0;margin:-6px 0 4px;}
+/* the list is the only thing that scrolls (vertically): the columns balance in height. The bar sits above the scroller
+   instead of sticking over it: a sticky bar needs an opaque background, and the panel's gradient squeezed into it showed as a patch */
+#library .lib-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;}
 #presetList{columns:220px;column-gap:16px;flex:none;}
 .pl-sec{break-inside:avoid;margin-bottom:12px;}
 .pl-sec.big{break-inside:auto;}   /* a 70-item section must not be a mile-long column */
