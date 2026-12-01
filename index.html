@@ -3,7 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SUBSDJ</title>
+<title>SUBSDJ · free online synthesizer in your browser</title>
+<!-- For search engines. The title is the heaviest signal, so it says what this is, not just the name.
+     canonical: one address for the page, whatever query string (?batch=…) or /index.html it was reached by.
+     JSON-LD: the page is an app with almost no prose, so this block tells the crawler in its own vocabulary
+     (schema.org) what a reader would get from the panel. One language only: a second one would need its own
+     URL (hreflang points at pages, not at strings). No <meta name="keywords">: Google ignores it; the words
+     that matter are in the title, the description and «keywords» below. -->
+<link rel="canonical" href="https://sfalbacete.github.io/subsdj/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "SUBSDJ",
+  "alternateName": "SUBSDJ synthesizer",
+  "url": "https://sfalbacete.github.io/subsdj/",
+  "description": "A synthesizer in your browser, built with the Web Audio API: subtractive, FM, wavetables, formants, resonators, effects, parts and generative music. Nothing to install.",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Software synthesizer",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript and the Web Audio API (AudioWorklet)",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "sameAs": "https://github.com/sfalbacete/subsdj",
+  "image": "https://sfalbacete.github.io/subsdj/img/og.png",
+  "screenshot": "https://sfalbacete.github.io/subsdj/img/og.png",
+  "keywords": "online synthesizer, browser synth, web synth, Web Audio API, virtual analog, subtractive synthesizer, FM synthesis, wavetable, formant, physical modeling, resonator, granular, step sequencer, arpeggiator, generative music, multitimbral, free, open source",
+  "featureList": [
+    "Subtractive, FM (4 operators), wavetable, formant and resonator sound engines",
+    "Filter, envelopes, LFOs and a modulation matrix",
+    "Effects: drive, distortion, flanger, delay, reverb, granular recycler",
+    "Arpeggiator, step sequencer and pattern player",
+    "Scenes of up to 8 parts with a mixer",
+    "Generative music",
+    "Computer keyboard and touch playing",
+    "Preset bank"
+  ]
+}
+</script>
 <!-- Card shown when the link is shared (Open Graph: Facebook, LinkedIn, WhatsApp…; twitter:card for X).
      The image goes with an ABSOLUTE URL (the networks don't resolve relative paths); the selftest's
      «social card» check makes sure the file exists and measures what width/height say. -->
