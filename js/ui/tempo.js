@@ -1,4 +1,4 @@
-/* SUBSDJ · the tempo on the keyboard bar (2026-11-08): the «Click» switch — a metronome
+/* SUBSDJ · the tempo by the header's clock (2026-11-08; on the keyboard bar until 2026-12-01): the «Click» switch — a metronome
    (engine/Metronome.js) — and the «Tap» button (TapTempo). Both are of whoever PLAYS, not
    of the preset: nothing of them goes into presets, scenes or MIDI learn, and the click is
    not an undo step. The BPM the tap writes is a BPM like any other: it goes through the
@@ -22,7 +22,7 @@ export const clickOn = () => !!(metro && metro.running);
 export function setClick(on) { if (setClickFn && on !== clickOn()) setClickFn(on); }
 
 function initClick() {
-  const grp = document.getElementById('kbClick'), sw = document.getElementById('clickSw');
+  const grp = document.getElementById('clickGrp'), sw = document.getElementById('clickSw');
   if (!grp || !sw) return;
   const [offBtn, onBtn] = sw.querySelectorAll('button');
   const paint = on => { offBtn.classList.toggle('active', !on); onBtn.classList.toggle('active', on); };

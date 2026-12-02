@@ -85,7 +85,7 @@ function show(el) {
     });
     if (away.size) {
       l2.append(' · on the ');
-      [...away].forEach((s, i) => { if (i) l2.append(' and '); const t = document.createElement('span'); t.className = 'en'; t.textContent = tabOf(s)?.textContent.trim() || s; l2.append(t); });
+      [...away].forEach((s, i) => { if (i) l2.append(' and '); const t = document.createElement('span'); t.className = 'en'; t.textContent = tabOf(s)?.dataset.name || s; l2.append(t); });
       l2.append(away.size > 1 ? ' screens' : ' screen');
     }
   }

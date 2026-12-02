@@ -971,16 +971,25 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:1px solid colo
 .bkey.on .klab{color:var(--ink-on-accent2);background:rgba(255,255,255,.3);border-color:color-mix(in srgb,var(--ink-on-accent2) 35%,transparent);}
 .kname{pointer-events:none;font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--dim);}
 .wkey.on .kname{color:var(--ink-on-accent);}
-/* Beside the keys, the PERFORMANCE section of the keyboard module (the hardware's left cheek): a column —
-   the octave, four icon buttons (touch, Seq Rec, click, tap), the bend range — and the two touch strips */
+/* Beside the keys, the PERFORMANCE section of the keyboard module (the hardware's left cheek): a column of
+   labelled rows — what belongs to the KEYS: octave, bend range, chord, touch, Seq Rec; every control the same
+   width, its name on the left — and the two touch strips. Click and Tap are the clock's: up in the header */
 #kbSide{flex:none;display:flex;gap:12px;padding:8px 12px 8px 10px;}
-.kb-col{display:flex;flex-direction:column;align-items:center;justify-content:space-between;}
+.kb-col{width:152px;display:flex;flex-direction:column;justify-content:space-between;}
+.kb-row{display:flex;align-items:center;justify-content:space-between;}
+.kb-row .fieldlab{margin:0;white-space:nowrap;}
 #kbSide .stepper .num{min-width:50px;}
-.kb-ico{display:grid;grid-template-columns:repeat(2,32px);gap:6px;}
 /* an icon button: either a real .btn.hico (touch, tap) or a switch — the Off · On .seg.sw laid invisible over an
    icon, so whatever binds the switch never notices; lit = the icon in the accent, with its halo */
 .kb-btn{position:relative;display:flex;width:32px;height:28px;}
-.kb-btn > .btn{width:100%;height:100%;justify-content:center;padding:0;border-radius:var(--r-ctl);}
+header .kb-btn.swc{flex:none;border-radius:var(--r-btn);}   /* the Click: round like its neighbours up there */
+/* the wide face of a row (Touch, Seq Rec): icon + what it is set to, as wide as the steppers */
+.btn.hico.kb-wide,.kb-btn.swc.kb-wide{width:106px;height:24px;justify-content:flex-start;gap:7px;padding:0 8px;border-radius:var(--r-ctl);
+  font-size:11px;letter-spacing:0;color:var(--dim);}
+.btn.hico.kb-wide svg,.kb-btn.swc.kb-wide > svg{width:14px;height:14px;flex:none;}
+.kb-val{line-height:16px;}   /* a value, written like the select's above it — not a label: no --lab-case */
+#kbRec .kb-val::after{content:"Off";}
+#kbRec:has(button:last-child.active) .kb-val::after{content:"Rec";}
 .kb-btn.swc{align-items:center;justify-content:center;gap:0;box-sizing:border-box;background:var(--btn-face) padding-box,var(--btn-bevel) border-box;border:1px solid transparent;
   border-radius:var(--r-ctl);color:var(--dim);box-shadow:var(--btn-shadow);transition:color .15s,border-color .15s,box-shadow .15s;}
 .kb-btn.swc:hover{color:var(--ink);}
@@ -994,8 +1003,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:1px solid colo
 #kbRec:has(button:last-child.active){color:var(--hot);border-color:var(--hot);animation:recArmed 1.2s ease-in-out infinite;}
 @keyframes recArmed{50%{box-shadow:0 0 12px color-mix(in srgb,var(--hot) 70%,transparent);}}
 /* Click (ui/tempo.js): the icon flashes on every beat, more on the 1 — a visual metronome with the sound down */
-#kbClick.beat > svg{animation:clickBeat .18s ease-out;}
-#kbClick.bar > svg{animation:clickBar .24s ease-out;}
+#clickGrp.beat > svg{animation:clickBeat .18s ease-out;}
+#clickGrp.bar > svg{animation:clickBar .24s ease-out;}
 @keyframes clickBeat{from{color:var(--ink);filter:drop-shadow(0 0 4px var(--accent));}}
 @keyframes clickBar{from{color:var(--hot);filter:drop-shadow(0 0 6px var(--hot));}}
 /* Touch: the button draws the velocity curve in use (soft bulges up, hard sags); the three-option .seg stays in the DOM, unseen */
@@ -1006,7 +1015,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:1px solid colo
 /* Chord (ui/keyboard.js): the key one-finger chords are played in — root + scale, the column's width. Off, it is
    as dim as an unlit switch; on, both take the accent. The chord's other keys light up softer than the pressed one */
 .kb-chord{display:flex;gap:4px;width:106px;}
-.kb-chord:not(.on) #chordRoot,.kb-chord:not(.on) #kbLead{display:none;}   /* off: just «Chord off», the whole row */
+.kb-chord:not(.on) #chordRoot,.kb-chord:not(.on) #kbLead{display:none;}   /* off: just «Off», the whole width */
 #kbLead{flex:none;width:22px;height:24px;}
 .kb-chord select{height:24px;padding:0 3px;font-size:11px;line-height:20px;color:var(--dim);}
 .kb-chord select::picker-icon{display:none;}
@@ -1365,6 +1374,8 @@ body:not(.parts) #partsBar{flex:none;}
 #top{grid-template-columns:minmax(0,1fr) 360px;}
 #top #presetNav{flex:none;}
 #presetPick{width:250px;}
+/* Click and Tap came up beside the clock (2026-12-01): their 80 px come from the tabs, cut to three letters
+   (Dsg · Seq · Pat · Prs; the whole name is each one's tooltip) — nothing else in the row gives but the preset bar */
 
 /* A COLOUR PER PART: the hue comes from the part's place (--ph, set by the UI); --pc is that colour. On <body> it is
    the part the rack edits, so everything that belongs to «this part» wears it: the handles, the strips' names, the key zones and every «Part N» label. Quiet on purpose: the modules carry no mark. */

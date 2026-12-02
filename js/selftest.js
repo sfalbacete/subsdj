@@ -657,7 +657,7 @@ export async function runSelfTest() {
     applyCC(33, 1);
     const okBind = Math.abs(CONTROLS.reso.get() - 24) < 0.11;   // top of the range (step 0.1)
     armLearn('waveA'); learnCapture(34);
-    applyCC(34, 0.36);                            // zone 3 of 7 → 'sine' (7 waves since FM4: 0.36·7 = 2.5 → index 2)
+    applyCC(34, 0.3);                             // zone 3 of 9 → 'sine' (9 waves since Metal: 0.3·9 = 2.7 → index 2)
     const okZone = CONTROLS.waveA.get() === 'sine';
     const okFree = applyCC(99, 1) === false;      // an unbound CC is not consumed
     setDevice('selftest');                        // rereads from localStorage: the binding survives
@@ -814,7 +814,7 @@ export async function runSelfTest() {
       // preset rewrites Save's) in a microtask, and the previous check ends without yielding
       await wait(0);
       const icons = [...hdr.querySelectorAll('.btn.hico')];
-      if (icons.length < 13) problems.push('only ' + icons.length + ' icon buttons in the header (expected 13: ‹ › save, save as, file, undo, redo, compare, MIDI map, record, parts, reset, panic)');
+      if (icons.length < 14) problems.push('only ' + icons.length + ' icon buttons in the header (expected 14: ‹ › save, save as, file, undo, redo, compare, tap, MIDI map, record, parts, reset, panic)');
       for (const b of icons) {
         const id = b.id || '?';
         if (!b.querySelector('svg')) problems.push(id + ': no icon');
@@ -837,7 +837,7 @@ export async function runSelfTest() {
       else {
         const sp = hdr.querySelector('.sp');
         if (hdr.scrollWidth > hdr.clientWidth + 1) problems.push('with the Parts on the header overflows (' + hdr.scrollWidth + ' in ' + hdr.clientWidth + ')');
-        if (!sp || sp.offsetWidth < 4) problems.push('with the Parts on there is no room left in the header (' + (sp ? sp.offsetWidth : '?') + ' px)');
+        if (!sp || sp.offsetWidth < 4) problems.push('with the Parts on there is no room left in the header (' + (sp ? sp.offsetWidth : '?') + ' px · ' + [...hdr.children].map(e => (e.id || e.className) + ' ' + e.offsetWidth).join(', ') + ')');
       }
       // (4)
       const cb = document.getElementById('clkBpm'), cs = document.getElementById('clkSwing'), shown = c => c.querySelector('.val').textContent;
@@ -1299,7 +1299,7 @@ export async function runSelfTest() {
       if (fast !== 220 || slow !== 40) problems.push('clamp: ' + fast + ' / ' + slow + ' (expected 220 / 40)');
       // (3)
       const sw = document.getElementById('clickSw'), swOn = () => !!sw && sw.lastElementChild.classList.contains('active');
-      if (!sw || !document.getElementById('tapBtn')) problems.push('no Click switch or Tap button on the keyboard bar');
+      if (!sw || !document.getElementById('tapBtn')) problems.push('no Click switch or Tap button by the clock in the header');
       else if (part().ready) {
         sw.querySelector('button:not(.active)').click();
         const live = clockOf(part().ctx), mt = metronome();

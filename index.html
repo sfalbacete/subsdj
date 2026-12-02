@@ -121,10 +121,10 @@
     <h1 id="aboutBtn" title="About SUBSDJ: version, date, code and license">SUB<strong>SDJ</strong></h1><span id="hdrVer"></span>
   </div>
   <nav class="seg" id="screenTabs" title="Screens: each one is a fixed panel with the modules for its job">
-    <button data-screen="design" title="Sound design: oscillators, filter, envelopes, modulation and effects">Design</button>
-    <button data-screen="sequencing" title="Sequencing: arpeggiator, sequencers, parts, harmony, players and arrangement">Sequencing</button>
-    <button data-screen="pattern" data-needs="parts" title="Pattern: the loop a part's player repeats — record, fix, write it" data-off-title="Pattern needs «Parts» on (the layers icon on the right)">Pattern</button>
-    <button data-screen="presets" title="Presets: the whole bank at a glance">Presets</button>
+    <button data-screen="design" data-name="Design" title="Sound design: oscillators, filter, envelopes, modulation and effects">Dsg</button>
+    <button data-screen="sequencing" data-name="Sequencing" title="Sequencing: arpeggiator, sequencers, parts, harmony, players and arrangement">Seq</button>
+    <button data-screen="pattern" data-name="Pattern" data-needs="parts" title="Pattern: the loop a part's player repeats — record, fix, write it" data-off-title="Pattern needs «Parts» on (the layers icon on the right)">Pat</button>
+    <button data-screen="presets" data-name="Presets" title="Presets: the whole bank at a glance">Prs</button>
   </nav>
   <div id="presetBar">
     <span class="hgrp" id="presetNav">
@@ -179,10 +179,15 @@
   <!-- Clock: tempo and swing, GLOBAL (Room keys: with Parts on they belong to every part).
        Drag up / down (Shift = fine) · double-click to type · arrows when focused -->
   <button id="playBtn" class="btn hico" title="Play / Stop the scene's players" aria-label="Play"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4.5 3v10l8.5-5z"/></svg><svg class="i-stop" viewBox="0 0 16 16" aria-hidden="true"><rect class="f" x="4" y="4" width="8" height="8" rx="1.2"/></svg></button>
+  <!-- …and, next to the numbers they belong to, the Click (metronome) and the Tap that writes the BPM (ui/tempo.js) -->
+  <span class="hgrp">
   <div id="clock" role="group" aria-label="Clock: tempo and swing">
     <div class="clk" id="clkBpm" data-lab="Tempo" tabindex="0" role="spinbutton" aria-label="Tempo in BPM" title="Tempo (BPM): drag (Shift = fine), double-click to type"><span class="val"></span><span class="lab">BPM</span></div>
     <div class="clk" id="clkSwing" data-lab="Swing" tabindex="0" role="spinbutton" aria-label="Swing in percent" title="Swing: delays every second eighth/sixteenth. Drag or double-click to type"><span class="val"></span><span class="lab">Swing</span></div>
   </div>
+    <span class="kb-btn swc hico" id="clickGrp" title="Click: metronome on every beat"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 14L6.8 2.5H9.2L10.8 14Z"/><path d="M8 11L12.6 4.2"/></svg><span class="seg sw" id="clickSw"><button type="button" aria-label="Click off">Off</button><button type="button" aria-label="Click on">On</button></span></span>
+    <button type="button" class="btn hico" id="tapBtn" title="Tap tempo: click to the beat" aria-label="Tap tempo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.4 14.5V6.2a1.6 1.6 0 0 1 3.2 0V14.5M3.8 3.4A4.6 4.6 0 0 0 3.8 8.6M12.2 3.4A4.6 4.6 0 0 1 12.2 8.6"/></svg></button>
+  </span>
   <span class="hgrp">
     <button id="midiLearnBtn" class="btn hico" title="MIDI map: bind hardware knobs (CC) to the controls on screen" aria-label="MIDI map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12M8 2v12M12 2v12"/><rect class="f" x="1.8" y="8.7" width="4.4" height="2.6" rx=".8"/><rect class="f" x="5.8" y="3.9" width="4.4" height="2.6" rx=".8"/><rect class="f" x="9.8" y="6.9" width="4.4" height="2.6" rx=".8"/></svg></button>
     <button id="recBtn" class="btn hico" title="Record: the output to a WAV file" aria-label="Record"><svg class="i-rec" viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="8" cy="8" r="4.6"/></svg><svg class="i-stop" viewBox="0 0 16 16" aria-hidden="true"><rect class="f" x="4" y="4" width="8" height="8" rx="1.2"/></svg><span class="rec-t"></span></button>
@@ -237,6 +242,7 @@
         <button data-w="sine" title="Sine"><svg viewBox="0 0 16 12"><path d="M1,6 Q4.5,-2 8,6 T15,6"/></svg></button>
         <button data-w="triangle" title="Triangle"><svg viewBox="0 0 16 12"><polyline points="1,6 4.5,2 11.5,10 15,6"/></svg></button>
         <button data-w="supersaw" title="Supersaw (7 detuned saws)"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/><polyline points="3,10 10,3.5 10,10 15,6" opacity=".45"/></svg></button>
+        <button data-w="metal" title="Metal (six squares that never line up: the TR-808's cymbal bank; Spread bends them)"><svg viewBox="0 0 16 12"><polyline points="1,9 1,3 3.5,3 3.5,9 5,9 5,3 8,3 8,9 9,9 9,3 11.5,3 11.5,9 13.5,9 13.5,3 15,3"/></svg></button>
         <button data-w="wavetable" title="Wavetable (morph)"><svg viewBox="0 0 16 12"><path d="M1,6 Q3.5,0 6,6"/><polyline points="6,6 6,10 10,10 10,2 14,2 14,6"/></svg></button>
         <button data-w="fm4" title="4-operator FM (FM4 module)">FM4</button>
         <button data-w="string" title="Plucked string (Karplus-Strong): the pluck and how it dies away, in the String module"><svg viewBox="0 0 16 12"><polyline points="1,6 2.5,1 4,11 5.5,2.5 7,9.5 8.5,4 10,8 11.5,5 13,7 15,6"/></svg></button>
@@ -252,7 +258,7 @@
         <button data-stk="1" title="One octave (no stacking)">1</button><button data-stk="2" title="2 stacked octaves">2</button><button data-stk="3" title="3 stacked octaves">3</button><button data-stk="4" title="4 stacked octaves">4</button>
       </div><div class="lab">Stack</div></div>
     </div>
-    <div class="help"><b>Oscillator A</b><ul><li><b>Sync</b> — A restarts with every cycle of B; A's pitch becomes timbre.</li><li><b>Wave</b> — saw, square, sine, triangle, Supersaw, Wavetable, FM4 or String.</li><li><b>Octave</b> — transposes −2 to +2 octaves (32' to 2').</li><li><b>Detune</b> — fine tuning in cents.</li><li><b>Phase</b> — start phase of the cycle.</li><li><b>Stack</b> — stacks 1 to 4 octaves upwards.</li></ul><p class="off">Dimmed when Osc A and Ring are at 0 in the Mixer.</p></div>
+    <div class="help"><b>Oscillator A</b><ul><li><b>Sync</b> — A restarts with every cycle of B; A's pitch becomes timbre.</li><li><b>Wave</b> — saw, square, sine, triangle, Supersaw, Metal, Wavetable, FM4 or String.</li><li><b>Octave</b> — transposes −2 to +2 octaves (32' to 2').</li><li><b>Detune</b> — fine tuning in cents.</li><li><b>Phase</b> — start phase of the cycle.</li><li><b>Stack</b> — stacks 1 to 4 octaves upwards.</li></ul><p class="off">Dimmed when Osc A and Ring are at 0 in the Mixer.</p></div>
   </div>
   <div class="panel osc">
     <h2>Osc B</h2>
@@ -263,6 +269,7 @@
         <button data-w="sine" title="Sine"><svg viewBox="0 0 16 12"><path d="M1,6 Q4.5,-2 8,6 T15,6"/></svg></button>
         <button data-w="triangle" title="Triangle"><svg viewBox="0 0 16 12"><polyline points="1,6 4.5,2 11.5,10 15,6"/></svg></button>
         <button data-w="supersaw" title="Supersaw (7 detuned saws)"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/><polyline points="3,10 10,3.5 10,10 15,6" opacity=".45"/></svg></button>
+        <button data-w="metal" title="Metal (six squares that never line up: the TR-808's cymbal bank; Spread bends them)"><svg viewBox="0 0 16 12"><polyline points="1,9 1,3 3.5,3 3.5,9 5,9 5,3 8,3 8,9 9,9 9,3 11.5,3 11.5,9 13.5,9 13.5,3 15,3"/></svg></button>
         <button data-w="wavetable" title="Wavetable (morph)"><svg viewBox="0 0 16 12"><path d="M1,6 Q3.5,0 6,6"/><polyline points="6,6 6,10 10,10 10,2 14,2 14,6"/></svg></button>
         <button data-w="fm4" title="4-operator FM (FM4 module)">FM4</button>
         <button data-w="string" title="Plucked string (Karplus-Strong): the pluck and how it dies away, in the String module"><svg viewBox="0 0 16 12"><polyline points="1,6 2.5,1 4,11 5.5,2.5 7,9.5 8.5,4 10,8 11.5,5 13,7 15,6"/></svg></button>
@@ -963,17 +970,13 @@
 <div id="kbWrap" class="band">
   <div id="kbSide">
     <div class="kb-col">
-      <div class="stepper" id="kbOct"title="Computer keyboard octave (Page Up / Page Down)">
+      <div class="kb-row"><span class="fieldlab">Octave</span><div class="stepper" id="kbOct" title="Computer keyboard octave (Page Up / Page Down)">
       <button data-kbo="-1" title="Computer keyboard octave down (Page Down)">−</button><span class="num" id="kbOctNum"></span><button data-kbo="1" title="Computer keyboard octave up (Page Up)">+</button>
-    </div>
-      <div class="kb-ico">
-        <span class="kb-btn" id="kbTouchGrp" title="Velocity curve of your keyboard: soft · linear · hard (click = next)"><button type="button" class="btn hico" id="touchBtn" aria-label="Touch response"><svg viewBox="0 0 16 16"><path class="ax" d="M2 2V14H14"/><path class="c-soft" d="M2 14Q2 3 14 2"/><path class="c-linear" d="M2 14L14 2"/><path class="c-hard" d="M2 14Q13 14 14 2"/></svg></button><span class="seg" id="kbTouch"><button type="button" data-touch="soft">Soft</button><button type="button" data-touch="linear">Linear</button><button type="button" data-touch="hard">Hard</button></span></span>
-        <span class="kb-btn swc" id="kbRec" title="Seq Rec: record a sequencer phrase from the keys (Space = rest, Backspace = back)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="4.6" cy="8" r="3.1"/><path d="M10 12.5V9M13.5 12.5V3.5"/></svg><span class="seg sw" id="seqRecSw"><button type="button">Off</button><button type="button">On</button></span></span>
-        <span class="kb-btn swc" id="kbClick" title="Click: metronome on every beat"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 14L6.8 2.5H9.2L10.8 14Z"/><path d="M8 11L12.6 4.2"/></svg><span class="seg sw" id="clickSw"><button type="button">Off</button><button type="button">On</button></span></span>
-        <span class="kb-btn" id="kbTap" title="Tap tempo: click to the beat"><button type="button" class="btn hico tap" id="tapBtn" aria-label="Tap tempo"><svg viewBox="0 0 16 16"><path d="M6.4 14.5V6.2a1.6 1.6 0 0 1 3.2 0V14.5M3.8 3.4A4.6 4.6 0 0 0 3.8 8.6M12.2 3.4A4.6 4.6 0 0 1 12.2 8.6"/></svg></button></span>
-      </div>
-      <div class="kb-chord" id="kbChord" title="Chord: one key plays a whole chord in the key you choose — its root and scale, or «Harmony» (the scene's, with Parts). No key is wrong"><select id="chordRoot" aria-label="Chord root"></select><select id="chordScale" aria-label="Chord scale"></select><span class="kb-btn swc" id="kbLead" title="Lead: each chord is laid out close to the one before (voice leading). Off = fixed: your key at the bottom, the same notes every time"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4H7L9.5 6.5H14M2 8H14M2 12H7L9.5 9.5H14"/></svg><span class="seg sw" id="leadSw"><button type="button">Off</button><button type="button">On</button></span></span></div>
-      <div class="stepper kb-bend" id="kbBend" title="Pitch bend range in semitones"><button type="button" data-bend="-1" title="Narrower bend range">−</button><span class="num" id="bendNum"></span><button type="button" data-bend="1" title="Wider bend range">+</button><select id="bendRangeSel"></select></div>
+    </div></div>
+      <div class="kb-row"><span class="fieldlab">Bend</span><div class="stepper kb-bend" id="kbBend" title="Pitch bend range in semitones"><button type="button" data-bend="-1" title="Narrower bend range">−</button><span class="num" id="bendNum"></span><button type="button" data-bend="1" title="Wider bend range">+</button><select id="bendRangeSel"></select></div></div>
+      <div class="kb-row"><span class="fieldlab">Chord</span><div class="kb-chord" id="kbChord"title="Chord: one key plays a whole chord in the key you choose — its root and scale, or «Harmony» (the scene's, with Parts). No key is wrong"><select id="chordRoot" aria-label="Chord root"></select><select id="chordScale" aria-label="Chord scale"></select><span class="kb-btn swc" id="kbLead" title="Lead: each chord is laid out close to the one before (voice leading). Off = fixed: your key at the bottom, the same notes every time"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4H7L9.5 6.5H14M2 8H14M2 12H7L9.5 9.5H14"/></svg><span class="seg sw" id="leadSw"><button type="button">Off</button><button type="button">On</button></span></span></div></div>
+      <div class="kb-row" id="kbTouchGrp" title="Velocity curve of your keyboard: soft · linear · hard (click = next)"><span class="fieldlab">Touch</span><button type="button" class="btn hico kb-wide" id="touchBtn" aria-label="Touch response"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ax" d="M2 2V14H14"/><path class="c-soft" d="M2 14Q2 3 14 2"/><path class="c-linear" d="M2 14L14 2"/><path class="c-hard" d="M2 14Q13 14 14 2"/></svg><span class="kb-val" id="touchName"></span></button><span class="seg" id="kbTouch"><button type="button" data-touch="soft">Soft</button><button type="button" data-touch="linear">Linear</button><button type="button" data-touch="hard">Hard</button></span></div>
+      <div class="kb-row" title="Seq Rec: record a sequencer phrase from the keys (Space = rest, Backspace = back)"><span class="fieldlab">Seq Rec</span><span class="kb-btn swc kb-wide" id="kbRec"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="f" cx="4.6" cy="8" r="3.1"/><path d="M10 12.5V9M13.5 12.5V3.5"/></svg><span class="kb-val"></span><span class="seg sw" id="seqRecSw"><button type="button">Off</button><button type="button">On</button></span></span></div>
     </div>
     <div class="tstrips">
       <div class="tstrip bend" id="bendStrip" title="Pitch bend: drag up or down; springs back to center"></div>

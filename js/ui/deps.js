@@ -140,18 +140,20 @@ export const RULES = [
   ['sec:Osc B', S => (oscOn(S, 'B') || S.syncA === 'on' ? null : 'Level B and Ring at 0 in the Mixer: B doesn\'t reach the output'), ['levelB', 'ring', 'syncA']],
   ...live(['waveB', 'octavesB'], S => oscOn(S, 'B'), 'B is silent (level 0): with Sync only its octave, detune and phase count', ['levelB', 'ring']),
   ['phaseA', S => (S.oscA.wave === 'supersaw' ? 'Supersaw starts each saw at a random phase'
+    : S.oscA.wave === 'metal' ? 'Metal starts each square at a random phase'
     : S.oscA.wave === 'string' ? 'String starts with the pluck: it has no phase'
     : S.syncA === 'on' ? 'with Sync, A restarts on every cycle of B: its start phase doesn\'t count' : null),
-    S => (['supersaw', 'string'].includes(S.oscA.wave) ? ['waveA'] : ['syncA'])],
-  ['syncA', S => (['supersaw', 'fm4', 'string'].includes(S.oscA.wave) ? 'Supersaw, FM4 and String have no sync'
+    S => (['supersaw', 'metal', 'string'].includes(S.oscA.wave) ? ['waveA'] : ['syncA'])],
+  ['syncA', S => (['supersaw', 'metal', 'fm4', 'string'].includes(S.oscA.wave) ? 'Supersaw, Metal, FM4 and String have no sync'
     : S.oscA.wave === 'sine' && S.fmIndex > 0 ? 'Sine with FM (Index > 0) has no sync' : null),
     S => (S.oscA.wave === 'sine' ? ['fmIndex', 'waveA'] : ['waveA'])],
   ['phaseB', S => (S.oscB.wave === 'supersaw' ? 'Supersaw starts each saw at a random phase'
+    : S.oscB.wave === 'metal' ? 'Metal starts each square at a random phase'
     : S.oscB.wave === 'string' ? 'String starts with the pluck: it has no phase' : null), ['waveB']],
   ['noiseColor', S => (S.noise > 0 ? null : 'Noise at 0'), ['noise']],
-  ['spread', S => (has(S, 'supersaw') ? null : 'only widens the Supersaw: ' + NO('Supersaw')), waveBy],
+  ['spread', S => (has(S, 'supersaw') || has(S, 'metal') ? null : 'only widens the Supersaw and bends Metal: ' + NO('Supersaw')), waveBy],
   ['pulseWidth', S => (has(S, 'square') ? null : 'only moves the Square: ' + NO('Square')), waveBy],
-  ['sec:Unison', S => (waves(S).some(w => w !== 'supersaw') ? null : 'Supersaw is already unison and ignores it'), waveBy],
+  ['sec:Unison', S => (waves(S).some(w => w !== 'supersaw' && w !== 'metal') ? null : 'Supersaw and Metal are already unisons and ignore it'), waveBy],
   ['uniDetune', S => (+S.uniVoices > 1 ? null : '1 voice: no copies to detune'), ['uniVoices']],
   ['sec:FM', S => (has(S, 'sine') ? null : NO('Sine') + ' (the FM4 has its own Feedback)'), waveBy],
   ['fmIndex', S => (has(S, 'sine') ? null : 'the index only acts on Sine (FM4 uses its operators\' levels)'), waveBy],

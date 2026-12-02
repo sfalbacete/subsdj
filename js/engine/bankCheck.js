@@ -44,7 +44,7 @@ export function validateBank(isKnownKey = k => k in PARAMS) {
 // effective value of a key: the preset, else the preset base, else the neutral default
 export const eff = (d, k) => (k in d ? d[k] : k in PRESET_BASE ? PRESET_BASE[k] : PARAMS[k] ? PARAMS[k].def : undefined);
 
-const WAVES = ['sine', 'triangle', 'sawtooth', 'square', 'supersaw', 'wavetable', 'fm4', 'string'];
+const WAVES = ['sine', 'triangle', 'sawtooth', 'square', 'supersaw', 'metal', 'wavetable', 'fm4', 'string'];
 const WT_SETS = ['analog', 'organ', 'formant', 'metallic', 'glottal'];
 const SHAPES = ['sine', 'triangle', 'sawtooth', 'square', 'sh', 'drift'];
 const LFO_SRC = { cut: 'lfoCut', res: 'lfoRes', amp: 'lfoAmp', freq: 'lfoFreq', pwm: 'lfoPwm' };

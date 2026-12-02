@@ -39,8 +39,11 @@ import { PARAMS, PRESET_BASE, posToVal } from './params.js';
 // remade as two reeds, Bandoneon, Ocarina, Clay Flute), by ear; 17: eight more by ear (Wurlitzer, Muted Trumpet, Tape Strings,
 // Sitar, Kalimba, Handpan, Shakuhachi, Duduk), the Clay Flute darker, the Cello without the hair grain,
 // the Nylon Guitar fuller (doubled string, body thump) and its real sisters Spanish Guitar and Steelpan; 18: Glass Drops
-// (S&H per note → Amp release), by ear.
-export const BANK_REV = 18;
+// (S&H per note → Amp release), by ear; 19: four techno kicks by ear, played at G1 (Techno Kick, Hard Kick, Sub Kick,
+// Hard Techno Kick): a deep two-stage pitch drop instead of a click; 20: the 909 Kick, Snare and Ride remade by ear (the kick's
+// body at 55 Hz, the snare's tones at fixed Hz, the ride as two FM pairs) and two more snares (Snappy Snare, Fat Snare); 21: the Metal wave (the 808's six squares) and its
+// 808 Cymbal, in the place of the 909 Crash.
+export const BANK_REV = 21;
 
 // Tag vocabulary. Search matches them; the selftest rejects any other.
 export const TAGS = [
@@ -863,12 +866,42 @@ export const BANK = [
       data: { waveA: 'fm4', levelA: 1, levelB: 0, fm4Alg: '6',
         fm4R1: 1, fm4L1: 1, fm4D1: 4, fm4R2: 1, fm4L2: 0.9, fm4D2: 0.03, fm4R3: 0.5, fm4L3: 0.45, fm4D3: 4, fm4R4: 1, fm4L4: 0, fm4D4: 4,
         pitchEnvAmt: 400, pitchEnvDec: 0.05, cutoff: 1800, envCurve: 1, a: 0, d: 0.8, s: 0.0, r: 0.4, dist: 0.2, master: 2.16 } },
-    /* 909: the click is triangle B + a breath of airy noise; a fast and deep drop (1.4 kHz in 50 ms), the per-voice
-       drive and a short decay make it tight. Picked by ear (N2, 2026-11-01). */
+    /* 909 (remade by ear, 2026-12-02: the body sat at the key's own 130 Hz, a high tom). The body is now at 55 Hz — Oct −1
+       and −300 ct, so the kit still plays at C3 — with the P.Env's two octaves of drop (379 → 115 → 69 → 55 Hz, cycle by
+       cycle); the click is the mod env, 12 ms in trigger mode: it opens the noise and kicks the pitch up for an instant. */
     { name: '909 Kick', tags: ['kit', 'hard', 'short', 'techno', 'classic'], use: 'hit',
-      play: 'C3. Harder and tighter than the 808.',
-      data: { waveA: 'sine', waveB: 'triangle', levelA: 0.8, levelB: 0.2, noise: 0.2, noiseColor: 0.7, pitchEnvAmt: 1400, pitchEnvDec: 0.05,
-        cutoff: 2600, filterDrive: 0.3, dist: 0.5, envCurve: 1, a: 0, d: 0.3, s: 0.0, r: 0.2, amplitude: 1, master: 2.37 } },
+      play: 'C3. Harder and tighter than the 808: the click is its attack.',
+      data: { waveA: 'sine', waveB: 'triangle', octA: -1, octB: -1, freqCents: -300, levelA: 0.85, levelB: 0.15, noise: 0, pitchEnvAmt: 2400, pitchEnvDec: 0.04,
+        envmMode: 'trigger', envmA: 0.001, envmD: 0.012, envmS: 0, envmR: 0.012, envmCurve: 1, mx1src: 'envm', mx1dst: 'lvlNoise', mx1amt: 0.5, mx2src: 'envm', mx2dst: 'pitch', mx2amt: 0.6,
+        cutoff: 6000, filterDrive: 0.3, dist: 0.3, envCurve: 1, a: 0, d: 0.35, s: 0.0, r: 0.2, amplitude: 1, master: 2.0 } },
+    /* The four techno kicks (by ear, 2026-12-02), played LOW (G1 = 49 Hz), not at the kit's C3. The punch is the DEPTH
+       of the pitch drop, not a click layer: at 49 Hz a cycle lasts 20 ms, so the drop has to last 50–80 ms to be heard,
+       and the P.Env's 2400 ct stop at ~200 Hz — the mod env → Pitch adds a second, slower stage on top (1200 ct per slot).
+       Open filter (the transient is broadband), drive for the harmonics a small speaker needs, no reverb.
+       Techno Kick: the Synth Tom's body with a real drop (measured 167 → 107 → 74 → 49 Hz, cycle by cycle). */
+    { name: 'Techno Kick', tags: ['kit', 'deep', 'short', 'techno'], use: 'hit', root: 31,
+      play: 'G1–C2 (the kit\'s other pieces sit at C3). Velocity is the hit.',
+      data: { waveA: 'sine', waveB: 'triangle', levelA: 0.75, levelB: 0.25, pitchEnvAmt: 2400, pitchEnvDec: 0.06,
+        envmA: 0.001, envmD: 0.15, envmS: 0, envmR: 0.15, envmCurve: 1, mx1src: 'envm', mx1dst: 'pitch', mx1amt: 0.5,
+        cutoff: 5000, filterDrive: 0.25, dist: 0.25, envCurve: 1, a: 0, d: 0.45, s: 0.0, r: 0.25, amplitude: 1, master: 2.46 } },
+    /* dry and short: two matrix slots stack the drop to four octaves (476 → 253 → 142 → 77 → 49 Hz) and the Dist squares it */
+    { name: 'Hard Kick', tags: ['kit', 'hard', 'short', 'techno'], use: 'hit', root: 31,
+      play: 'G1–C2. Tight: it leaves room for a bass line.',
+      data: { waveA: 'sine', waveB: 'triangle', levelA: 0.8, levelB: 0.2, pitchEnvAmt: 2400, pitchEnvDec: 0.05,
+        envmA: 0.001, envmD: 0.06, envmS: 0, envmR: 0.06, envmCurve: 1, mx1src: 'envm', mx1dst: 'pitch', mx1amt: 1, mx2src: 'envm', mx2dst: 'pitch', mx2amt: 1,
+        cutoff: 7000, filterDrive: 0.4, dist: 0.5, envCurve: 1, a: 0, d: 0.28, s: 0.0, r: 0.15, amplitude: 1, master: 2.4 } },
+    /* the calm one: a pure sine, a gentle drop (115 → 83 → 65 → 49 Hz) and a long tail that is the bass of the bar */
+    { name: 'Sub Kick', tags: ['kit', 'deep', 'soft', 'house'], use: 'hit', root: 31,
+      play: 'G1–C2. Long and round: the key is the note of the sub.',
+      data: { waveA: 'sine', levelA: 1, levelB: 0, pitchEnvAmt: 1800, pitchEnvDec: 0.08,
+        envmA: 0.001, envmD: 0.15, envmS: 0, envmR: 0.15, envmCurve: 1, mx1src: 'envm', mx1dst: 'pitch', mx1amt: 0.4,
+        cutoff: 3000, filterDrive: 0.15, dist: 0.1, envCurve: 1, a: 0, d: 0.7, s: 0.0, r: 0.4, amplitude: 1, master: 2.07 } },
+    /* hard techno: asymmetric drive (even harmonics) + Dist + tape flatten the body into a square that stays loud for 200 ms */
+    { name: 'Hard Techno Kick', tags: ['kit', 'hard', 'dirty', 'techno'], use: 'hit', root: 31,
+      play: 'G1–C2. Saturated: the body stays flat and loud.',
+      data: { waveA: 'sine', levelA: 1, levelB: 0, pitchEnvAmt: 2400, pitchEnvDec: 0.06,
+        envmA: 0.001, envmD: 0.1, envmS: 0, envmR: 0.1, envmCurve: 1, mx1src: 'envm', mx1dst: 'pitch', mx1amt: 1,
+        cutoff: 4000, filterDrive: 0.7, driveAsym: 0.3, dist: 0.8, tapeSat: 0.4, envCurve: 1, a: 0, d: 0.5, s: 0.0, r: 0.25, amplitude: 1, master: 2.51 } },
     /* two sines at 180 and 330 Hz (additive FM4 carriers) that die in ~80 ms + nearly white noise that lasts a
        little longer; the snap is the short body. Picked by ear (S2, 2026-11-01). */
     { name: '808 Snare', tags: ['kit', 'short', 'classic'], use: 'hit',
@@ -877,14 +910,27 @@ export const BANK = [
         fm4R1: 1.38, fm4L1: 1, fm4D1: 0.08, fm4R2: 1, fm4L2: 0, fm4D2: 4, fm4R3: 2.52, fm4L3: 0.6, fm4D3: 0.05, fm4R4: 1, fm4L4: 0, fm4D4: 4,
         noise: 1, noiseColor: 0.9, pitchEnvAmt: 400, pitchEnvDec: 0.03, cutoff: 12000, reso: 1, envCurve: 1, a: 0, d: 0.22, s: 0.0, r: 0.12, dist: 0.2,
         reverbMix: 0.1, reverbSize: 0.8, master: 1.45 } },
-    /* the 909 way: two tuned drum tones (ratios 1 and 1.8, 80 and 50 ms) with a quick drop + snappy noise, all through
-       a band-pass (Morph 0.5) at 5 kHz. Picked by ear (R2, 2026-11-01). */
+    /* the 909 way (remade by ear, 2026-12-02): its two drum tones are FIXED operators at 185 and 330 Hz — they followed the key
+       and sat at 130 / 237 Hz — that die in 90 and 60 ms, + noise for as long as the Amp Env; the filter stays open: the
+       band-pass at 5 kHz took the body away. */
     { name: '909 Snare', tags: ['kit', 'hard', 'short', 'techno', 'classic'], use: 'hit',
-      play: 'C3. Velocity is the hit.',
+      play: 'C3 (the body does not follow the key). Velocity is the hit.',
       data: { waveA: 'fm4', levelA: 1, levelB: 0, fm4Alg: '7',
-        fm4R1: 1, fm4L1: 1, fm4D1: 0.08, fm4R2: 1, fm4L2: 0, fm4D2: 4, fm4R3: 1.8, fm4L3: 0.5, fm4D3: 0.05, fm4R4: 1, fm4L4: 0, fm4D4: 4,
-        noise: 0.9, noiseColor: 0.6, pitchEnvAmt: 300, pitchEnvDec: 0.03, cutoff: 5000, morph: 0.5, reso: 2,
-        envCurve: 1, a: 0, d: 0.2, s: 0, r: 0.12, dist: 0.2, master: 2.53 } },
+        fm4Fix1: 'on', fm4Hz1: 185, fm4L1: 1, fm4D1: 0.09, fm4L2: 0, fm4Fix3: 'on', fm4Hz3: 330, fm4L3: 0.6, fm4D3: 0.06, fm4L4: 0,
+        noise: 0.8, noiseColor: 0.5, cutoff: 10000, filterDrive: 0.2, dist: 0.2, envCurve: 1, a: 0, d: 0.2, s: 0.0, r: 0.12, amplitude: 1, master: 1.4 } },
+    /* shorter and higher (200 / 360 Hz), and the «snappy»: the mod env adds a 50 ms burst of airy noise on top of the tail */
+    { name: 'Snappy Snare', tags: ['kit', 'bright', 'short', 'techno'], use: 'hit',
+      play: 'C3. The crack is in the first 50 ms.',
+      data: { waveA: 'fm4', levelA: 1, levelB: 0, fm4Alg: '7',
+        fm4Fix1: 'on', fm4Hz1: 200, fm4L1: 1, fm4D1: 0.07, fm4L2: 0, fm4Fix3: 'on', fm4Hz3: 360, fm4L3: 0.6, fm4D3: 0.05, fm4L4: 0,
+        noise: 0.45, noiseColor: 0.7, envmMode: 'trigger', envmA: 0.001, envmD: 0.05, envmS: 0, envmR: 0.05, envmCurve: 1, mx1src: 'envm', mx1dst: 'lvlNoise', mx1amt: 0.55,
+        cutoff: 12000, filterDrive: 0.2, dist: 0.25, envCurve: 1, a: 0, d: 0.16, s: 0.0, r: 0.1, amplitude: 1, master: 1.5 } },
+    /* tuned low (160 / 285 Hz) with longer tones, darker noise and more drive: the snare that fills the bar */
+    { name: 'Fat Snare', tags: ['kit', 'deep', 'dirty', 'short'], use: 'hit',
+      play: 'C3. Body first, noise second.',
+      data: { waveA: 'fm4', levelA: 1, levelB: 0, fm4Alg: '7',
+        fm4Fix1: 'on', fm4Hz1: 160, fm4L1: 1, fm4D1: 0.12, fm4L2: 0, fm4Fix3: 'on', fm4Hz3: 285, fm4L3: 0.7, fm4D3: 0.08, fm4L4: 0,
+        noise: 0.9, noiseColor: 0.3, cutoff: 8000, filterDrive: 0.35, dist: 0.35, envCurve: 1, a: 0, d: 0.25, s: 0.0, r: 0.15, amplitude: 1, master: 1.7 } },
     /* not one noise hit: three bursts 11 ms apart (Flam) and then the tail, all through a band-pass at 1.3 kHz */
     { name: '808 Clap', tags: ['kit', 'short', 'classic'], use: 'hit',
       play: 'C3.',
@@ -913,18 +959,28 @@ export const BANK = [
       play: 'C3.',
       data: { waveA: 'sine', levelA: 0.8, levelB: 0, fmRatio: 5.7, fmIndex: 4, fmFb: 1, noise: 0.6, noiseColor: 1, cutoff: 9000, morph: 1, reso: 2,
         a: 0, d: 0.6, s: 0.0, r: 0.4, width: 0.3, master: 1.16 } },
-    /* four additive carriers with non-integer ratios and full feedback on op 4 that decay in ~1 s, + airy noise, all high-passed */
-    { name: '909 Crash', tags: ['kit', 'metallic', 'long', 'classic'], use: 'hit',
-      play: 'C3.',
-      data: { waveA: 'fm4', levelA: 1, levelB: 0, fm4Alg: '7', fmFb: 1,
-        fm4R1: 3.7, fm4L1: 0.5, fm4D1: 1.3, fm4R2: 5.3, fm4L2: 0.5, fm4D2: 1.0, fm4R3: 7.9, fm4L3: 0.4, fm4D3: 0.8, fm4R4: 4.1, fm4L4: 0.7, fm4D4: 1.1,
-        noise: 0.55, noiseColor: 0.6, cutoff: 3500, morph: 1, envCurve: 1, a: 0, d: 2.0, s: 0.0, r: 1.2, reverbMix: 0.2, reverbSize: 2.0, width: 0.4, master: 1.99 } },
-    /* like the crash but with a «ping» (carrier 1 at ratio 9, long decay) that outlives the splash */
+    /* The 808's cymbal (by ear against the real one, 2026-12-02; it replaces the 909 Crash, whose four FM partials rang like a
+       bell). The Metal wave is the 808's bank of six squares; +800 ct puts its lowest at the 808's 205 Hz with the kit's C3.
+       Measured on the real one: the long tail lives at 3–4 kHz, so the high-pass sits at 3.3 kHz / 24 dB — at 6 kHz only
+       the hiss was left, and a band-pass let 1–3 kHz through: a triangle. The Drive before the filter makes the squares
+       intermodulate (the 808's transistors do); a hit lets go of the key at once, so the tail is the 6 s release. The
+       real one's highs die sooner than its body (two filters, three envelopes); here the colour stays as it fades. */
+    { name: '808 Cymbal', tags: ['kit', 'metallic', 'long', 'classic'], use: 'hit',
+      play: 'C3. It rings for seconds: leave it room.',
+      data: { waveA: 'metal', levelA: 1, levelB: 0, freqCents: 800, filterDrive: 0.5, cutoff: 3300, morph: 1, filterSlope: '24',
+        noise: 0, noiseColor: 1, envmMode: 'trigger', envmA: 0.001, envmD: 0.35, envmS: 0, envmR: 0.35, envmCurve: 1, mx1src: 'envm', mx1dst: 'lvlNoise', mx1amt: 0.5,
+        envCurve: 1, a: 0, d: 9, s: 0.0, r: 6, width: 0.3, amplitude: 1, master: 2.12 } },
+    /* remade by ear (2026-12-02; on the real 909 the cymbals are samples, so this is its character, not its circuit): four
+       additive partials rang like a bell. Two FM pairs at fixed, inharmonic Hz (3600 → 5200 and 5650 → 7900) grow a forest
+       of sidebands = metal; the modulators die in 300–400 ms (the stick's brightness) and the carriers ring on. Thin and
+       short enough to play in eighths. */
     { name: '909 Ride', tags: ['kit', 'metallic', 'classic'], use: 'hit',
-      play: 'C3.',
-      data: { waveA: 'fm4', levelA: 1, levelB: 0, fm4Alg: '7', fmFb: 0.7,
-        fm4R1: 9.0, fm4L1: 0.55, fm4D1: 1.4, fm4R2: 5.3, fm4L2: 0.3, fm4D2: 0.45, fm4R3: 7.9, fm4L3: 0.3, fm4D3: 0.35, fm4R4: 11.3, fm4L4: 0.5, fm4D4: 0.3,
-        noise: 0.25, noiseColor: 0.7, cutoff: 4000, morph: 1, envCurve: 1, a: 0, d: 1.4, s: 0.0, r: 0.8, reverbMix: 0.12, reverbSize: 1.5, width: 0.3, amplitude: 1, master: 2.78 } },
+      play: 'C3 (it does not follow the key). Eighths or off-beats.',
+      data: { waveA: 'fm4', levelA: 1, levelB: 0, fm4Alg: '1', fm4Fb: 0.3,
+        fm4Fix1: 'on', fm4Hz1: 5200, fm4L1: 1, fm4D1: 1.6, fm4Fix2: 'on', fm4Hz2: 3600, fm4L2: 0.5, fm4D2: 0.4,
+        fm4Fix3: 'on', fm4Hz3: 7900, fm4L3: 0.7, fm4D3: 1.3, fm4Fix4: 'on', fm4Hz4: 5650, fm4L4: 0.6, fm4D4: 0.3,
+        noise: 0.12, noiseColor: 0.9, cutoff: 5000, morph: 1, filterSlope: '24', envCurve: 1, a: 0, d: 1.8, s: 0.0, r: 1.2,
+        reverbMix: 0.12, reverbSize: 1.5, width: 0.4, amplitude: 1, master: 1.0 } },
     { name: 'Synth Tom', tags: ['kit', 'deep', 'short', 'classic'], use: 'hit',
       play: 'C2–C4: the pitch drop follows the key.',
       data: { waveA: 'sine', waveB: 'triangle', levelA: 0.75, levelB: 0.25, pitchEnvAmt: 900, pitchEnvDec: 0.12, cutoff: 1260, envCurve: 1,

@@ -1,7 +1,7 @@
 /* =====================================================================
    SUBSDJ · pulse-processor (AudioWorklet)
    Band-limited oscillator (PolyBLEP). Types (processorOptions.type):
-     sawtooth | square | sine | triangle | supersaw | wavetable | fm4 | string
+     sawtooth | square | sine | triangle | supersaw | metal | wavetable | fm4 | string
    FM4: 4-operator FM synthesis à la DX7/TX81Z. An ALGORITHM is just a
    directed graph of who modulates whom (FM4_ALGS): the leaves modulate, the
    roots (carriers) sound. Each operator has its own ratio (multiple of the
@@ -120,6 +120,13 @@ const STR_EXC_RMS = 0.5;       // the pick is normalized to this level: velocity
 // Super Saw detune offsets (JP-8000 curve, per Adam Szabo's analysis).
 const SS_DETUNE = [-0.11002313, -0.06288439, -0.01952356, 0, 0.01952356, 0.06288439, 0.11002313];
 
+// Metal: the TR-808's bank of six square oscillators (its cymbal, hats and cowbell all come out of it): 205.3, 304.4,
+// 369.6, 522.7, 540 and 800 Hz, as ratios of the lowest one, which is the note. No two are in a simple ratio, and each
+// square brings its own odd harmonics: hundreds of partials that never line up = metal. Spread bends the ratios
+// (ratio ^ (2·spread)): 0 = six squares in unison (a plain square), 0.5 = the 808's, 1 = the ratios squared (up to ×15).
+const METAL_RATIOS = [1, 1.4827, 1.8003, 2.5460, 2.6303, 3.8967];
+const METAL_LVL = 0.41;        // 1/sqrt(6): the level of one square
+
 // FM modulator feedback (fmFb 0..1 → β radians): y = sin(θ + β·ȳ),
 // with ȳ = mean of the TWO previous outputs (Yamaha's trick: without
 // averaging, at high β the sample alternates sign and the loop whistles at Nyquist).
@@ -202,8 +209,9 @@ class PulseProcessor extends AudioWorkletProcessor {
     this.octaves = Math.max(1, Math.min(4, (o.octaves | 0) || 1));
     const ph = (typeof o.phase === 'number') ? (o.phase % 1 + 1) % 1 : 0;
     const rnd = this.rnd = (typeof o.seed === 'number') ? mulberry32(o.seed) : Math.random;
-    if (this.type === 'supersaw') {
-      // 7 random, independent phases PER OCTAVE (avoids the "comb" of aligned phases)
+    if (this.type === 'supersaw' || this.type === 'metal') {
+      // 7 random, independent phases PER OCTAVE (avoids the "comb" of aligned phases); Metal uses six
+      // of them: free-running oscillators, like the 808's
       this.phases = new Float32Array(this.octaves * 7);
       for (let i = 0; i < this.phases.length; i++) this.phases[i] = rnd();
     } else {
@@ -311,6 +319,22 @@ class PulseProcessor extends AudioWorkletProcessor {
           let p = phases[idx];
           for (let i = 0; i < N; i++) {
             ch[i] += (2 * p - 1 - polyBlep(p, dt)) * 0.38;       // ~1/sqrt(7): the level of one saw
+            p += dt; if (p >= 1) p -= 1;
+          }
+          phases[idx] = p;
+        }
+      }
+    } else if (type === 'metal') {
+      const bend = params.spread[0] * 2, phases = this.phases;
+      for (let k = 0; k < oct; k++) {
+        const base = fs * (1 << k);
+        for (let j = 0; j < 6; j++) {
+          const f = base * Math.pow(METAL_RATIOS[j], bend);
+          if (f >= nyq) continue;                 // a square above Nyquist: silence, not alias
+          const dt = f / sr, idx = k * 7 + j;
+          let p = phases[idx];
+          for (let i = 0; i < N; i++) {
+            ch[i] += ((p < 0.5 ? 1 : -1) + polyBlep(p, dt) - polyBlep(fract(p - 0.5), dt)) * METAL_LVL;
             p += dt; if (p >= 1) p -= 1;
           }
           phases[idx] = p;
@@ -933,7 +957,7 @@ registerProcessor('pulse-processor', PulseProcessor);   // every param: direct u
 // two of the sync slave (syncRatio, slave): only oscillator A is ever one. Voice picks the name.
 const P_COMMON = ['frequency', 'detune', 'drift', 'uniVoices', 'uniDetune'], P_SYNC = ['syncRatio', 'slave'];
 const P_WAVE = {
-  sawtooth: [], triangle: [], square: ['pulseWidth'], supersaw: ['spread'], sine: ['fmRatio', 'fmIndex', 'fmFb'], wavetable: ['wtPos'],
+  sawtooth: [], triangle: [], square: ['pulseWidth'], supersaw: ['spread'], metal: ['spread'], sine: ['fmRatio', 'fmIndex', 'fmFb'], wavetable: ['wtPos'],
   fm4: PulseProcessor.parameterDescriptors.map(d => d.name).filter(n => n.startsWith('fm4')),
   string: PulseProcessor.parameterDescriptors.map(d => d.name).filter(n => n.startsWith('str') || n.startsWith('exc')),
 };

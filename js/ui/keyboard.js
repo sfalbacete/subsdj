@@ -50,6 +50,7 @@ export function setTouch(t) {
   try { localStorage.setItem(TOUCH_KEY, t); } catch (_) {}
   document.querySelectorAll('#kbTouch button').forEach(b => b.classList.toggle('active', b.dataset.touch === t));
   const tb = document.getElementById('touchBtn'); if (tb) tb.dataset.touch = t;   // the button draws the curve in use
+  const tn = document.getElementById('touchName'); if (tn) tn.textContent = t[0].toUpperCase() + t.slice(1);   // …and names it
 }
 
 // Semitone (from the base octave) -> PC key, to paint it on the key. Where the bottom/top
@@ -401,7 +402,7 @@ export function initKeyboard() {
   // Chord: the scale (Off · Harmony · the scales) and its root. Changing either lets go of what the keys hold
   const cs = document.getElementById('chordScale'), cr = document.getElementById('chordRoot');
   if (cs && cr) {
-    cs.innerHTML = '<option value="off">Chord off</option><option value="harmony">Harmony</option>' + Object.keys(SCALES).map(k => `<option value="${k}">${k}</option>`).join('');
+    cs.innerHTML = '<option value="off">Off</option><option value="harmony">Harmony</option>' + Object.keys(SCALES).map(k => `<option value="${k}">${k}</option>`).join('');
     cr.innerHTML = NOTE_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
     const tell = () => say('Chord', chord.scale === 'off' ? 'off' : chord.scale === 'harmony' ? 'the Harmony\'s key (Parts)' : NOTE_NAMES[chord.root] + ' ' + chord.scale);
     cs.addEventListener('change', () => { releaseHeldKeys(); setChord({ scale: cs.value }); cs.blur(); tell(); });

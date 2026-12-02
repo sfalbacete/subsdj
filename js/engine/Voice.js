@@ -84,7 +84,7 @@ const ENV_K = 6, ENV_SEG = 12;
 // 2026-11-30 pass — ≈1.9 % of a core in an offline render at 48 kHz. That voice now costs a third
 // (docs/DESIGN.md «Second pass»), so the unit no longer is a voice: it is that much CPU.
 // MEASURED (10 held voices × 10 s offline per variant, the engine alone subtracted).
-const LEAN_WAVES = new Set(['sawtooth', 'triangle', 'square', 'supersaw', 'sine', 'wavetable', 'fm4', 'string']);   // the waves with a processor of their own (worklets/pulse-processor.js P_WAVE)
+const LEAN_WAVES = new Set(['sawtooth', 'triangle', 'square', 'supersaw', 'metal', 'sine', 'wavetable', 'fm4', 'string']);   // the waves with a processor of their own (worklets/pulse-processor.js P_WAVE)
 const COST = {
   base: 0.32,         // the voice with nothing on: mixer, one still biquad, VCA, pan and its two worklets
   // per oscillator, by what it plays — node: what its own params and per-block work add to a plain
@@ -340,7 +340,7 @@ export class Voice {
   static cost(S) {
     const c = COST;
     const osc = (o, isA) => {
-      const copies = (o.wave === 'supersaw' ? 7 : (+S.uniVoices || 1)) * Math.max(1, o.octaves || 1);
+      const copies = (o.wave === 'supersaw' ? 7 : o.wave === 'metal' ? 6 : (+S.uniVoices || 1)) * Math.max(1, o.octaves || 1);
       const kind = o.wave === 'sine' ? (S.fmIndex > 0 ? 'sineFm' : 'sine') : o.wave === 'string' ? (S.excMode === 'bow' || S.excMode === 'breath' ? 'bow' : 'string')
         : o.wave === 'fm4' || o.wave === 'wavetable' || o.wave === 'square' ? o.wave : 'plain';
       const per = c.copy[kind] || c.copy.plain;
