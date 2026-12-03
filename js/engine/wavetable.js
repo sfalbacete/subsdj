@@ -132,6 +132,7 @@ function mipsFromSpectrum(spec) {
 // the band-limited samples: points -> short DFT (spectrum WITH phase: sines and
 // cosines) -> mips like any factory set.
 export const WE_P = 256;                 // points per drawn frame (128 harmonics max: plenty by hand)
+export const WE_MIN = 2, WE_MAX = 4;     // frames of the «user» table: the Morph runs through however many are drawn
 export const WT_LS = 'subsdj.wavetable.usuario.v1';
 
 export function spectrumOf(points) {     // short DFT: points -> {sin, cos} (no DC: an osc carries no offset)
@@ -187,7 +188,7 @@ export function encodeUserFrames(frames) {
 export function decodeUserFrames(str) {
   if (!str) return null;
   const fr = String(str).split(';').map(s => s.split(',').map(x => +x / 1000));
-  if (!fr.length || fr.some(f => f.length !== WE_P || f.some(v => !Number.isFinite(v)))) return null;
+  if (fr.length < WE_MIN || fr.length > WE_MAX || fr.some(f => f.length !== WE_P || f.some(v => !Number.isFinite(v)))) return null;
   return fr;
 }
 
@@ -199,7 +200,7 @@ export function defaultUserFrames() {    // nothing drawn: A = sine, B = saw (so
 export function loadUserFrames() {
   try {
     const j = JSON.parse(localStorage.getItem(WT_LS));
-    if (Array.isArray(j) && j.length && j.every(f => Array.isArray(f) && f.length === WE_P)) return j;
+    if (Array.isArray(j) && j.length >= WE_MIN && j.every(f => Array.isArray(f) && f.length === WE_P)) return j.slice(0, WE_MAX);
   } catch (e) {}
   return null;
 }

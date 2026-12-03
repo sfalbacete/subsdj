@@ -361,6 +361,8 @@ export class Voice {
   }
 
   _buildOscGroup(cfg, dest, freq, startFreq, glide, t) {
+    // B with a table of its own (wtSetB ≠ 'same'): its own Morph and its own matrix destination; otherwise it follows A
+    const wtOwn = this.oscs.length === 1 && cfg.wave === 'wavetable' && !!this.S.wtSetB && this.S.wtSetB !== 'same';
     // ONE node per group: the octaves are stacked INSIDE the processor (before,
     // one AudioWorkletNode per octave: up to 8 worklets per voice; now 2).
     // The processor's name carries the wave: each declares only the params its wave reads, since every
@@ -376,7 +378,7 @@ export class Voice {
         ...(cfg.wave === 'string' ? { vel: this.vel, exc: this.S.excMode, excAtk: +this.S.a || 0 } : {}),
         ...(cfg.wave === 'fm4' ? { fm4: { ...this._fm4Shape(), key: Math.log2(freq / 261.6256) } } : {}),   // FM4: the operators' shape and the note's key (octaves from C4: key scaling)   // the string: the strength of the pluck colors the plectrum; the exciter and how long the bow takes to land
         // mip tables (cloned by the options postMessage, ~290 KB per node: 0.3 ms)
-        ...(cfg.wave === 'wavetable' ? { wt: getWtSet(this.S.wtSet) } : {}),
+        ...(cfg.wave === 'wavetable' ? { wt: getWtSet(wtOwn ? this.S.wtSetB : this.S.wtSet) } : {}),
       },
     });
     if (this.mod.stats) this.mod.stats.worklets++;
@@ -394,7 +396,7 @@ export class Voice {
     // FM4: algorithm + ratio/level/decay × 4 + feedback, set at birth and live by name (setFm4)
     const fm4P = {};
     for (const k of FM4_KEYS) { const ap = node.parameters.get(k); if (ap) { ap.value = /^fm4L\d$/.test(k) ? this._fm4Lvl(+k[4]) : +this.S[k]; fm4P[k] = ap; } }
-    const wtParam = node.parameters.get('wtPos'); if (wtParam) wtParam.value = this.S.wtPos;
+    const wtParam = node.parameters.get('wtPos'); if (wtParam) wtParam.value = wtOwn ? this.S.wtPosB : this.S.wtPos;
     const syncParam = node.parameters.get('syncRatio'), slaveParam = node.parameters.get('slave');   // sync (only A uses them)
     const strP = {};   // string: Bright, Decay, Position and Stiffness, at birth and live (setStr)
     for (const k of STR_KEYS) { const ap = node.parameters.get(k); if (ap) { ap.value = +this.S[k]; strP[k] = ap; } }
@@ -427,7 +429,7 @@ export class Voice {
     node.connect(dest);
     this.oscs.push({ node, freq: fParam, detune: dParam, pw: pParam, sp: sParam, dr: drParam,
       uv: uvParam, ud: udParam, fmR: fmRParam, fmI: fmIParam, fmF: fmFParam, wt: wtParam, fm4P, syncR: syncParam, slave: slaveParam, strP,
-      isWt: cfg.wave === 'wavetable', isFm4: cfg.wave === 'fm4', ratio });   // isWt: the wave sequence only automates these · ratio: octave (glideTo)
+      isWt: cfg.wave === 'wavetable', wtOwn, isFm4: cfg.wave === 'fm4', ratio });   // isWt: the wave sequence only automates these (not a B on its own: wtOwn) · ratio: octave (glideTo)
   }
   _clampPW(v) { return v < 0.01 ? 0.01 : (v > 0.99 ? 0.99 : v); }
 
@@ -862,7 +864,8 @@ export class Voice {
       case 'reso':   return [this.lp.Q, this.hp.Q];
       case 'amp':    return [this.ampMod.gain];
       case 'pan':    return [this.panner.pan];
-      case 'wt':     return this.oscs.map(o => o.wt).filter(Boolean);
+      case 'wt':     return this.oscs.filter(o => !o.wtOwn).map(o => o.wt).filter(Boolean);
+      case 'wtB':    return this.oscs.filter(o => o.wtOwn).map(o => o.wt).filter(Boolean);
       case 'fm':     return this.oscs.map(o => o.fmI).filter(Boolean);           // FM index (k-rate; its min 0 clips)
       // Roadmap 7.0 · 2.4 — Mixer: the gain of each source (below 0, inverted phase)
       case 'lvlA':   return [this.gA.gain];
@@ -973,7 +976,7 @@ export class Voice {
     if (lv) { key = 'fm4L' + lv[1]; v = this._fm4Lvl(+lv[1]); }
     const tc = this.ctx.currentTime; this.oscs.forEach(o => { const ap = o.fm4P && o.fm4P[key]; if (!ap) return; if (key === 'fm4Alg') ap.setValueAtTime(+v, tc); else ap.setTargetAtTime(+v, tc, 0.02); }); }
   setStr(key, v)      { const tc = this.ctx.currentTime; this.oscs.forEach(o => o.strP && o.strP[key] && o.strP[key].setTargetAtTime(+v, tc, 0.02)); }
-  setWtPos(v)         { const tc = this.ctx.currentTime; this.oscs.forEach(o => o.wt && o.wt.setTargetAtTime(v, tc, 0.02)); }
+  setWtPos(v, own = false) { const tc = this.ctx.currentTime; this.oscs.forEach(o => o.wt && !!o.wtOwn === own && o.wt.setTargetAtTime(v, tc, 0.02)); }   // own: B's Morph, when B has its table
   setWidth(w)         { this.panner.pan.setTargetAtTime(this.basePan * w, this.ctx.currentTime, 0.03); }
 
   // ---------- live vocal ----------

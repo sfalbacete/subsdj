@@ -82,6 +82,7 @@ const TARGETS = {
   // the tremolo moves the master gain (± Level); the matrix's Amplitude multiplies the voice by 1 ± mod
   amplitude:   S => mul(add(pt(S.amplitude), route(S, 'lfoAmp', S.ampLfoLvl > 0 ? S.ampLfoLvl : 0)), add(pt(1), mx(S, 'amp'))),
   wtPos:       lin('wtPos', 'wt'),
+  wtPosB:      lin('wtPosB', 'wtB'),
   vocVowel:    lin('vocVowel', 'vow', 0.5),   // the vowel's control runs −1..1 (knob · 2 − 1): ±1 of the slot = half the travel
   fmIndex:     lin('fmIndex', 'fm', MX_SPAN.fm),
   levelA:      lin('levelA', 'lvlA'),

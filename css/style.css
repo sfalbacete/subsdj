@@ -797,6 +797,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:1px solid colo
 .lfo-bank select,.lfo-foot select,.fx-lfo select{font-size:9px;line-height:1.2;padding:2px 3px;letter-spacing:.3px;}   /* at the scale of the shape buttons */
 .fx-lfo{align-items:center;gap:8px;}                    /* Dist · Flanger: its LFO's row (speed, shape, sync), like a row of the LFO bank */
 .seg.fx-type button{padding:3px 0;font-size:10px;}      /* Dist · Flanger: the type, lighter than a full-size segment */
+/* the module is a column of fixed height (its band's): a .seg (overflow:hidden → min-height 0) is what gives way when
+   the column is too tall, down to 4 px. It keeps its height, and its 3 px gap puts the knobs on the band's lines. */
+.seg.fx-type,.fx-lfo{flex:none;}
+#bandVoice .seg.fx-type + .hrow.narrow{margin-top:3px;}
 .lfo-row{display:contents;}
 /* Steps (Roadmap 7.0 · 2.3): one row per lane; canvas of FIXED width (32 steps) */
 .ps-grid{grid-template-columns:12px minmax(288px,1fr) auto auto auto auto auto;gap:2px 8px;}   /* 288: the Player needed the room (9 px per step with 32) */
@@ -1082,7 +1086,16 @@ body.midi-learn [data-cc]::after{content:"CC" attr(data-cc);position:absolute;to
 .st-row.fail .st-mark,.st-row.fail .st-name{color:var(--hot);}
 .st-err{color:var(--hot);font-size:10px;padding:1px 0 3px 14px;}
 
-/* Wave Editor («user» table) */
+/* Wavetable: a table per oscillator (B's «= A» follows A), their Morphs side by side on the band's second knob line */
+.wt-sets{display:grid;grid-template-columns:auto 1fr;gap:6px 6px;align-items:center;}
+.wt-sets select{min-width:0;width:100%;}
+.hrow.wt-morph{margin-top:52px;gap:0;justify-content:space-between;}
+.hrow.wt-morph .ctl{width:52px;}
+/* Wave Editor («user» table): two bars — the frames (a dim number is a frame still to add) and the tools */
+#weFrameSel{flex:1;}
+#weFrameSel button.empty{opacity:.4;}
+#weDel:disabled{opacity:.35;cursor:default;}
+.we-bar + .we-bar{margin-top:4px;}
 #weCanvas{width:100%;flex:1;min-height:0;min-width:150px;background:var(--screen);border:1px solid var(--edge);
   border-radius:8px;margin-top:8px;cursor:crosshair;touch-action:none;display:block;}
 

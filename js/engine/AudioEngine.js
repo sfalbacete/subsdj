@@ -718,7 +718,8 @@ export class AudioEngine {
       case 'fmIndex':
       case 'fmFb':    this._forVoices(v => v.setFM(this.S.fmRatio, this.S.fmIndex, this.S.fmFb)); break;
       case 'wtPos': this._forVoices(v => v.setWtPos(value)); break;
-      case 'wtSet': try { getWtSet(value); } catch (e) {} break;   // prewarms the set (applies on the next note)
+      case 'wtPosB': this._forVoices(v => v.setWtPos(value, true)); break;
+      case 'wtSet': case 'wtSetB': if (value !== 'same') try { getWtSet(value); } catch (e) {} break;   // prewarms the set (applies on the next note)
       case 'cutoff':this._forVoices(v => v.setCutoff(value)); break;
       case 'reso':  this._forVoices(v => v.setReso(value)); break;
       case 'morph': this._forVoices(v => v.setMorph(value)); break;

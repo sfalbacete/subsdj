@@ -38,6 +38,14 @@ const mxRaw = (S, d) => { for (let i = 1; i <= MX_SLOTS; i++) if (S['mx' + i + '
 const oscOn = (S, o) => S['level' + o] > 0 || S.ring > 0 || mxRaw(S, 'lvl' + o) || mxRaw(S, 'lvlRing');
 const waves = S => [oscOn(S, 'A') && S.oscA.wave, oscOn(S, 'B') && S.oscB.wave].filter(Boolean);
 const has = (S, w) => waves(S).includes(w);
+// Wavetable: B follows A (table, Morph, destination, Wave Sequence) unless it has a table of its own (wtSetB ≠ 'same')
+const wtOsc = (S, o) => oscOn(S, o) && S['osc' + o].wave === 'wavetable';
+const wtFree = S => !!S.wtSetB && S.wtSetB !== 'same';
+const wtA = S => wtOsc(S, 'A') || (wtOsc(S, 'B') && !wtFree(S));   // something reads A's table and Morph
+const wtB = S => wtOsc(S, 'B') && wtFree(S);                        // B reads its own
+const wtUser = S => (wtA(S) && S.wtSet === 'user') || (wtB(S) && S.wtSetB === 'user');
+const B_OWN = 'only B is on Wavetable, with its own table';
+const NO_B = 'oscillator B isn\'t sounding on Wavetable';
 // Parts: the Room keys (delay, reverb, bpm) belong to everyone — it is enough that ONE part uses them
 const anyPart = (S, f) => (sceneOn() ? getScene().parts.some(p => f(p.engine.S)) : f(S));
 const conductor = () => (sceneOn() ? getScene().conductor : null);
@@ -48,7 +56,8 @@ const asModeOf = S => (S.seqOn === 'on' ? 'seq' : S.arpMode !== 'off' ? 'arp' : 
 // A destination that cannot move with the current settings (null = it can).
 const dstWhy = (S, d) =>
   d === 'pw' ? (has(S, 'square') ? null : 'Pulse width: no sounding oscillator is on Square')
-  : d === 'wt' ? (has(S, 'wavetable') ? null : 'Wavetable: no sounding oscillator is on Wavetable')
+  : d === 'wt' ? (!has(S, 'wavetable') ? 'Wavetable: no sounding oscillator is on Wavetable' : wtA(S) ? null : 'Wavetable: ' + B_OWN + ' — use «Wavetable B»')
+  : d === 'wtB' ? (!wtOsc(S, 'B') ? 'Wavetable B: ' + NO_B : wtFree(S) ? null : 'Wavetable B: B follows A — pick a table for B in Wavetable')
   : d === 'fm' ? (has(S, 'sine') ? null : 'FM index: only acts on oscillators on Sine')
   : d === 'vow' ? (S.vocAmt > 0 ? null : 'Vowel: the Vocal module\'s Mix is at 0')
   : d === 'drive' ? (S.filterDrive > 0 ? null : 'Drive: the Drive knob is at 0')
@@ -96,7 +105,7 @@ const flSynced = S => S.flAmt > 0 && S.flDepth > 0 && S.flSync && S.flSync !== '
 const revLive = S => S.reverbMix > 0;
 const lfoSynced = (S, k) => S[k + 'LfoSync'] && S[k + 'LfoSync'] !== 'free';
 const bpmUsed = S => (dlyLive(S) && S.dlySync !== 'free') || (recLive(S) && S.recSync !== 'free') || sceneOn()
-  || anyPart(S, s => s.arpMode !== 'off' || s.seqOn === 'on' || (s.wsOn === 'on' && has(s, 'wavetable'))
+  || anyPart(S, s => s.arpMode !== 'off' || s.seqOn === 'on' || (s.wsOn === 'on' && wtA(s))
     || ['pwm', 'cut', 'res', 'amp', 'freq', 'pan'].some(k => lfoSynced(s, k) && lfoLive(s, k)) || flSynced(s));   // a tempo-synced LFO in use
 // the swing swings what runs in STEPS (Arp, Seq, Steps in the matrix, players); the delay and synced LFOs don't
 const swingUsed = S => sceneOn() || anyPart(S, s => s.arpMode !== 'off' || s.seqOn === 'on' || [1, 2, 3, 4, 5, 6].some(j => /^st\d/.test(s['mx' + j + 'src'] || '') && s['mx' + j + 'amt']));
@@ -112,7 +121,8 @@ const REV_IDLE = () => 'Mix at 0: nothing goes into the reverb';
 // A wave condition is touched at the wave selectors — and at the level of an oscillator that isn't sounding.
 const waveBy = S => [...(oscOn(S, 'A') ? ['waveA'] : ['waveA', 'levelA']), ...(oscOn(S, 'B') ? ['waveB'] : ['waveB', 'levelB'])];
 const MX_SRCS = Array.from({ length: MX_SLOTS }, (_, j) => 'mx' + (j + 1) + 'src');
-const dstBy = (S, d) => (['pw', 'wt', 'fm'].includes(d) ? waveBy(S) : d === 'vow' ? ['vocAmt'] : d === 'drive' ? ['filterDrive'] : d === 'flanger' ? ['flAmt']
+const waveBBy = S => (oscOn(S, 'B') ? ['waveB'] : ['waveB', 'levelB']);
+const dstBy = (S, d) => (['pw', 'wt', 'fm'].includes(d) ? waveBy(S) : d === 'wtB' ? (wtOsc(S, 'B') ? ['wtSetB'] : waveBBy(S)) : d === 'vow' ? ['vocAmt'] : d === 'drive' ? ['filterDrive'] : d === 'flanger' ? ['flAmt']
   : d === 'pitchA' ? ['levelA', 'ring'] : d === 'resMat' ? ['resAmt'] : /^amt\d$/.test(d) ? ['mx' + d.slice(3) + 'src'] : []);
 const slotBy = (S, i) => {           // the same order as slotWhy
   if (S['mx' + i + 'src'] === 'off') return ['mx' + i + 'src'];
@@ -176,9 +186,14 @@ export const RULES = [
   ...live(['excPress', 'excSpeed', 'excNoise'], S => S.excMode !== 'pluck', 'Pluck: Pressure, Speed and Noise belong to the bow and the breath', ['excMode']),
   ['strPos', S => (S.excMode === 'breath' ? 'the breath has no bow point: Position does nothing on a pipe' : null), ['excMode']],
   ['sec:Wavetable', S => (has(S, 'wavetable') ? null : NO('Wavetable')), waveBy],
+  // B on its own table leaves A's controls with nothing to move, and B's only move a B that has one
+  ...live(['wtSet', 'wtPos'], S => !has(S, 'wavetable') || wtA(S), B_OWN, ['waveA']),
+  ['wtSetB', S => (!has(S, 'wavetable') || wtOsc(S, 'B') ? null : NO_B), waveBBy],
+  ['wtPosB', S => (!has(S, 'wavetable') ? null : !wtOsc(S, 'B') ? NO_B : wtFree(S) ? null : 'B follows A: pick a table for B to free its Morph'),
+    S => (wtOsc(S, 'B') ? ['wtSetB'] : waveBBy(S))],
   ['sec:Wave Editor', S => (!has(S, 'wavetable') ? NO('Wavetable')
-    : S.wtSet !== 'user' ? 'draws the «user» table: pick it in Wavetable' : null),
-    S => (!has(S, 'wavetable') ? waveBy(S) : ['wtSet'])],
+    : !wtUser(S) ? 'draws the «user» table: pick it in Wavetable' : null),
+    S => (!has(S, 'wavetable') ? waveBy(S) : ['wtSet', 'wtSetB'])],
 
   // ---------- Voice ----------
   ...live(['vocVowel', 'vocSize', 'vocQ', 'vocLife', 'vocBright', 'vocAtk'], S => S.vocAmt > 0, 'Mix at 0: the vocal tract isn\'t in the signal', ['vocAmt']),
@@ -257,7 +272,7 @@ export const RULES = [
   ['#seqChordCtl', S => (asModeOf(S) !== 'seq' ? (asModeOf(S) === 'off' ? 'Mode Off' : 'Seq only: the Mode is on Arp')
     : S.mode === 'mono' ? 'Mono plays only the top note of a chord: Chord needs Poly' : null),
     S => (asModeOf(S) !== 'seq' ? ['asMode'] : ['mode'])],
-  ['sec:Wave Sequence', S => (has(S, 'wavetable') ? null : 'it only moves the Wavetable Morph: ' + NO('Wavetable')), waveBy],
+  ['sec:Wave Sequence', S => (!has(S, 'wavetable') ? 'it only moves the Wavetable Morph: ' + NO('Wavetable') : wtA(S) ? null : 'it moves A\'s Morph: ' + B_OWN), waveBy],
   ...live(['wsDiv', 'wsMode', 'wsXf', '#wsCanvas', '.ctl:has(#wsLenNum)'], S => S.wsOn === 'on', 'State Off', ['wsOn']),
   ['#playBtn', () => (sceneOn() ? null : 'Parts off: Play runs the players of a scene, and there is none'), ['#partsBtn']],
   // scene (Parts): conductor state, not preset state

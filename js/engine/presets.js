@@ -42,8 +42,8 @@ import { PARAMS, PRESET_BASE, posToVal } from './params.js';
 // (S&H per note → Amp release), by ear; 19: four techno kicks by ear, played at G1 (Techno Kick, Hard Kick, Sub Kick,
 // Hard Techno Kick): a deep two-stage pitch drop instead of a click; 20: the 909 Kick, Snare and Ride remade by ear (the kick's
 // body at 55 Hz, the snare's tones at fixed Hz, the ride as two FM pairs) and two more snares (Snappy Snare, Fat Snare); 21: the Metal wave (the 808's six squares) and its
-// 808 Cymbal, in the place of the 909 Crash.
-export const BANK_REV = 21;
+// 808 Cymbal, in the place of the 909 Crash; 22: a table per oscillator (Twin Tables: the vowels on A, the bell on B, each with its own Morph).
+export const BANK_REV = 22;
 
 // Tag vocabulary. Search matches them; the selftest rejects any other.
 export const TAGS = [
@@ -610,6 +610,13 @@ export const BANK = [
       data: { waveA: 'wavetable', waveB: 'wavetable', detuneA: -5, detuneB: 7, levelA: 0.5, levelB: 0.5, wtSet: 'formant', wtPos: 0.2,
         mx1src: 'env', mx1dst: 'wt', mx1amt: 0.5, cutoff: 4000, a: 0.8, d: 0.6, s: 0.8, r: 2.0, chMode: 'ensemble', chAmt: 0.5, chSpd: 0.5,
         width: 0.6, reverbMix: 0.35, reverbSize: 3, ...WHEEL(0.3), ...MAC1('wt', 0.5), master: 1.5 } },
+    /* a table per oscillator: A sweeps the vowels with the envelope while B, an octave up on the bell table, drifts on its own LFO */
+    { name: 'Twin Tables', tags: ['wavetable', 'digital', 'evolving', 'slow', 'chords'], use: 'chord',
+      play: 'C3–C5 chords, held: the vowels open while the bell on top drifts by itself. Wheel: opens the filter · M1: the bell\'s frame.',
+      data: { waveA: 'wavetable', waveB: 'wavetable', octB: 1, detuneA: -4, detuneB: 5, levelA: 0.6, levelB: 0.3, wtSet: 'formant', wtPos: 0.15,
+        wtSetB: 'metallic', wtPosB: 0.4, mx1src: 'env', mx1dst: 'wt', mx1amt: 0.5, mx2src: 'lfoCut', mx2dst: 'wtB', mx2amt: 0.35,
+        cutLfoSpd: 0.13, lfoPhase: 'voice', cutoff: 5000, a: 0.7, d: 0.6, s: 0.8, r: 2.0, chMode: 'ensemble', chAmt: 0.4, chSpd: 0.5,
+        width: 0.6, reverbMix: 0.33, reverbSize: 3, ...WHEEL(0.3), ...MAC1('wtB', 0.5), master: 1.41 } },
     /* ONE slow drift LFO per voice moving the filter, the pan and ±14 ct at once: the chord breathes voice by voice */
     { name: 'Breathing Pad', tags: ['analog', 'evolving', 'slow', 'chords', 'ambient'], use: 'chord',
       play: 'C2–C5, hold a chord and wait: each note wanders on its own. Wheel: opens the filter.',

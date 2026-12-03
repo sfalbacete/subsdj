@@ -58,7 +58,7 @@ export class WaveSeq {
   attach(v) {
     const S = this.e.S;
     if (S.wsOn !== 'on') return;
-    const wts = v.oscs.filter(o => o.isWt && o.wt).map(o => o.wt);
+    const wts = v.oscs.filter(o => o.isWt && o.wt && !o.wtOwn).map(o => o.wt);   // A's Morph: a B with its own table keeps its own
     if (!wts.length || !this._steps().length) return;
     v._ws = { wts, idx: 0, nextT: v.t0, pos: S.wtPos, first: true };
     this.uiVoice = v; this.playQ = [];

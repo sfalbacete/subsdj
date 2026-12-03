@@ -112,8 +112,13 @@ export const PARAMS = {
   ])),
   fm4Kt: { def: 0, min: 0, max: 1, fmt: twoDec },
   fm4Fb: { def: 0, min: 0, max: 1, act: true },     // op 4's feedback (until 1.7.0 it was the FM module's fmFb: state.migrateFm4Fb)
-  wtSet:    { def: 'analog' },                   // wavetable (oscs in 'wavetable' mode; global A+B)
+  wtSet:    { def: 'analog' },                   // wavetable (oscs in 'wavetable' mode): A's table — and B's while B follows
   wtPos:    { def: 0, min: 0, max: 1 },             // morph: position between the table's frames
+  // B's own table and morph (2026-12-03). 'same' = B FOLLOWS A: its table, its Morph, the «Wavetable»
+  // destination and the Wave Sequence (every preset before this). Any table here — A's too — frees B:
+  // its own Morph (wtPosB) and its own destination («Wavetable B»); «Wavetable» then moves A alone.
+  wtSetB:   { def: 'same' },
+  wtPosB:   { def: 0, min: 0, max: 1 },
   wtUser:   { def: '' },                            // recipe of the 'user' table INSIDE the preset ('' = keep the drawn one)
 
   // --- Modulation ---
@@ -357,7 +362,8 @@ export const MX_DESTS = [
   { id: 'amp',    label: 'Amplitude' },      // per-voice gain AFTER the VCA (1 ± mod)
   { id: 'rel',    label: 'Amp release' },    // the Amp Env's release TIME, read at each note-off (Voice.relScale): ±1 = R/8 … R×8
   { id: 'pan',    label: 'Pan' },
-  { id: 'wt',     label: 'Wavetable' },     // wavetable morph (the AudioParam clips to [0,1])
+  { id: 'wt',     label: 'Wavetable' },     // wavetable morph (the AudioParam clips to [0,1]): A's, and B's while B follows A
+  { id: 'wtB',    label: 'Wavetable B' },   // B's own morph (wtSetB ≠ 'same')
   { id: 'vow',    label: 'Vowel' },         // sweeps the vowels at audio rate (the WaveShapers saturate at u/i)
   { id: 'fm',     label: 'FM index' },     // modulation index (the AudioParam clips at 0): env→fm = DX pluck, vel→fm = DX touch
   // Roadmap 7.0 · 2.4: the mixer levels (vector morph: an LFO that lowers A and raises B),
@@ -389,7 +395,7 @@ export const MX_DESTS = [
   { id: 'amt1', label: 'Amount 1' }, { id: 'amt2', label: 'Amount 2' }, { id: 'amt3', label: 'Amount 3' },
   { id: 'amt4', label: 'Amount 4' }, { id: 'amt5', label: 'Amount 5' }, { id: 'amt6', label: 'Amount 6' },
 ];
-export const MX_SPAN = { pitch: 1200, pw: 0.45, cutoff: 4800, reso: 12, amp: 1, rel: 3, pan: 1, wt: 1, vow: 1, fm: 8,
+export const MX_SPAN = { pitch: 1200, pw: 0.45, cutoff: 4800, reso: 12, amp: 1, rel: 3, pan: 1, wt: 1, wtB: 1, vow: 1, fm: 8,
   lvlA: 1, lvlB: 1, lvlRing: 1, lvlNoise: 1, drive: 1, pitchA: 1200, resMat: 1, excPress: 1, excSpeed: 1,   // drive and resMat: the voice scales them (per character / per mode)
   dist: 1, bits: 1, rate: 1, flanger: Math.log2(0.02 / 0.0005) };   // part level: ±1 = the knob's whole travel (flanger: Manual's, in octaves)
 export const FX_DESTS = new Set(['dist', 'bits', 'rate', 'flanger']);

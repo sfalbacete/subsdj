@@ -145,6 +145,9 @@ export function bindOscControls() {
       def: PARAMS.wtSet.def, el: wtSel, opts: Object.keys(WT_SETS),
     };
     CONTROLS.wtSet.set(PARAMS.wtSet.def);
+    // B's table: «= A» (B follows A's table and Morph) or one of its own
+    const wtSelB = document.getElementById('wtSetBSel');
+    if (wtSelB) bindSelect(wtSelB, 'wtSetB', [{ id: 'same', label: '= A' }, ...Object.keys(WT_SETS).map(n => ({ id: n, label: n.charAt(0).toUpperCase() + n.slice(1) }))]);
   }
 
   // Octave (oct: transposition −2..+2, in feet: 16' = sub-oscillator) and Stack

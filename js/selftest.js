@@ -981,6 +981,13 @@ export async function runSelfTest() {
     testCase('Seq in Mono: Chord dims (one voice, no chord)', () => { C.asMode.set('seq'); C.mode.set('mono'); }, [['#seqChordCtl', 'Mono'], ['#seqPatSel', null]]);
     testCase('Wavetable without «user»', () => C.waveA.set('wavetable'), [['sec:Wavetable', null], ['sec:Wave Editor', 'user'], ['sec:Wave Sequence', null], ['wsDiv', 'Off']]);
     testCase('Wavetable «user»', () => { C.waveA.set('wavetable'); C.wtSet.set('user'); }, [['sec:Wave Editor', null]]);
+    testCase('Wavetable on A alone: B\'s table and Morph dim', () => C.waveA.set('wavetable'), [['wtSet', null], ['wtPos', null], ['wtSetB', 'B'], ['wtPosB', 'B']]);
+    testCase('Wavetable on both, B following', () => { C.waveA.set('wavetable'); C.waveB.set('wavetable'); C.levelB.set(0.5); C.mx1src.set('env'); C.mx1dst.set('wtB'); C.mx1amt.set(0.5); },
+      [['wtSetB', null], ['wtPosB', 'follows'], ['mx1dst', 'follows']]);
+    testCase('Wavetable on both, B on its own table', () => { C.waveA.set('wavetable'); C.waveB.set('wavetable'); C.levelB.set(0.5); C.wtSetB.set('metallic'); C.mx1src.set('env'); C.mx1dst.set('wtB'); C.mx1amt.set(0.5); },
+      [['wtPosB', null], ['mx1dst', null], ['wtPos', null]]);
+    testCase('Wavetable on B alone with its own table: A\'s Morph and the Wave Sequence have nothing to move', () => { C.waveB.set('wavetable'); C.levelB.set(0.5); C.wtSetB.set('user'); },
+      [['wtPos', 'only B'], ['wtPosB', null], ['sec:Wave Sequence', 'only B'], ['sec:Wave Editor', null]]);
     testCase('Supersaw', () => C.waveA.set('supersaw'), [['phaseA', 'Supersaw'], ['spread', null], ['sec:Unison', 'Supersaw']]);
     testCase('Unison', () => C.uniVoices.set('3'), [['uniDetune', null]]);
     testCase('Notch', () => C.filterType.set('notch'), [['morph', 'LP↔HP'], ['filterSlope', 'Notch']]);
@@ -2129,6 +2136,38 @@ export async function runSelfTest() {
   }
 
   {
+    // a table per oscillator (2026-12-03): B alone, so the render IS B. (1) following A ('same'), wtPosB
+    // and wtSetB do nothing and A's Morph moves it; (2) with its own table B reads wtSetB at wtPosB and
+    // A's Morph no longer reaches it; (3) «Wavetable B» moves B, «Wavetable» doesn't.
+    const NAME = 'wavetable per oscillator (B follows A · own table and Morph · own destination)';
+    let r;
+    try {
+      const base = { waveA: 'sawtooth', waveB: 'wavetable', levelA: 0, levelB: 1, wtSet: 'analog', wtPos: 0 };
+      const ren = async over => { loadState({ ...base, ...over }); return (await renderBuf(structuredClone(engine.S))).getChannelData(0); };
+      const dist = (a, b) => { let d = 0, en = 0; for (let i = 0; i < a.length; i += 16) { const x = a[i] - b[i]; d += x * x; en += a[i] * a[i]; } return Math.sqrt(d / Math.max(1e-12, en)); };
+      const follow = await ren({}), followB = await ren({ wtPosB: 1 }), followA = await ren({ wtPos: 1 });
+      const own0 = await ren({ wtSetB: 'analog' }), own1 = await ren({ wtSetB: 'analog', wtPosB: 1 }), ownA = await ren({ wtSetB: 'analog', wtPos: 1 });
+      const metal = await ren({ wtSetB: 'metallic' });
+      const mxB = await ren({ wtSetB: 'analog', mx1src: 'vel', mx1dst: 'wtB', mx1amt: 1 }), mxA = await ren({ wtSetB: 'analog', mx1src: 'vel', mx1dst: 'wt', mx1amt: 1 });
+      const problems = [];
+      let pk = 0; for (const v of follow) pk = Math.max(pk, Math.abs(v));
+      if (pk <= SILENCE) problems.push('silence');
+      if (dist(follow, followB) > 1e-6) problems.push('B following A: Morph B moved it (' + dist(follow, followB).toFixed(4) + ')');
+      if (!(dist(follow, followA) > 0.3)) problems.push('B following A: A\'s Morph does not move it');
+      if (dist(follow, own0) > 1e-6) problems.push('B on the same table at the same Morph does not sound like B following (' + dist(follow, own0).toFixed(4) + ')');
+      if (!(dist(own0, own1) > 0.3)) problems.push('own table: Morph B does not move B');
+      if (dist(own0, ownA) > 1e-6) problems.push('own table: A\'s Morph still moves B');
+      if (!(dist(own0, metal) > 0.3)) problems.push('own table: B does not read wtSetB');
+      if (dist(mxB, own1) > 0.02) problems.push('«Wavetable B» at full velocity is not Morph B at 1 (' + dist(mxB, own1).toFixed(4) + ')');
+      if (dist(mxA, own0) > 1e-6) problems.push('«Wavetable» moves a B that has its own table');
+      r = { name: NAME, peak: pk, ok: !problems.length, problems };
+    } catch (e2) {
+      r = { name: NAME, peak: 0, ok: false, problems: ['exception: ' + ((e2 && e2.message) || e2)] };
+    }
+    push(r);
+  }
+
+  {
     // clean wavetable (Roadmap 7.0 · 0.3): the «Wavetable» oscillator alone, on a
     // full-band frame (frame 4 of 'analog': saw + square, 512 harmonics), at
     // f0 = k·SR/N: each harmonic lands EXACTLY on a bin that is a multiple of k (no window
@@ -2798,17 +2837,31 @@ export async function runSelfTest() {
       let errEnc = fr1 && fr1.length === fr0.length ? 0 : 1;
       if (!errEnc) for (let i = 0; i < fr0.length; i++)
         for (let k = 0; k < fr0[i].length; k++) errEnc = Math.max(errEnc, Math.abs(fr1[i][k] - fr0[i][k]));
+      // two to four frames: three and four travel, one and five don't; with three, the middle one sits at Morph 0.5
+      const one = encodeUserFrames([fr0[0]]), enc = n => Array.from({ length: n }, () => one).join(';');
+      const okN = decodeUserFrames(enc(1)) === null && decodeUserFrames(enc(5)) === null && (decodeUserFrames(enc(3)) || []).length === 3 && (decodeUserFrames(enc(4)) || []).length === 4;
+      const mid = new Array(P); for (let i = 0; i < P; i++) mid[i] = Math.sin(2 * Math.PI * 3 * i / P);
+      saveUserFrames([fr0[0], mid, fr0[1]]);
+      const set3 = getWtSet('user'), nF = set3.frames.length;
+      loadState({ waveA: 'wavetable', wtSet: 'user', levelA: 1, levelB: 0, wtPos: 0.5 });
+      const cM = (await renderBuf(structuredClone(engine.S))).getChannelData(0);
+      let dM = 0; for (let i = 0; i < cA.length; i += 16) { const x = cA[i] - cM[i]; dM += x * x; }
+      const diffMid = Math.sqrt(dM / Math.max(1e-12, en));
+      if (prevWt === null) localStorage.removeItem(WT_LS); else localStorage.setItem(WT_LS, prevWt);
+      invalidateUserSet();
       const okEnc = errEnc < 0.001 && decodeUserFrames('') === null && decodeUserFrames('1,2;3') === null;
       const problems = [];
       if (!okDft) problems.push('DFT does not recover the spectrum (h1s ' + sp.sin[0].toFixed(3) + ' h3c ' + sp.cos[2].toFixed(3) + ')');
       if (!okRt) problems.push('round trip with error ' + err.toFixed(4));
       if (!okEnc) problems.push('wtUser recipe does not reproduce the frames (err ' + errEnc + ')');
+      if (!okN) problems.push('wtUser recipe: two to four frames must travel, one or five must not');
+      if (nF !== 3 || !(diffMid > 0.3)) problems.push('three frames: the table has ' + nF + ' and Morph 0.5 barely differs from 0 (diff ' + diffMid.toFixed(3) + ')');
       if (aA.bad || aB.bad) problems.push('NaN/Inf');
       if (aA.peak <= SILENCE || aB.peak <= SILENCE) problems.push('silence (' + dB(aA.peak) + ' / ' + dB(aB.peak) + ')');
       if (!(diff > 0.3)) problems.push('user: morph 0 vs 1 barely differs (diff ' + diff.toFixed(3) + ')');
-      r = { name: 'wave editor (DFT · round trip · user A≠B)', peak: aB.peak, ok: !problems.length, problems };
+      r = { name: 'wave editor (DFT · round trip · user 1≠2 · two to four frames)', peak: aB.peak, ok: !problems.length, problems };
     } catch (e2) {
-      r = { name: 'wave editor (DFT · round trip · user A≠B)', peak: 0, ok: false,
+      r = { name: 'wave editor (DFT · round trip · user 1≠2 · two to four frames)', peak: 0, ok: false,
             problems: ['exception: ' + ((e2 && e2.message) || e2)] };
     }
     push(r);

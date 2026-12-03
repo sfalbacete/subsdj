@@ -422,25 +422,29 @@
   </div>
   <div class="panel osc">
     <h2>Wavetable</h2>
-    <select id="wtSetSel"></select>
-    <div class="hrow" style="margin-top:8px">
-      <div class="ctl"><div class="knob" data-knob="wtPos"><div class="ind"></div></div><div class="lab">Morph</div><div class="val"></div></div>
+    <div class="wt-sets">
+      <span class="th">A</span><select id="wtSetSel" title="Table of oscillator A — and of B while B follows"></select>
+      <span class="th">B</span><select id="wtSetBSel" title="Table of oscillator B. «= A»: B follows A's table and Morph; any table frees B's own Morph"></select>
     </div>
-    <div class="help"><b>Wavetable</b><ul><li><b>Table</b> — which set of waves to use.</li><li><b>Morph</b> — sweeps through the frames of the table.</li></ul><p class="off">Dimmed when no oscillator uses Wavetable.</p></div>
+    <div class="hrow wt-morph">
+      <div class="ctl"><div class="knob" data-knob="wtPos" title="Morph A: sweeps the frames of A's table (B's too while B follows)"><div class="ind"></div></div><div class="lab">Morph A</div><div class="val"></div></div>
+      <div class="ctl"><div class="knob" data-knob="wtPosB" title="Morph B: sweeps the frames of B's own table"><div class="ind"></div></div><div class="lab">Morph B</div><div class="val"></div></div>
+    </div>
+    <div class="help"><b>Wavetable</b><ul><li><b>A · B</b> — the table each oscillator reads. B on «= A» follows A.</li><li><b>Morph A</b> — sweeps through the frames of the table.</li><li><b>Morph B</b> — the same for B, once it has its own table.</li></ul><p class="off">Dimmed when no oscillator uses Wavetable.</p></div>
   </div>
   <div class="panel osc grow">
     <h2>Wave Editor</h2>
     <div class="row we-bar" style="align-items:center;gap:4px">
-      <div class="seg" id="weFrameSel" style="width:54px">
-        <button data-wf="0">A</button>
-        <button data-wf="1">B</button>
-      </div>
+      <div class="seg" id="weFrameSel"></div>
+      <button class="btn ico" id="weDel" title="Drop the last frame (two stay)"><svg viewBox="0 0 16 12"><path d="M4,6 H12"/></svg></button>
+    </div>
+    <div class="row we-bar" style="align-items:center;gap:4px">
       <button class="btn ico" id="weSmooth" title="Smooth: softens the high harmonics of the timbre"><svg viewBox="0 0 16 12"><polyline points="1,6.5 2.2,2.5 3.4,9.5 4.6,3 5.8,9 7,5.5" opacity=".5"/><path d="M7,5.5 Q9.5,1 12,6 T15,6"/></svg></button>
       <button class="btn ico" id="weSine" title="Sine: fills this frame with one cycle of a sine"><svg viewBox="0 0 16 12"><path d="M1,6 Q4.5,-2 8,6 T15,6"/></svg></button>
       <button class="btn ico" id="weSaw" title="Saw: fills this frame with a ramp"><svg viewBox="0 0 16 12"><polyline points="1,10 8,2 8,10 15,2"/></svg></button>
     </div>
     <canvas id="weCanvas"></canvas>
-    <div class="help"><b>Wave Editor</b><ul><li><b>A · B</b> — which frame of the «user» table you draw.</li><li><b>Smooth</b> — removes high harmonics from the frame.</li><li><b>Sine · Saw</b> — fill the frame with that wave.</li><li><b>Canvas</b> — draw one cycle freehand.</li></ul><p class="off">Dimmed when no oscillator uses Wavetable or the table isn't «user».</p></div>
+    <div class="help"><b>Wave Editor</b><ul><li><b>1 – 4</b> — which frame of the «user» table you draw: Morph runs from the first to the last. A dim number adds that frame; <b>−</b> drops the last.</li><li><b>Smooth</b> — removes high harmonics from the frame.</li><li><b>Sine · Saw</b> — fill the frame with that wave.</li><li><b>Canvas</b> — draw one cycle freehand.</li></ul><p class="off">Dimmed when no oscillator uses Wavetable or the table isn't «user».</p></div>
   </div>
   <div class="panel osc">
     <h2>Osc Mixer</h2>
